@@ -278,12 +278,17 @@
       transition: background 0.15s ease, transform 0.1s ease;
     }
 
-    .btn-green:hover {
+    .btn-green:hover:not(:disabled) {
       background: var(--green-dark);
     }
 
-    .btn-green:active {
+    .btn-green:active:not(:disabled) {
       transform: scale(0.99);
+    }
+
+    .btn-green:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
     .btn-soft {
@@ -664,6 +669,50 @@
       margin-top: 2px;
     }
 
+    .voice-recorder-box {
+      background: var(--bg-warm);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .btn-rec {
+      width: 100%;
+      background: #FFFFFF;
+      color: var(--text);
+      border: 1.5px solid #C8CCC0;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-rec.recording {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .voice-badge-ok {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--ok-bg);
+      color: var(--ok);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
     .ex-top-row {
       display: flex;
       align-items: center;
@@ -718,20 +767,6 @@
       font-size: 11px;
       color: var(--muted);
       margin-top: 2px;
-    }
-
-    .ex-audio-circle {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      border: 1px solid var(--border);
-      background: #FFFFFF;
-      color: var(--green);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      flex-shrink: 0;
     }
 
     .choice-stack {
@@ -1292,6 +1327,33 @@
       color: var(--green);
     }
 
+    .admin-kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .admin-kpi-box {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+
+    .admin-kpi-val {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--green);
+      line-height: 1.1;
+    }
+
+    .admin-kpi-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
     .admin-card {
       background: #FFFFFF;
       border: 1px solid var(--border);
@@ -1799,9 +1861,6 @@
           <div id="ex-source-word" class="ex-source-text">Guten Morgen!</div>
           <div id="ex-topic-tag" class="ex-sub-tag">Pozdravy · A1</div>
         </div>
-        <button type="button" class="ex-audio-circle" aria-label="Prehrať výslovnosť" onclick="speakCurrentExercise()">
-          <svg class="svg-ic" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-        </button>
       </div>
 
       <div id="ex-body-area"></div>
@@ -1947,8 +2006,10 @@
 
       <div>
         <h1 class="screen-title">Moji žiaci</h1>
-        <p class="screen-sub">Individuálna cesta, heslá a prihlasovacie údaje.</p>
+        <p class="screen-sub">Správa žiakov, hesiel a prihlasovacích údajov.</p>
       </div>
+
+      <div id="admin-kpi-students" class="admin-kpi-strip"></div>
 
       <div id="admin-toast-students" class="admin-toast"></div>
 
@@ -1958,7 +2019,7 @@
 
       <div class="path-header-row">
         <span id="admin-students-count">0 žiakov</span>
-        <span>Správa hesiel a prístupov</span>
+        <span>Automatický zápis do Supabase</span>
       </div>
 
       <div id="admin-students-list" style="display:flex; flex-direction:column; gap:10px;"></div>
@@ -2037,7 +2098,7 @@
 
       <div>
         <h1 class="screen-title">Obsah a štruktúra</h1>
-        <p class="screen-sub">Úrovne (A1, A2…), kapitoly, lekcie, slovíčka, úlohy a misie.</p>
+        <p class="screen-sub">Úrovne, kapitoly, lekcie, slovíčka s hlasom, úlohy a misie.</p>
       </div>
 
       <div id="admin-toast-lessons" class="admin-toast"></div>
@@ -2057,7 +2118,7 @@
           <div id="admin-level-pills" class="chapter-switcher-row"></div>
 
           <div style="display:grid; grid-template-columns:1fr auto; gap:8px;">
-            <input id="new-chapter-title-input" class="input-box" type="text" placeholder="Názov novej kapitoly (napr. Kapitola 4: Cestovanie)" />
+            <input id="new-chapter-title-input" class="input-box" type="text" placeholder="Názov novej kapitoly (napr. Cestovanie)" />
             <button type="button" class="btn-green" style="width:auto; padding:0 14px; white-space:nowrap;" onclick="createChapterInLevel()">+ Kapitola</button>
           </div>
         </div>
@@ -2080,7 +2141,7 @@
             </div>
           </div>
 
-          <div style="display:grid; grid-template-columns:90px 1fr; gap:8px;">
+          <div style="display:grid; grid-template-columns:92px 1fr; gap:8px;">
             <div>
               <label class="input-label" for="nv-art">Člen</label>
               <select id="nv-art" class="input-box">
@@ -2094,16 +2155,40 @@
               <input id="nv-word" class="input-box" type="text" placeholder="napr. Apfel" required />
             </div>
           </div>
+
           <div>
             <label class="input-label" for="nv-sk">Slovenský preklad</label>
             <input id="nv-sk" class="input-box" type="text" placeholder="napr. jablko" required />
           </div>
+
           <div>
             <label class="input-label" for="nv-ex">Príkladová veta</label>
             <input id="nv-ex" class="input-box" type="text" placeholder="napr. Der Apfel ist rot. (Jablko je červené.)" />
           </div>
-          <button type="submit" class="btn-green">+ Pridať slovíčko</button>
+
+          <div class="voice-recorder-box">
+            <div class="admin-card-row">
+              <span style="font-size:12px; font-weight:800;">Vlastný hlas (voliteľné)</span>
+              <span id="rec-status-pill" class="input-helper" style="margin:0;">Bez nahrávky – ikona hlasu sa nezobrazí</span>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr auto; gap:8px;">
+              <button type="button" id="btn-toggle-record" class="btn-rec" onclick="toggleVoiceRecording()">
+                <span id="rec-btn-label">&#9679; Nahrať hlas cez mikrofón</span>
+              </button>
+              <button type="button" id="btn-clear-voice" class="admin-mini-btn" style="display:none; color:var(--danger);" onclick="clearPendingVoice()">Zmazať</button>
+            </div>
+
+            <audio id="voice-preview-player" controls style="display:none; width:100%; height:34px;"></audio>
+          </div>
+
+          <button type="submit" id="btn-save-vocab" class="btn-green">+ Pridať slovíčko</button>
         </form>
+
+        <div class="path-header-row">
+          <span id="admin-vocab-count-label">Slovíčka</span>
+          <span>Reproduktor má len nahrané slovo</span>
+        </div>
 
         <div id="admin-vocab-list" style="display:flex; flex-direction:column; gap:8px;"></div>
       </div>
@@ -2209,7 +2294,6 @@
       <div id="editor-questions-list" style="display:flex; flex-direction:column; gap:10px;"></div>
 
       <button type="button" class="btn-green" onclick="openQuestionForm()">+ Pridať úlohu / otázku</button>
-      <button type="button" class="btn-soft" onclick="saveAllEditorChanges()">Uložiť zmeny lekcie</button>
     </section>
 
     <!-- ADMIN: NOVÁ / UPRAVENÁ OTÁZKA -->
@@ -2275,7 +2359,7 @@
       </form>
     </section>
 
-    <!-- ADMIN: PRIDELENIA & SUPABASE DATABÁZA -->
+    <!-- ADMIN: PRIDELENIA & STAV DATABÁZY -->
     <section id="screen-admin-assignments" class="screen">
       <div class="top-status-bar">
         <span class="brand-wordmark">REDMIT</span>
@@ -2284,7 +2368,7 @@
 
       <div>
         <h1 class="screen-title">Prideliť lekciu</h1>
-        <p class="screen-sub">Priraď lekciu žiakovi a spravuj pripojenie na databázu.</p>
+        <p class="screen-sub">Priraď lekciu žiakovi. Všetky zmeny sa ukladajú automaticky.</p>
       </div>
 
       <div id="admin-toast-assign" class="admin-toast"></div>
@@ -2309,13 +2393,10 @@
       <div id="admin-assignments-list" style="display:flex; flex-direction:column; gap:8px;"></div>
 
       <div class="info-white-card" style="display:flex; flex-direction:column; gap:8px;">
-        <h4>Supabase databáza (API)</h4>
-        <p>Aplikácia beží výhradne na Supabase databáze (bez lokálneho ukladania).</p>
+        <h4>Stav Supabase databázy a audia</h4>
+        <p>Zmeny sa ukladajú automaticky do Supabase. Nahrávky hlasu sú v Storage buckete <code>vocab-audio</code>.</p>
         <input id="localhost-api-url" class="input-box" type="text" value="https://vfguszznpylffhslmyfz.supabase.co" readonly />
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-          <button type="button" class="btn-soft" onclick="syncToLocalhost()">Uložiť do Supabase</button>
-          <button type="button" class="btn-soft" onclick="pullFromLocalhost()">Načítať zo Supabase</button>
-        </div>
+        <button type="button" class="btn-soft" onclick="pullFromLocalhost()">Obnoviť dáta zo Supabase</button>
         <div id="localhost-status-msg" class="input-helper">Stav: pripája sa k Supabase...</div>
       </div>
     </section>
@@ -2327,6 +2408,7 @@
   <script>
     const SUPABASE_URL = "https://vfguszznpylffhslmyfz.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_0eCKpnJR8oOa1jbTHFb35w_qGDvBf9b";
+    const AUDIO_BUCKET = "vocab-audio";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const ADMIN_CODE = "1111";
@@ -2342,17 +2424,15 @@
       { id: "chap-b1-1", level: "B1", number: 1, title: "Každodenné situácie a názory" }
     ];
 
-    const DEFAULT_STUDENTS = [];
-
     const DEFAULT_VOCAB_ITEMS = [
-      { level: "A1", chapterId: "chap-a1-1", article: "der", word: "Hund", sk: "pes", ex: "Der Hund bellt. (Pes breše.)" },
-      { level: "A1", chapterId: "chap-a1-1", article: "die", word: "Katze", sk: "mačka", ex: "Die Katze schläft. (Mačka spí.)" },
-      { level: "A1", chapterId: "chap-a1-2", article: "der", word: "Tisch", sk: "stôl", ex: "Der Tisch ist groß. (Stôl je veľký.)" },
-      { level: "A1", chapterId: "chap-a1-2", article: "die", word: "Lampe", sk: "lampa", ex: "Die Lampe ist hell. (Lampa je jasná.)" },
-      { level: "A1", chapterId: "chap-a1-3", article: "das", word: "Buch", sk: "kniha", ex: "Das Buch ist neu. (Kniha je nová.)" },
-      { level: "A1", chapterId: "chap-a1-3", article: "das", word: "Wasser", sk: "voda", ex: "Das Wasser ist kalt. (Voda je studená.)" },
-      { level: "A2", chapterId: "chap-a2-1", article: "der", word: "Bahnhof", sk: "železničná stanica", ex: "Der Bahnhof ist nah. (Stanica je blízko.)" },
-      { level: "A2", chapterId: "chap-a2-2", article: "die", word: "Rechnung", sk: "účet", ex: "Die Rechnung, bitte. (Účet, prosím.)" }
+      { level: "A1", chapterId: "chap-a1-1", article: "der", word: "Hund", sk: "pes", ex: "Der Hund bellt. (Pes breše.)", audioUrl: "" },
+      { level: "A1", chapterId: "chap-a1-1", article: "die", word: "Katze", sk: "mačka", ex: "Die Katze schläft. (Mačka spí.)", audioUrl: "" },
+      { level: "A1", chapterId: "chap-a1-2", article: "der", word: "Tisch", sk: "stôl", ex: "Der Tisch ist groß. (Stôl je veľký.)", audioUrl: "" },
+      { level: "A1", chapterId: "chap-a1-2", article: "die", word: "Lampe", sk: "lampa", ex: "Die Lampe ist hell. (Lampa je jasná.)", audioUrl: "" },
+      { level: "A1", chapterId: "chap-a1-3", article: "das", word: "Buch", sk: "kniha", ex: "Das Buch ist neu. (Kniha je nová.)", audioUrl: "" },
+      { level: "A1", chapterId: "chap-a1-3", article: "das", word: "Wasser", sk: "voda", ex: "Das Wasser ist kalt. (Voda je studená.)", audioUrl: "" },
+      { level: "A2", chapterId: "chap-a2-1", article: "der", word: "Bahnhof", sk: "železničná stanica", ex: "Der Bahnhof ist nah. (Stanica je blízko.)", audioUrl: "" },
+      { level: "A2", chapterId: "chap-a2-2", article: "die", word: "Rechnung", sk: "účet", ex: "Die Rechnung, bitte. (Účet, prosím.)", audioUrl: "" }
     ];
 
     const DEFAULT_PATH_LESSONS = [
@@ -2400,7 +2480,7 @@
     const DEFAULT_CUSTOM_TASKS = [
       { id: "task-vocab", title: "Zopakuj si slovíčka", target: 5, action: "vocab" },
       { id: "task-ex", title: "Dokonči lekciu v kapitole", target: 1, action: "path" },
-      { id: "task-audio", title: "Precvič si výslovnosť", target: 3, action: "audio" }
+      { id: "task-audio", title: "Vypočuj si nahrávky slovíčok", target: 3, action: "audio" }
     ];
 
     const DEFAULT_CUSTOM_MISSIONS = [
@@ -2436,63 +2516,29 @@
       return n;
     }
 
-    try {
-      localStorage.removeItem("redmit_locked_track_v1");
-    } catch (e) {}
-
-    function loadAppState() {
-      return {
-        isAdmin: false,
-        user: null,
-        totalXp: 0,
-        dailyGoal: 15,
-        hearts: 5,
-        completedLessons: [],
-        xpByDate: {},
-        vocabReviewedCount: 0,
-        audioPlayedCount: 0,
-        exercisesCompletedCount: 0,
-        levels: DEFAULT_LEVELS,
-        chapters: DEFAULT_CHAPTERS,
-        selectedLevel: "A1",
-        selectedChapterId: "chap-a1-1",
-        activeLessonIdForStudent: null,
-        students: [],
-        lessons: DEFAULT_PATH_LESSONS,
-        exerciseSets: DEFAULT_EXERCISE_SETS,
-        vocabItems: DEFAULT_VOCAB_ITEMS,
-        customTasks: DEFAULT_CUSTOM_TASKS,
-        customMissions: DEFAULT_CUSTOM_MISSIONS,
-        assignments: [],
-        localhostUrl: SUPABASE_URL
-      };
-    }
-
-    const loaded = loadAppState();
-
     const appState = {
-      isAdmin: loaded.isAdmin,
-      user: loaded.user,
-      totalXp: loaded.totalXp,
-      dailyGoal: loaded.dailyGoal,
-      hearts: loaded.hearts,
-      completedLessons: loaded.completedLessons,
-      xpByDate: loaded.xpByDate,
-      vocabReviewedCount: loaded.vocabReviewedCount,
-      audioPlayedCount: loaded.audioPlayedCount,
-      exercisesCompletedCount: loaded.exercisesCompletedCount,
-      levels: loaded.levels,
-      chapters: loaded.chapters,
-      selectedLevel: loaded.selectedLevel,
-      selectedChapterId: loaded.selectedChapterId,
-      activeLessonIdForStudent: loaded.activeLessonIdForStudent,
-      students: loaded.students,
-      lessons: loaded.lessons,
-      exerciseSets: loaded.exerciseSets,
-      vocabItems: loaded.vocabItems,
-      customTasks: loaded.customTasks,
-      customMissions: loaded.customMissions,
-      assignments: loaded.assignments,
+      isAdmin: false,
+      user: null,
+      totalXp: 0,
+      dailyGoal: 15,
+      hearts: 5,
+      completedLessons: [],
+      xpByDate: {},
+      vocabReviewedCount: 0,
+      audioPlayedCount: 0,
+      exercisesCompletedCount: 0,
+      levels: DEFAULT_LEVELS.slice(),
+      chapters: DEFAULT_CHAPTERS.slice(),
+      selectedLevel: "A1",
+      selectedChapterId: "chap-a1-1",
+      activeLessonIdForStudent: null,
+      students: [],
+      lessons: DEFAULT_PATH_LESSONS.slice(),
+      exerciseSets: JSON.parse(JSON.stringify(DEFAULT_EXERCISE_SETS)),
+      vocabItems: DEFAULT_VOCAB_ITEMS.slice(),
+      customTasks: DEFAULT_CUSTOM_TASKS.slice(),
+      customMissions: DEFAULT_CUSTOM_MISSIONS.slice(),
+      assignments: [],
       localhostUrl: SUPABASE_URL,
       vocabArt: "all",
       subReturnTab: "home",
@@ -2505,12 +2551,154 @@
       failedOutOfHearts: false,
       adminTab: "students",
       builderTab: "curriculum",
-      adminLevel: loaded.selectedLevel || "A1",
+      adminLevel: "A1",
       selectedStudentId: null,
       editingLessonId: null,
       editingSublesson: null
     };
 
+    /* ================= BROWSER VOICE RECORDING ================= */
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let pendingAudioBlob = null;
+    let pendingAudioPreviewUrl = null;
+    let activeAudioPlayer = null;
+
+    function updateRecorderUi() {
+      const btn = document.getElementById("btn-toggle-record");
+      const lbl = document.getElementById("rec-btn-label");
+      const clearBtn = document.getElementById("btn-clear-voice");
+      const player = document.getElementById("voice-preview-player");
+      const statusEl = document.getElementById("rec-status-pill");
+      if (!btn || !lbl || !clearBtn || !player || !statusEl) return;
+
+      const isRec = Boolean(mediaRecorder && mediaRecorder.state === "recording");
+      btn.classList.toggle("recording", isRec);
+
+      if (isRec) {
+        lbl.textContent = "■ Zastaviť nahrávanie";
+        statusEl.textContent = "Nahráva sa...";
+        clearBtn.style.display = "none";
+      } else if (pendingAudioBlob && pendingAudioPreviewUrl) {
+        lbl.textContent = "↻ Nahrať znova";
+        statusEl.textContent = `Pripravené (${Math.max(1, Math.round(pendingAudioBlob.size / 1024))} kB)`;
+        clearBtn.style.display = "inline-flex";
+        player.src = pendingAudioPreviewUrl;
+        player.style.display = "block";
+      } else {
+        lbl.textContent = "● Nahrať hlas cez mikrofón";
+        statusEl.textContent = "Bez nahrávky – ikona hlasu sa nezobrazí";
+        clearBtn.style.display = "none";
+        player.pause();
+        player.removeAttribute("src");
+        player.style.display = "none";
+      }
+    }
+
+    async function toggleVoiceRecording() {
+      if (mediaRecorder && mediaRecorder.state === "recording") {
+        mediaRecorder.stop();
+        return;
+      }
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
+        showToast("admin-toast-lessons", "Tento prehliadač nepodporuje nahrávanie cez mikrofón.");
+        return;
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        recordedChunks = [];
+        const mimeCandidates = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"];
+        const chosenMime = mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m)) || "";
+        mediaRecorder = chosenMime ? new MediaRecorder(stream, { mimeType: chosenMime }) : new MediaRecorder(stream);
+
+        mediaRecorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) recordedChunks.push(ev.data);
+        };
+
+        mediaRecorder.onstop = () => {
+          stream.getTracks().forEach((tr) => tr.stop());
+          const outType = mediaRecorder.mimeType || "audio/webm";
+          pendingAudioBlob = new Blob(recordedChunks, { type: outType });
+          if (pendingAudioPreviewUrl) URL.revokeObjectURL(pendingAudioPreviewUrl);
+          pendingAudioPreviewUrl = URL.createObjectURL(pendingAudioBlob);
+          mediaRecorder = null;
+          updateRecorderUi();
+        };
+
+        mediaRecorder.start();
+        updateRecorderUi();
+      } catch (err) {
+        mediaRecorder = null;
+        updateRecorderUi();
+        showToast("admin-toast-lessons", "Mikrofón nebol povolený alebo je nedostupný.");
+      }
+    }
+
+    function clearPendingVoice() {
+      if (pendingAudioPreviewUrl) {
+        URL.revokeObjectURL(pendingAudioPreviewUrl);
+        pendingAudioPreviewUrl = null;
+      }
+      pendingAudioBlob = null;
+      updateRecorderUi();
+    }
+
+    async function uploadVoiceBlobToSupabase(blob, wordText) {
+      const ext = blob.type.includes("mp4") || blob.type.includes("aac") ? "m4a" : blob.type.includes("ogg") ? "ogg" : "webm";
+      const safeSlug = String(wordText || "word")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "") || "word";
+      const filePath = `${safeSlug}-${Date.now()}-${Math.floor(Math.random() * 1000)}.${ext}`;
+
+      const { error: upErr } = await sb.storage.from(AUDIO_BUCKET).upload(filePath, blob, {
+        contentType: blob.type || "audio/webm",
+        upsert: false
+      });
+      if (upErr) throw new Error(`Storage upload: ${upErr.message}`);
+
+      const { data: pubData } = sb.storage.from(AUDIO_BUCKET).getPublicUrl(filePath);
+      if (!pubData || !pubData.publicUrl) {
+        throw new Error("Nepodarilo sa získať verejnú URL nahrávky.");
+      }
+      return pubData.publicUrl;
+    }
+
+    function extractStoragePathFromUrl(url) {
+      if (!url) return null;
+      const marker = `/object/public/${AUDIO_BUCKET}/`;
+      const idx = url.indexOf(marker);
+      if (idx === -1) return null;
+      return decodeURIComponent(url.slice(idx + marker.length).split("?")[0]);
+    }
+
+    async function removeVoiceFileIfOwned(url) {
+      const p = extractStoragePathFromUrl(url);
+      if (!p) return;
+      try {
+        await sb.storage.from(AUDIO_BUCKET).remove([p]);
+      } catch (e) {}
+    }
+
+    function playRecordedAudio(url) {
+      if (!url) return;
+      appState.vocabReviewedCount += 1;
+      appState.audioPlayedCount += 1;
+      syncStudentProgressToSupabase();
+
+      if (activeAudioPlayer) {
+        activeAudioPlayer.pause();
+        activeAudioPlayer.currentTime = 0;
+      }
+      activeAudioPlayer = new Audio(url);
+      activeAudioPlayer.play().catch(() => {});
+    }
+
+    /* ================= SUPABASE SYNC ================= */
     function getChaptersForLevel(level) {
       return appState.chapters
         .filter((c) => c.level === level)
@@ -2537,34 +2725,7 @@
       return regularIndex % 2 === 0 ? "left" : "right";
     }
 
-    function getSerializablePayload() {
-      return {
-        user: appState.user,
-        totalXp: appState.totalXp,
-        dailyGoal: appState.dailyGoal,
-        hearts: appState.hearts,
-        completedLessons: appState.completedLessons,
-        xpByDate: appState.xpByDate,
-        vocabReviewedCount: appState.vocabReviewedCount,
-        audioPlayedCount: appState.audioPlayedCount,
-        exercisesCompletedCount: appState.exercisesCompletedCount,
-        levels: appState.levels,
-        chapters: appState.chapters,
-        selectedLevel: appState.selectedLevel,
-        selectedChapterId: appState.selectedChapterId,
-        activeLessonIdForStudent: appState.activeLessonIdForStudent,
-        students: appState.students,
-        lessons: appState.lessons,
-        exerciseSets: appState.exerciseSets,
-        vocabItems: appState.vocabItems,
-        customTasks: appState.customTasks,
-        customMissions: appState.customMissions,
-        assignments: appState.assignments,
-        localhostUrl: appState.localhostUrl
-      };
-    }
-
-    function saveAppState(pushRemote = false) {
+    function saveAppState(pushRemote = true) {
       if (pushRemote) {
         syncAllToSupabase(true);
       }
@@ -2624,7 +2785,6 @@
           appState.audioPlayedCount = 0;
           appState.exercisesCompletedCount = 0;
         }
-        saveAppState(false);
       } catch (e) {}
     }
 
@@ -2721,7 +2881,8 @@
                 article: v.article,
                 word: v.word,
                 sk_translation: v.sk,
-                example_sentence: v.ex || ""
+                example_sentence: v.ex || "",
+                audio_url: v.audioUrl || null
               }))
             ),
             "vocab_items"
@@ -2808,7 +2969,7 @@
 
         await syncStudentProgressToSupabase();
 
-        if (statusEl) statusEl.textContent = "Stav: uložené priamo v Supabase databáze";
+        if (statusEl) statusEl.textContent = "Stav: automaticky uložené v Supabase";
       } catch (err) {
         if (statusEl) {
           statusEl.textContent = `Chyba databázy: ${err.message}`;
@@ -2851,7 +3012,7 @@
 
         if (!hasAnyRemote) {
           await syncAllToSupabase(true);
-          if (statusEl) statusEl.textContent = "Supabase inicializovaná a prepojená";
+          if (statusEl) statusEl.textContent = "Stav: Supabase inicializovaná";
           return;
         }
 
@@ -2862,8 +3023,7 @@
             number: c.number,
             title: c.title
           }));
-          const lvls = Array.from(new Set([...DEFAULT_LEVELS, ...appState.chapters.map((c) => c.level)]));
-          appState.levels = lvls;
+          appState.levels = Array.from(new Set([...DEFAULT_LEVELS, ...appState.chapters.map((c) => c.level)]));
         }
 
         if (lessonRes.data && lessonRes.data.length) {
@@ -2909,7 +3069,8 @@
             article: v.article,
             word: v.word,
             sk: v.sk_translation,
-            ex: v.example_sentence || ""
+            ex: v.example_sentence || "",
+            audioUrl: v.audio_url || ""
           }));
         }
 
@@ -2963,27 +3124,24 @@
           await loadStudentProgressFromSupabase(appState.user.studentId);
         }
 
-        saveAppState(false);
         renderLoginStudentChips();
         if (appState.isAdmin) {
           renderAdminStudents();
           renderAdminCurriculum();
           renderAdminAssignments();
+          if (appState.builderTab === "vocab") renderAdminVocabList();
+          if (appState.builderTab === "goals") renderAdminTasksAndMissions();
         } else if (appState.user) {
           refreshCommon();
           renderPathScreen();
           renderVocabCards();
         }
-        if (statusEl) statusEl.textContent = "Načítané zo Supabase databázy";
+        if (statusEl) statusEl.textContent = "Stav: prepojené a aktuálne";
       } catch (err) {
         if (statusEl) {
           statusEl.textContent = `Chyba Supabase: ${err.message}`;
         }
       }
-    }
-
-    async function syncToLocalhost(silent = false) {
-      await syncAllToSupabase(silent);
     }
 
     async function pullFromLocalhost() {
@@ -2998,7 +3156,6 @@
       const k = dateStr(new Date());
       appState.totalXp += pts;
       appState.xpByDate[k] = (Number(appState.xpByDate[k]) || 0) + pts;
-      saveAppState(false);
       syncStudentProgressToSupabase();
     }
 
@@ -3200,7 +3357,6 @@
       if (codeVal === ADMIN_CODE) {
         err.style.display = "none";
         appState.isAdmin = true;
-        saveAppState(false);
         openAdminTab("students");
         return;
       }
@@ -3212,7 +3368,6 @@
         appState.user = { studentId: null, username: "katarina", displayName: nameVal || "Katarína", level: "A1" };
         appState.selectedLevel = "A1";
         ensureSelectedChapterForLevel("A1");
-        saveAppState(false);
         document.getElementById("welcome-bold-text").textContent = `Vitaj, ${appState.user.displayName}!`;
         activateScreen("screen-welcome", null);
         return;
@@ -3250,7 +3405,6 @@
       } else {
         ensureSelectedChapterForLevel(appState.selectedLevel);
       }
-      saveAppState(false);
       document.getElementById("welcome-bold-text").textContent = `Vitaj, ${matchedStudent.name}!`;
       activateScreen("screen-welcome", null);
     });
@@ -3262,7 +3416,6 @@
     function logoutToLogin() {
       appState.user = null;
       appState.isAdmin = false;
-      saveAppState(false);
       document.getElementById("login-name").value = "";
       document.getElementById("login-code").value = "";
       document.getElementById("login-error").style.display = "none";
@@ -3314,7 +3467,6 @@
       const doneInChap = visibleLessons.filter((l) => appState.completedLessons.includes(l.id)).length;
       document.getElementById("path-completed-count").textContent = `${doneInChap} z ${visibleLessons.length} lekcií`;
 
-      const currentObj = getCurrentLessonObj();
       const container = document.getElementById("path-snake-container");
       if (!visibleLessons.length) {
         container.innerHTML = `<div class="muted-note-card"><p>V tejto kapitole zatiaľ nie sú žiadne publikované lekcie.</p></div>`;
@@ -3405,42 +3557,27 @@
 
       document.getElementById("vocab-cards-container").innerHTML = list.length
         ? list
-            .map(
-              (v) => `
-              <div class="v-card">
-                <div class="v-card-head">
-                  <span class="v-word">${v.article} ${v.word}</span>
-                  <button type="button" class="v-speaker" aria-label="Prehrať výslovnosť" onclick="speakGermanText('${v.article} ${v.word}')">
+            .map((v) => {
+              const hasVoice = Boolean(v.audioUrl && v.audioUrl.trim());
+              const safeUrl = hasVoice ? String(v.audioUrl).replace(/'/g, "\\'") : "";
+              const speakerBtn = hasVoice
+                ? `<button type="button" class="v-speaker" aria-label="Prehrať hlasovú nahrávku" onclick="playRecordedAudio('${safeUrl}')">
                     <svg class="svg-ic" style="width:14px; height:14px;" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-                  </button>
+                  </button>`
+                : "";
+              return `
+                <div class="v-card">
+                  <div class="v-card-head">
+                    <span class="v-word">${v.article} ${v.word}</span>
+                    ${speakerBtn}
+                  </div>
+                  <div class="v-tr">${v.sk}</div>
+                  <div class="v-ex">${v.ex}</div>
                 </div>
-                <div class="v-tr">${v.sk}</div>
-                <div class="v-ex">${v.ex}</div>
-              </div>
-            `
-            )
+              `;
+            })
             .join("")
         : `<div class="muted-note-card" style="grid-column:1 / -1;"><p>V tejto kapitole zatiaľ nie sú pridané žiadne slovíčka.</p></div>`;
-    }
-
-    function speakGermanText(txt) {
-      appState.vocabReviewedCount += 1;
-      appState.audioPlayedCount += 1;
-      saveAppState(false);
-      syncStudentProgressToSupabase();
-      if ("speechSynthesis" in window) {
-        const u = new SpeechSynthesisUtterance(txt);
-        u.lang = "de-DE";
-        window.speechSynthesis.cancel();
-        window.speechSynthesis.speak(u);
-      }
-    }
-
-    function speakCurrentExercise() {
-      const q = appState.activeQuestions[appState.qIdx];
-      if (!q) return;
-      const toSpeak = q.lang === "NEMČINA" ? q.source : q.answer;
-      speakGermanText(toSpeak);
     }
 
     function launchLesson(lessonId) {
@@ -3458,7 +3595,6 @@
       appState.failedOutOfHearts = false;
       if (appState.hearts <= 0) {
         appState.hearts = 5;
-        saveAppState(false);
         syncStudentProgressToSupabase();
       }
       refreshCommon();
@@ -3579,13 +3715,11 @@
           appState.hearts = Math.max(0, appState.hearts - 1);
           if (appState.hearts === 0) {
             appState.failedOutOfHearts = true;
-            saveAppState(false);
             syncStudentProgressToSupabase();
             fb.className = "feedback-box bad";
             fb.textContent = `Minuli sa ti srdiečka (0). Túto lekciu musíš urobiť odznovu · Správna odpoveď: ${q.answer}`;
             btn.textContent = "Začať lekciu odznovu";
           } else {
-            saveAppState(false);
             syncStudentProgressToSupabase();
             fb.className = "feedback-box bad";
             fb.textContent = `Správna odpoveď: ${q.answer} · ${q.tip || ""}`;
@@ -3603,7 +3737,6 @@
         appState.pickedWords = [];
         appState.isChecked = false;
         appState.failedOutOfHearts = false;
-        saveAppState(false);
         syncStudentProgressToSupabase();
         refreshCommon();
         renderExerciseStep();
@@ -3630,7 +3763,6 @@
           }
         }
 
-        saveAppState(false);
         syncStudentProgressToSupabase();
         openTab("path");
       }
@@ -3811,7 +3943,7 @@
       el.style.display = "block";
       setTimeout(() => {
         el.style.display = "none";
-      }, 2500);
+      }, 2600);
     }
 
     function generateRandomStudentCode(inputId) {
@@ -3901,6 +4033,7 @@
       } else if (tabName === "vocab") {
         populateLevelSelect("nv-level", appState.adminLevel || "A1");
         populateChapterSelect("nv-level", "nv-chapter", appState.selectedChapterId);
+        updateRecorderUi();
         renderAdminVocabList();
       } else if (tabName === "goals") {
         renderAdminTasksAndMissions();
@@ -3908,6 +4041,25 @@
     }
 
     function renderAdminStudents() {
+      const kpiEl = document.getElementById("admin-kpi-students");
+      const voicedCount = appState.vocabItems.filter((v) => v.audioUrl).length;
+      if (kpiEl) {
+        kpiEl.innerHTML = `
+          <div class="admin-kpi-box">
+            <div class="admin-kpi-val">${appState.students.length}</div>
+            <div class="admin-kpi-lbl">Žiaci</div>
+          </div>
+          <div class="admin-kpi-box">
+            <div class="admin-kpi-val">${appState.lessons.filter((l) => !l.isReview).length}</div>
+            <div class="admin-kpi-lbl">Lekcie</div>
+          </div>
+          <div class="admin-kpi-box">
+            <div class="admin-kpi-val">${voicedCount}</div>
+            <div class="admin-kpi-lbl">Hlasové slová</div>
+          </div>
+        `;
+      }
+
       const q = (document.getElementById("admin-student-search").value || "").trim().toLowerCase();
       const filtered = appState.students.filter(
         (s) =>
@@ -4092,8 +4244,7 @@
     function deleteStudentProfile(studentId) {
       const st = appState.students.find((s) => s.id === studentId);
       if (!st) return;
-      const ok = confirm(`Naozaj chceš odstrániť žiaka ${st.name}?`);
-      if (!ok) return;
+      if (!confirm(`Naozaj chceš odstrániť žiaka ${st.name}?`)) return;
 
       appState.students = appState.students.filter((s) => s.id !== studentId);
       appState.assignments = appState.assignments.filter((a) => a.studentId !== studentId);
@@ -4551,15 +4702,16 @@
       showToast("admin-toast-editor", "Nová otázka bola pridaná.");
     });
 
-    function saveAllEditorChanges() {
-      saveAppState(true);
-      showToast("admin-toast-editor", "Všetky zmeny lekcie boli uložené.");
-    }
-
     function renderAdminVocabList() {
+      const cntEl = document.getElementById("admin-vocab-count-label");
+      const voicedCnt = appState.vocabItems.filter((x) => x.audioUrl).length;
+      if (cntEl) cntEl.textContent = `Slovíčka (${appState.vocabItems.length} · ${voicedCnt} s hlasom)`;
+
       document.getElementById("admin-vocab-list").innerHTML = appState.vocabItems
         .map((v, idx) => {
           const ch = appState.chapters.find((c) => c.id === v.chapterId);
+          const hasVoice = Boolean(v.audioUrl && v.audioUrl.trim());
+          const safeUrl = hasVoice ? String(v.audioUrl).replace(/'/g, "\\'") : "";
           return `
             <div class="admin-card" style="padding:10px 14px;">
               <div class="admin-card-row">
@@ -4567,8 +4719,24 @@
                   <div style="font-size:11px; font-weight:800; color:var(--green);">${v.level || "A1"}${ch ? ` · Kap. ${ch.number}: ${ch.title}` : ""}</div>
                   <div style="font-size:14px; font-weight:800;">${v.article} ${v.word} – ${v.sk}</div>
                   <div style="font-size:11px; color:var(--muted);">${v.ex || ""}</div>
+                  <div style="margin-top:4px;">
+                    ${
+                      hasVoice
+                        ? `<span class="voice-badge-ok">● Vlastný hlas</span>`
+                        : `<span style="font-size:11px; color:var(--muted);">Bez hlasu</span>`
+                    }
+                  </div>
                 </div>
-                <button type="button" class="admin-mini-btn" style="color:var(--danger);" onclick="deleteVocabItem(${idx})">Zmazať</button>
+                <div style="display:flex; gap:6px; align-items:center;">
+                  ${
+                    hasVoice
+                      ? `<button type="button" class="v-speaker" title="Prehrať nahrávku" onclick="playRecordedAudio('${safeUrl}')">
+                          <svg class="svg-ic" style="width:14px; height:14px;" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                        </button>`
+                      : ""
+                  }
+                  <button type="button" class="admin-mini-btn" style="color:var(--danger);" onclick="deleteVocabItem(${idx})">Zmazať</button>
+                </div>
               </div>
             </div>
           `;
@@ -4576,8 +4744,9 @@
         .join("");
     }
 
-    document.getElementById("admin-add-vocab-form").addEventListener("submit", (e) => {
+    document.getElementById("admin-add-vocab-form").addEventListener("submit", async (e) => {
       e.preventDefault();
+      const saveBtn = document.getElementById("btn-save-vocab");
       const level = document.getElementById("nv-level").value || "A1";
       const chapterId = document.getElementById("nv-chapter").value || null;
       const article = document.getElementById("nv-art").value;
@@ -4586,19 +4755,39 @@
       const ex = document.getElementById("nv-ex").value.trim() || `${article} ${word} (${sk})`;
       if (!word || !sk) return;
 
-      appState.vocabItems.unshift({ level, chapterId, article, word, sk, ex });
-      saveAppState(true);
-      e.target.reset();
-      populateLevelSelect("nv-level", level);
-      populateChapterSelect("nv-level", "nv-chapter", chapterId);
-      renderAdminVocabList();
-      showToast("admin-toast-lessons", "Slovíčko bolo uložené.");
+      if (saveBtn) saveBtn.disabled = true;
+      try {
+        let audioUrl = "";
+        if (pendingAudioBlob) {
+          audioUrl = await uploadVoiceBlobToSupabase(pendingAudioBlob, `${article}-${word}`);
+        }
+
+        appState.vocabItems.unshift({ level, chapterId, article, word, sk, ex, audioUrl });
+        clearPendingVoice();
+        document.getElementById("nv-word").value = "";
+        document.getElementById("nv-sk").value = "";
+        document.getElementById("nv-ex").value = "";
+        populateLevelSelect("nv-level", level);
+        populateChapterSelect("nv-level", "nv-chapter", chapterId);
+        renderAdminVocabList();
+        await syncAllToSupabase(true);
+        showToast("admin-toast-lessons", audioUrl ? "Slovíčko aj vlastný hlas boli uložené." : "Slovíčko bolo uložené (bez hlasu).");
+      } catch (err) {
+        showToast("admin-toast-lessons", `Chyba pri ukladaní: ${err.message}`);
+      } finally {
+        if (saveBtn) saveBtn.disabled = false;
+      }
     });
 
-    function deleteVocabItem(idx) {
+    async function deleteVocabItem(idx) {
+      const item = appState.vocabItems[idx];
+      if (!item) return;
+      if (item.audioUrl) {
+        await removeVoiceFileIfOwned(item.audioUrl);
+      }
       appState.vocabItems.splice(idx, 1);
-      saveAppState(true);
       renderAdminVocabList();
+      await syncAllToSupabase(true);
     }
 
     function renderAdminTasksAndMissions() {
