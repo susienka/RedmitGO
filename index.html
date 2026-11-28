@@ -2371,7 +2371,9 @@
     const SUPABASE_ANON_KEY = "sb_publishable_0eCKpnJR8oOa1jbTHFb35w_qGDvBf9b";
     const AUDIO_BUCKET = "vocab-audio";
     const DOCS_STORAGE_KEY = "redmit_student_docs_v1";
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const sb = window.supabase
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
 
     const ADMIN_CODE = "1111";
 
@@ -2498,6 +2500,7 @@
 
     let docsTableSupported = true;
     let isSyncingNow = false;
+    let supabaseWarning = "";
 
     function readLocalDocs() {
       try {
@@ -2824,6 +2827,12 @@
             const msg = String(upErr.message || "").toLowerCase();
             if (msg.includes("does not exist") || msg.includes("schema cache") || msg.includes("42p01")) {
               docsTableSupported = false;
+              supabaseWarning = "Dokumenty sú uložené lokálne; tabuľka student_documents nie je dostupná.";
+              return;
+            }
+            if (msg.includes("permission denied") || msg.includes("42501")) {
+              docsTableSupported = false;
+              supabaseWarning = "Dokumenty sú uložené lokálne; pre anonymné použitie chýba prístup k student_documents.";
               return;
             }
             throw new Error(`student_documents: ${upErr.message}`);
@@ -2835,6 +2844,12 @@
           const msg = String(selErr.message || "").toLowerCase();
           if (msg.includes("does not exist") || msg.includes("schema cache") || msg.includes("42p01")) {
             docsTableSupported = false;
+            supabaseWarning = "Dokumenty sú uložené lokálne; tabuľka student_documents nie je dostupná.";
+            return;
+          }
+          if (msg.includes("permission denied") || msg.includes("42501")) {
+            docsTableSupported = false;
+            supabaseWarning = "Dokumenty sú uložené lokálne; pre anonymné použitie chýba prístup k student_documents.";
             return;
           }
           throw new Error(`student_documents: ${selErr.message}`);
@@ -2847,7 +2862,13 @@
             await sb.from("student_documents").delete().in("id", toDel);
           }
         }
-      } catch (e) {}
+      } catch (e) {
+        const msg = String(e.message || "").toLowerCase();
+        if (msg.includes("permission denied") || msg.includes("42501")) {
+          docsTableSupported = false;
+          supabaseWarning = "Dokumenty sú uložené lokálne; pre anonymné použitie chýba prístup k student_documents.";
+        }
+      }
     }
 
     async function syncAllToSupabase(silent = false) {
@@ -2855,6 +2876,7 @@
       isSyncingNow = true;
       const statusEl = document.getElementById("localhost-status-msg");
       try {
+        if (!sb) throw new Error("Supabase knižnica sa nepodarilo načítať.");
         // 1. Chapters
         const chapRows = appState.chapters.map((c, idx) => ({
           id: c.id,
@@ -3034,7 +3056,11 @@
         await syncStudentDocumentsToSupabase();
         await syncStudentProgressToSupabase();
 
-        if (statusEl) statusEl.textContent = "Stav: automaticky uložené v Supabase";
+        if (statusEl) {
+          statusEl.textContent = supabaseWarning
+            ? `Stav: uložené; upozornenie: ${supabaseWarning}`
+            : "Stav: automaticky uložené v Supabase";
+        }
       } catch (err) {
         if (statusEl) {
           statusEl.textContent = `Chyba databázy: ${err.message}`;
@@ -3047,6 +3073,7 @@
     async function pullFromSupabase(silent = true) {
       const statusEl = document.getElementById("localhost-status-msg");
       try {
+        if (!sb) throw new Error("Supabase knižnica sa nepodarilo načítať.");
         const [
           chapRes,
           lessonRes,
@@ -3074,6 +3101,10 @@
             const msg = String(docRes.error.message || "").toLowerCase();
             if (msg.includes("does not exist") || msg.includes("schema cache") || msg.includes("42p01")) {
               docsTableSupported = false;
+              supabaseWarning = "Dokumenty sú uložené lokálne; tabuľka student_documents nie je dostupná.";
+            } else if (msg.includes("permission denied") || msg.includes("42501")) {
+              docsTableSupported = false;
+              supabaseWarning = "Dokumenty sú uložené lokálne; pre anonymné použitie chýba prístup k student_documents.";
             }
           } else if (Array.isArray(docRes.data)) {
             docsTableSupported = true;
@@ -3093,7 +3124,11 @@
 
         if (!hasAnyChapters && !hasAnyStudents && (!lessonRes.data || lessonRes.data.length === 0)) {
           await syncAllToSupabase(true);
-          if (statusEl) statusEl.textContent = "Stav: Supabase inicializovaná";
+          if (statusEl) {
+            statusEl.textContent = supabaseWarning
+              ? `Stav: Supabase inicializovaná; upozornenie: ${supabaseWarning}`
+              : "Stav: Supabase inicializovaná";
+          }
           return;
         }
 
@@ -3197,7 +3232,11 @@
           renderVocabCards();
           renderProfileScreen();
         }
-        if (statusEl) statusEl.textContent = "Stav: prepojené a aktuálne";
+        if (statusEl) {
+          statusEl.textContent = supabaseWarning
+            ? `Stav: prepojené; upozornenie: ${supabaseWarning}`
+            : "Stav: prepojené a aktuálne";
+        }
       } catch (err) {
         if (statusEl) {
           statusEl.textContent = `Chyba Supabase: ${err.message}`;
@@ -3436,7 +3475,8 @@
 
       const matchedStudent = appState.students.find(
         (s) =>
-          (s.name.toLowerCase() === lower || s.username.toLowerCase() === lower) &&
+          (String(s.name || "").toLowerCase() === lower ||
+            String(s.username || "").toLowerCase() === lower) &&
           String(s.code) === codeVal
       );
 
