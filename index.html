@@ -1,0 +1,4400 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#36683A" />
+  <title>REDMIT – Nemčina</title>
+  <style>
+    :root {
+      --bg-outer: #1A1A18;
+      --bg-app: #FAF9F3;
+      --bg-card: #FFFFFF;
+      --bg-warm: #F3F2EA;
+      --green: #36683A;
+      --green-dark: #264D29;
+      --green-soft: #EAF3EA;
+      --lime: #D4F37A;
+      --lime-soft: #E9F8B8;
+      --text: #141714;
+      --muted: #676D65;
+      --border: #E4E2D7;
+      --danger: #B9382C;
+      --danger-bg: #FDECEA;
+      --ok: #265C2B;
+      --ok-bg: #E6F4E7;
+      --shadow-phone: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg-outer);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .phone-frame {
+      width: 100%;
+      max-width: 430px;
+      height: 100dvh;
+      max-height: 900px;
+      background: var(--bg-app);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: var(--shadow-phone);
+    }
+
+    @media (min-width: 480px) {
+      .phone-frame {
+        height: 860px;
+        border-radius: 44px;
+        border: 8px solid #2A2A27;
+      }
+    }
+
+    .screen {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      padding: 20px 20px 92px;
+      overflow-y: auto;
+      gap: 16px;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    .screen.no-nav {
+      padding-bottom: 28px;
+    }
+
+    .top-status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 36px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-wordmark {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: var(--green);
+      line-height: 1;
+    }
+
+    .admin-pill-badge {
+      background: var(--lime);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      padding: 5px 12px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .de-flag {
+      display: inline-flex;
+      flex-direction: column;
+      width: 24px;
+      height: 16px;
+      border-radius: 3px;
+      overflow: hidden;
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1);
+    }
+    .de-flag span:nth-child(1) { flex: 1; background: #1A1A1A; }
+    .de-flag span:nth-child(2) { flex: 1; background: #DD0000; }
+    .de-flag span:nth-child(3) { flex: 1; background: #FFCE00; }
+
+    .top-counters {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .counter-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .back-link {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      align-self: flex-start;
+    }
+
+    .chapter-banner {
+      background: var(--green);
+      color: #FFFFFF;
+      border-radius: 14px;
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .chapter-banner-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .chapter-pill {
+      background: rgba(255, 255, 255, 0.16);
+      padding: 4px 8px;
+      border-radius: 7px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .chapter-title {
+      font-weight: 700;
+      font-size: 13px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chapter-switcher-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .chap-chip {
+      border: 1px solid var(--border);
+      background: var(--bg-warm);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .chap-chip.active {
+      background: var(--green);
+      border-color: var(--green);
+      color: #FFFFFF;
+    }
+
+    .locked-track-note {
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--bg-warm);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 12px;
+      line-height: 1.35;
+    }
+
+    .screen-title {
+      margin: 0;
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      color: var(--text);
+    }
+
+    .screen-title-sm {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .screen-sub {
+      margin: 4px 0 0;
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .section-heading {
+      margin: 4px 0 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .btn-green {
+      width: 100%;
+      background: var(--green);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-green:hover {
+      background: var(--green-dark);
+    }
+
+    .btn-green:active {
+      transform: scale(0.99);
+    }
+
+    .btn-soft {
+      width: 100%;
+      background: var(--bg-warm);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-danger-soft {
+      width: 100%;
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid rgba(185, 56, 44, 0.28);
+      border-radius: 14px;
+      padding: 13px 16px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-logout {
+      width: 100%;
+      background: var(--bg-warm);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .home-subname {
+      font-size: 14px;
+      color: var(--muted);
+      font-weight: 500;
+      margin-bottom: 2px;
+    }
+
+    .home-headline {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .flag-center-wrap {
+      display: flex;
+      justify-content: center;
+      padding: 8px 0;
+    }
+
+    .de-flag-lg {
+      display: inline-flex;
+      flex-direction: column;
+      width: 68px;
+      height: 44px;
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    }
+    .de-flag-lg span:nth-child(1) { flex: 1; background: #1A1A1A; }
+    .de-flag-lg span:nth-child(2) { flex: 1; background: #DD0000; }
+    .de-flag-lg span:nth-child(3) { flex: 1; background: #FFCE00; }
+
+    .menu-grid-2x2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .menu-tile {
+      background: var(--green);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 16px;
+      padding: 20px 14px;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 0 var(--green-dark);
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .menu-tile:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 var(--green-dark);
+    }
+
+    .goal-card {
+      background: var(--bg-warm);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+    }
+
+    .goal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 3px;
+    }
+
+    .goal-title {
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .goal-xp {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--green);
+    }
+
+    .goal-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 8px;
+      background: #E2E5DC;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill-green {
+      height: 100%;
+      background: var(--green);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .path-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .path-snake-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding: 4px 0 8px;
+    }
+
+    .path-node-row {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 76px;
+      width: 100%;
+    }
+
+    .path-node-row.pos-left {
+      justify-content: flex-start;
+      padding-left: 12px;
+    }
+
+    .path-node-row.pos-right {
+      justify-content: flex-end;
+      padding-right: 12px;
+    }
+
+    .path-node-row.pos-right .path-side-label {
+      text-align: right;
+    }
+
+    .path-circle {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.12s ease;
+    }
+
+    .path-circle:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .path-circle.completed {
+      background: var(--green);
+      color: #FFFFFF;
+      box-shadow: 0 4px 0 var(--green-dark);
+    }
+
+    .path-circle.current {
+      background: var(--lime);
+      color: var(--text);
+      box-shadow: 0 4px 0 #A6C64B;
+    }
+
+    .path-circle.locked {
+      background: #E8E7E0;
+      color: #9C9E96;
+      cursor: not-allowed;
+    }
+
+    .path-side-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .path-active-card {
+      background: #1C231D;
+      color: #FFFFFF;
+      border-radius: 16px;
+      padding: 12px 16px;
+      width: 225px;
+      cursor: pointer;
+    }
+
+    .path-active-tag {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--lime);
+      text-transform: uppercase;
+    }
+
+    .path-active-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin: 2px 0;
+    }
+
+    .path-active-meta {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .path-connector-svg {
+      display: block;
+      width: 100%;
+      height: 36px;
+      margin: -4px 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .vocab-big-title {
+      margin: 0;
+      text-align: center;
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+    }
+
+    .search-pill {
+      width: 100%;
+      background: #ECEBE4;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+    }
+
+    .search-pill.centered {
+      text-align: center;
+    }
+
+    .article-pills {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .art-pill {
+      border: none;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.15s ease;
+    }
+
+    .art-pill.pill-all { background: var(--green); color: #FFFFFF; }
+    .art-pill.pill-der { background: #7EC8E3; color: #0F2B36; }
+    .art-pill.pill-die { background: #F28B82; color: #3B120E; }
+    .art-pill.pill-das { background: #A8D5A2; color: #163314; }
+    .art-pill.pill-muted { background: #ECEBE4; color: var(--muted); }
+
+    .art-pill.active-filter {
+      box-shadow: 0 0 0 2.5px var(--text);
+    }
+
+    .vocab-cards-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .v-card {
+      background: #FAF8EE;
+      border: 1.5px solid #B7C99E;
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .v-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .v-word {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .v-speaker {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid #C8D6B6;
+      background: #FFFFFF;
+      color: var(--green);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .v-tr {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .v-ex {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.3;
+      margin-top: 2px;
+    }
+
+    .ex-top-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .ex-close-btn {
+      background: none;
+      border: none;
+      font-size: 20px;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .ex-meta-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .ex-prompt-card {
+      background: var(--bg-warm);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .ex-lang-tag {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--green);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .ex-source-text {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .ex-sub-tag {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .ex-audio-circle {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--green);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .choice-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .choice-card {
+      width: 100%;
+      background: #FFFFFF;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      text-align: left;
+    }
+
+    .choice-card.selected {
+      background: var(--green-soft);
+      border-color: var(--green);
+    }
+
+    .choice-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: var(--bg-warm);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .choice-card.selected .choice-num {
+      background: var(--green);
+      color: #FFFFFF;
+    }
+
+    .sentence-slot {
+      min-height: 52px;
+      background: var(--bg-warm);
+      border: 1.5px dashed #C8CEC0;
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .word-tile {
+      background: #FFFFFF;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .word-tile.picked {
+      opacity: 0.3;
+      pointer-events: none;
+    }
+
+    .ex-hint-under {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: -8px;
+    }
+
+    .feedback-box {
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      display: none;
+    }
+
+    .feedback-box.ok {
+      display: block;
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+
+    .feedback-box.bad {
+      display: block;
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .level-pill {
+      background: #ECEBE4;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 10px;
+      border-radius: 8px;
+    }
+
+    .streak-hero-card {
+      background: var(--lime);
+      border-radius: 20px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .streak-hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .streak-big-num {
+      font-size: 36px;
+      font-weight: 900;
+      line-height: 1;
+      color: var(--text);
+    }
+
+    .streak-big-label {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    .streak-sub-note {
+      font-size: 12px;
+      color: #3E4A20;
+      margin-top: 4px;
+    }
+
+    .streak-flame-box {
+      width: 50px;
+      height: 50px;
+      border-radius: 14px;
+      background: var(--lime-soft);
+      color: var(--green);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .week-checks-row {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+
+    .week-check-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #3E4A20;
+    }
+
+    .day-circle-check {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--green);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .day-circle-check.inactive {
+      background: rgba(54, 104, 58, 0.14);
+      color: var(--muted);
+    }
+
+    .week-bars-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .week-bars-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .week-bars-header strong {
+      font-size: 15px;
+    }
+
+    .week-bars-header span {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--green);
+    }
+
+    .bars-7 {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      align-items: end;
+      height: 76px;
+      border-bottom: 1px solid #ECEBE4;
+      padding-bottom: 4px;
+    }
+
+    .bar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      height: 100%;
+    }
+
+    .bar-rect {
+      width: 22px;
+      border-radius: 5px 5px 0 0;
+      background: #DCE8D8;
+      min-height: 6px;
+    }
+
+    .bar-rect.today-bar {
+      background: var(--green);
+    }
+
+    .bars-7-labels {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .milestone-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .milestone-icon-box {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: #FBF1D5;
+      color: #B47B15;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .lime-banner-card {
+      background: var(--lime);
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .lime-banner-card h3 {
+      margin: 0 0 3px;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .lime-banner-card p {
+      margin: 0 0 10px;
+      font-size: 12px;
+      color: #3E4A20;
+    }
+
+    .step-task-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .step-task-card.done-card {
+      background: #F4F5EF;
+    }
+
+    .step-task-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .step-task-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .step-task-cta {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--green);
+      margin-top: 4px;
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    .check-badge-green {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--green);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .mission-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+    }
+
+    .mission-title {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .mission-desc {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 3px 0 10px;
+    }
+
+    .mission-foot {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .profile-name-green {
+      margin: 6px 0 2px;
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--green);
+    }
+
+    .profile-role-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .profile-lime-card {
+      background: var(--lime);
+      border-radius: 20px;
+      padding: 18px;
+    }
+
+    .profile-lime-tag {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: #3E4A20;
+      text-transform: uppercase;
+    }
+
+    .profile-lime-title {
+      font-size: 22px;
+      font-weight: 800;
+      margin: 4px 0 2px;
+      color: var(--text);
+    }
+
+    .profile-lime-sub {
+      font-size: 12px;
+      color: #3E4A20;
+      margin-bottom: 14px;
+    }
+
+    .info-white-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+    }
+
+    .info-white-card h4 {
+      margin: 0 0 4px;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .info-white-card p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .teacher-link {
+      display: inline-block;
+      margin: 6px 0 4px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--green);
+      text-decoration: none;
+    }
+
+    .muted-note-card {
+      background: #F2F1EA;
+      border-radius: 16px;
+      padding: 14px 16px;
+    }
+
+    .muted-note-card h4 {
+      margin: 0 0 4px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .muted-note-card p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .login-brand-head {
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .login-brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .login-lime-hero {
+      background: var(--lime);
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .login-lime-hero h2 {
+      margin: 0 0 4px;
+      font-size: 26px;
+      font-weight: 900;
+    }
+
+    .login-lime-hero p {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: #2E3816;
+    }
+
+    .input-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .input-box {
+      width: 100%;
+      background: #FFFFFF;
+      border: 1.5px solid #D9D8CE;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+    }
+
+    .input-box:focus {
+      border-color: var(--green);
+    }
+
+    .input-helper {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+
+    .login-error {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      display: none;
+    }
+
+    .quick-student-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .quick-st-chip {
+      background: var(--bg-warm);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .quick-st-chip.active-st {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    .admin-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .admin-card-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .admin-num-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--bg-warm);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .admin-link-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .admin-mini-btn {
+      background: var(--bg-warm);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .admin-status-pub {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--green);
+    }
+
+    .admin-status-draft {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .admin-toast {
+      background: var(--ok-bg);
+      color: var(--ok);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      display: none;
+    }
+
+    .admin-subtabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--bg-warm);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .admin-subtab-btn {
+      border: none;
+      background: transparent;
+      border-radius: 9px;
+      padding: 7px 6px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .admin-subtab-btn.active {
+      background: var(--green);
+      color: #FFFFFF;
+    }
+
+    .welcome-center {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 12px;
+    }
+
+    .welcome-badge-box {
+      width: 78px;
+      height: 78px;
+      border-radius: 22px;
+      background: var(--lime);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 6px;
+      position: relative;
+    }
+
+    .welcome-badge-inner {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--green);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .welcome-bold-name {
+      font-size: 30px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .welcome-sub {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.45;
+      margin: 0 0 12px;
+    }
+
+    @keyframes loginBadgePop {
+      0% { transform: scale(0.5); opacity: 0; }
+      65% { transform: scale(1.1); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes checkDrawPop {
+      0% { transform: scale(0.25); opacity: 0; }
+      70% { transform: scale(1.16); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes welcomeTextRise {
+      0% { transform: translateY(12px); opacity: 0; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(1); opacity: 0.55; }
+      100% { transform: scale(1.38); opacity: 0; }
+    }
+
+    #screen-welcome.active .welcome-badge-box {
+      animation: loginBadgePop 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    #screen-welcome.active .welcome-badge-box::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 22px;
+      border: 3px solid var(--lime);
+      animation: pulseRing 0.75s ease-out forwards;
+    }
+
+    #screen-welcome.active .welcome-badge-inner {
+      animation: checkDrawPop 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+    }
+
+    #screen-welcome.active .welcome-bold-name {
+      animation: welcomeTextRise 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+    }
+
+    #screen-welcome.active .welcome-sub {
+      animation: welcomeTextRise 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+    }
+
+    #screen-welcome.active .btn-green {
+      animation: welcomeTextRise 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.28s both;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #screen-welcome.active .welcome-badge-box,
+      #screen-welcome.active .welcome-badge-box::after,
+      #screen-welcome.active .welcome-badge-inner,
+      #screen-welcome.active .welcome-bold-name,
+      #screen-welcome.active .welcome-sub,
+      #screen-welcome.active .btn-green {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
+
+    .bottom-nav {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 74px;
+      background: var(--bg-app);
+      border-top: 1px solid var(--border);
+      display: none;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 30;
+    }
+
+    .bottom-nav.show {
+      display: grid;
+    }
+
+    .bottom-nav.admin-mode {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .b-nav-btn {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .b-nav-icon-wrap {
+      width: 44px;
+      height: 30px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .b-nav-btn.active {
+      color: var(--green);
+    }
+
+    .b-nav-btn.active .b-nav-icon-wrap {
+      background: var(--lime);
+      color: var(--green-dark);
+    }
+
+    .svg-ic {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-frame">
+
+    <!-- LOGIN SCREEN -->
+    <section id="screen-login" class="screen no-nav active">
+      <div>
+        <div class="login-brand-head">REDMIT</div>
+        <div class="login-brand-sub">Malý krok. Veľký pokrok.</div>
+      </div>
+
+      <div class="login-lime-hero">
+        <h2>Hallo!</h2>
+        <p>Tvoja nemčina začína tu.</p>
+      </div>
+
+      <div>
+        <h3 style="margin:0 0 2px; font-size:24px; font-weight:800;">Prihlásenie</h3>
+        <div class="input-helper" style="margin-top:0;">Vyber svoj profil alebo zadaj meno a heslo / kód.</div>
+        <div id="login-student-chips" class="quick-student-list"></div>
+      </div>
+
+      <form id="login-form" style="display:flex; flex-direction:column; gap:14px;">
+        <div>
+          <label class="input-label" for="login-name">Meno alebo používateľ</label>
+          <input id="login-name" class="input-box" type="text" placeholder="Zadaj svoje meno" autocomplete="username" required />
+        </div>
+
+        <div>
+          <label class="input-label" for="login-code">Heslo / prístupový kód</label>
+          <input id="login-code" class="input-box" type="password" placeholder="Zadaj heslo alebo kód" autocomplete="current-password" required />
+          <div class="input-helper">Heslo alebo kód ti vytvorí učiteľ v admin paneli.</div>
+        </div>
+
+        <div id="login-error" class="login-error">Nesprávne meno alebo heslo / kód.</div>
+
+        <button type="submit" class="btn-green">Prihlásiť sa &rarr;</button>
+      </form>
+
+      <div class="muted-note-card">
+        <h4>Súčasť tvojich online hodín</h4>
+        <p>Aplikácia je zadarmo pre žiakov, ktorí si zakúpili online hodiny. Nemáš heslo? Obráť sa na svojho učiteľa.</p>
+      </div>
+    </section>
+
+    <!-- SINGLE ANIMATED WELCOME SCREEN -->
+    <section id="screen-welcome" class="screen no-nav">
+      <div class="welcome-center">
+        <div class="welcome-badge-box">
+          <div class="welcome-badge-inner">&#10003;</div>
+        </div>
+        <div id="welcome-bold-text" class="welcome-bold-name">Vitaj!</div>
+        <p class="welcome-sub">Si úspešne prihlásená.<br/>Poďme na ďalší malý krok.</p>
+        <button type="button" class="btn-green" onclick="finishWelcome()">Poďme na to &rarr;</button>
+      </div>
+    </section>
+
+    <!-- HOME SCREEN -->
+    <section id="screen-home" class="screen">
+      <div class="top-status-bar">
+        <div class="brand-row">
+          <span class="brand-wordmark">REDMIT</span>
+          <span class="de-flag"><span></span><span></span><span></span></span>
+        </div>
+        <div class="top-counters">
+          <span class="counter-item">
+            <svg class="svg-ic" style="color:#E06D2B;" viewBox="0 0 24 24"><path d="M12 3c1.5 3.5 5 5.5 5 10a5 5 0 1 1-10 0c0-2.5 1.5-4.5 3-6-.2 2 .8 3 2 3 1.2 0 2-1.2 0-4z"/></svg>
+            <span class="streak-num">0</span>
+          </span>
+          <span class="counter-item">
+            <svg class="svg-ic" style="color:#D64545;" viewBox="0 0 24 24"><path d="M12 20.5s-7-4.6-7-10.2A4.3 4.3 0 0 1 12 6.8a4.3 4.3 0 0 1 7 3.5c0 5.6-7 10.2-7 10.2z"/></svg>
+            <span class="hearts-num">5</span>
+          </span>
+        </div>
+      </div>
+
+      <div>
+        <div id="home-user-sub" class="home-subname">Ahoj!</div>
+        <h1 class="home-headline">Malý krok. Veľký pokrok.</h1>
+      </div>
+
+      <div class="flag-center-wrap">
+        <span class="de-flag-lg"><span></span><span></span><span></span></span>
+      </div>
+
+      <div class="menu-grid-2x2">
+        <button type="button" class="menu-tile" onclick="openTab('vocab')">Slovíčka</button>
+        <button type="button" class="menu-tile" onclick="openSubScreen('screen-missions', 'home')">Misie</button>
+        <button type="button" class="menu-tile" onclick="openSubScreen('screen-tasks', 'home')">Denné úlohy</button>
+        <button type="button" class="menu-tile" onclick="openTab('path')">Cvičenia</button>
+      </div>
+
+      <div class="goal-card">
+        <div class="goal-top">
+          <span class="goal-title">Tvoj denný cieľ</span>
+          <span id="home-goal-xp" class="goal-xp">0 / 15 XP</span>
+        </div>
+        <div id="home-goal-sub" class="goal-sub">Dokonči úlohy a splň dnešný cieľ.</div>
+        <div class="bar-track">
+          <div id="home-goal-bar" class="bar-fill-green" style="width:0%;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PATH / REDMIT CVIČENIA -->
+    <section id="screen-path" class="screen">
+      <div class="top-status-bar">
+        <div class="brand-row">
+          <span class="brand-wordmark">REDMIT</span>
+          <span class="de-flag"><span></span><span></span><span></span></span>
+        </div>
+        <div class="top-counters">
+          <span class="counter-item">
+            <svg class="svg-ic" style="color:#E06D2B;" viewBox="0 0 24 24"><path d="M12 3c1.5 3.5 5 5.5 5 10a5 5 0 1 1-10 0c0-2.5 1.5-4.5 3-6-.2 2 .8 3 2 3 1.2 0 2-1.2 0-4z"/></svg>
+            <span class="streak-num">0</span>
+          </span>
+          <span class="counter-item">
+            <svg class="svg-ic" style="color:#D64545;" viewBox="0 0 24 24"><path d="M12 20.5s-7-4.6-7-10.2A4.3 4.3 0 0 1 12 6.8a4.3 4.3 0 0 1 7 3.5c0 5.6-7 10.2-7 10.2z"/></svg>
+            <span class="hearts-num">5</span>
+          </span>
+        </div>
+      </div>
+
+      <div>
+        <div id="path-user-sub" class="home-subname">Ahoj!</div>
+        <h1 class="home-headline">Malý krok. Veľký pokrok.</h1>
+      </div>
+
+      <div id="path-track-badge" class="locked-track-note">
+        Zostávaš na svojej aktuálnej úrovni a kapitole, kým ju celú neprejdeš alebo kým ti ju neposunie učiteľ.
+      </div>
+
+      <div class="chapter-banner">
+        <div class="chapter-banner-left">
+          <span id="path-chapter-pill" class="chapter-pill">A1 / KAPITOLA 1</span>
+          <span id="path-chapter-title" class="chapter-title">Prvé slová</span>
+        </div>
+        <span id="path-chapter-meta" style="font-size:11px; opacity:0.85; white-space:nowrap;">Kapitola 1</span>
+      </div>
+
+      <div class="path-header-row">
+        <span>LEKCIE V KAPITOLE</span>
+        <span id="path-completed-count">0 z 2 lekcií</span>
+      </div>
+
+      <div id="path-snake-container" class="path-snake-wrap"></div>
+
+      <div class="goal-card">
+        <div class="goal-top">
+          <span class="goal-title">Tvoj denný cieľ</span>
+          <span id="path-goal-xp" class="goal-xp">0 / 15 XP</span>
+        </div>
+        <div id="path-goal-sub" class="goal-sub">Dokonči úlohy a splň dnešný cieľ.</div>
+        <div class="bar-track">
+          <div id="path-goal-bar" class="bar-fill-green" style="width:0%;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VOCABULARY SCREEN -->
+    <section id="screen-vocab" class="screen">
+      <div class="top-status-bar">
+        <div class="brand-row">
+          <span class="brand-wordmark">REDMIT</span>
+          <span class="de-flag"><span></span><span></span><span></span></span>
+        </div>
+        <div class="top-counters">
+          <span class="counter-item">
+            <svg class="svg-ic" style="color:#E06D2B;" viewBox="0 0 24 24"><path d="M12 3c1.5 3.5 5 5.5 5 10a5 5 0 1 1-10 0c0-2.5 1.5-4.5 3-6-.2 2 .8 3 2 3 1.2 0 2-1.2 0-4z"/></svg>
+            <span class="streak-num">0</span>
+          </span>
+          <span class="counter-item">
+            <svg class="svg-ic" style="color:#D64545;" viewBox="0 0 24 24"><path d="M12 20.5s-7-4.6-7-10.2A4.3 4.3 0 0 1 12 6.8a4.3 4.3 0 0 1 7 3.5c0 5.6-7 10.2-7 10.2z"/></svg>
+            <span class="hearts-num">5</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="chapter-banner">
+        <div class="chapter-banner-left">
+          <span id="vocab-chapter-pill" class="chapter-pill">A1 / KAPITOLA 1</span>
+          <span id="vocab-chapter-title" class="chapter-title">Prvé slová</span>
+        </div>
+        <span id="vocab-count-badge" style="font-size:11px; opacity:0.85; white-space:nowrap;">0 slov</span>
+      </div>
+
+      <h2 class="vocab-big-title">SLOVNÍK KAPITOLY</h2>
+
+      <input id="vocab-search-input" class="search-pill centered" type="text" placeholder="Hľadať slovíčko..." oninput="renderVocabCards()" />
+
+      <div class="article-pills">
+        <button type="button" class="art-pill pill-all active-filter" data-art="all" onclick="pickVocabArt('all', this)">Všetko</button>
+        <button type="button" class="art-pill pill-der" data-art="der" onclick="pickVocabArt('der', this)">der</button>
+        <button type="button" class="art-pill pill-die" data-art="die" onclick="pickVocabArt('die', this)">die</button>
+        <button type="button" class="art-pill pill-das" data-art="das" onclick="pickVocabArt('das', this)">das</button>
+      </div>
+
+      <div id="vocab-cards-container" class="vocab-cards-grid"></div>
+    </section>
+
+    <!-- EXERCISE SCREEN -->
+    <section id="screen-exercise" class="screen no-nav">
+      <div class="ex-top-row">
+        <button type="button" class="ex-close-btn" onclick="openTab('path')">&#10005;</button>
+        <div style="flex:1;">
+          <div class="bar-track">
+            <div id="ex-progress-fill" class="bar-fill-green" style="width:10%;"></div>
+          </div>
+        </div>
+        <span class="counter-item" style="font-weight:800; font-size:14px;">
+          <svg class="svg-ic" style="color:#D64545;" viewBox="0 0 24 24"><path d="M12 20.5s-7-4.6-7-10.2A4.3 4.3 0 0 1 12 6.8a4.3 4.3 0 0 1 7 3.5c0 5.6-7 10.2-7 10.2z"/></svg>
+          <span class="hearts-num">5</span>
+        </span>
+      </div>
+
+      <div class="ex-meta-line">
+        <span id="ex-lesson-label">PREDSTAV SA</span>
+        <span id="ex-step-label">1 / 10</span>
+      </div>
+
+      <div>
+        <h2 id="ex-title-heading" style="margin:0; font-size:26px; font-weight:800; line-height:1.15;">Vyber správny preklad</h2>
+        <p id="ex-subtitle-text" class="screen-sub">Ako to povieš po slovensky?</p>
+      </div>
+
+      <div class="ex-prompt-card">
+        <div>
+          <div id="ex-lang-tag" class="ex-lang-tag">NEMČINA</div>
+          <div id="ex-source-word" class="ex-source-text">Guten Morgen!</div>
+          <div id="ex-topic-tag" class="ex-sub-tag">Pozdravy · A1</div>
+        </div>
+        <button type="button" class="ex-audio-circle" aria-label="Prehrať výslovnosť" onclick="speakCurrentExercise()">
+          <svg class="svg-ic" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        </button>
+      </div>
+
+      <div id="ex-body-area"></div>
+
+      <div id="ex-feedback-box" class="feedback-box"></div>
+
+      <button id="ex-check-btn" type="button" class="btn-green" onclick="submitOrNextExercise()">Skontrolovať</button>
+      <div class="ex-hint-under">Každý pokus ťa posúva ďalej.</div>
+    </section>
+
+    <!-- PROGRESS SCREEN -->
+    <section id="screen-progress" class="screen">
+      <div class="top-status-bar">
+        <h1 class="screen-title-sm">Tvoj pokrok</h1>
+        <span id="progress-level-badge" class="level-pill">A1</span>
+      </div>
+      <p class="screen-sub" style="margin-top:-10px;">Každý deň o kúsok lepšie.</p>
+
+      <div class="streak-hero-card">
+        <div class="streak-hero-top">
+          <div>
+            <div class="streak-big-num"><span class="streak-num">0</span> dní</div>
+            <div class="streak-big-label">v jednom tempe!</div>
+            <div id="streak-status-note" class="streak-sub-note">Aktuálny stav podľa dnešného dátumu.</div>
+          </div>
+          <div class="streak-flame-box">
+            <svg class="svg-ic" style="width:24px; height:24px;" viewBox="0 0 24 24"><path d="M12 3c1.5 3.5 5 5.5 5 10a5 5 0 1 1-10 0c0-2.5 1.5-4.5 3-6-.2 2 .8 3 2 3 1.2 0 2-1.2 0-4z"/></svg>
+          </div>
+        </div>
+        <div id="week-checks-grid" class="week-checks-row"></div>
+      </div>
+
+      <div class="week-bars-card">
+        <div class="week-bars-header">
+          <strong>Tento týždeň</strong>
+          <span id="week-total-xp">0 XP</span>
+        </div>
+        <div id="week-bars-grid" class="bars-7"></div>
+        <div class="bars-7-labels">
+          <span>P</span><span>U</span><span>S</span><span>Š</span><span>P</span><span>S</span><span>N</span>
+        </div>
+      </div>
+
+      <div class="section-heading">Malé víťazstvá</div>
+
+      <div class="milestone-card">
+        <div class="milestone-icon-box">
+          <svg class="svg-ic" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </div>
+        <div style="flex:1;">
+          <div style="font-size:14px; font-weight:800;">Prvý krok v nemčine</div>
+          <div id="milestone-first-sub" style="font-size:12px; color:var(--muted);">Dokonči prvé cvičenie a získaj prvé XP</div>
+        </div>
+        <span id="milestone-first-check" style="font-weight:800; color:var(--green);">–</span>
+      </div>
+    </section>
+
+    <!-- DAILY TASKS SCREEN -->
+    <section id="screen-tasks" class="screen">
+      <button type="button" class="back-link" onclick="returnFromSubScreen()">&lsaquo; Domov</button>
+      <div>
+        <h1 class="screen-title">Denné úlohy</h1>
+        <p class="screen-sub">Malé kroky, ktoré sa počítajú.</p>
+      </div>
+
+      <div class="lime-banner-card">
+        <h3 id="tasks-banner-title">Dnes už máš 0 z 15 XP</h3>
+        <p id="tasks-banner-sub">Splň dnešné kroky a posuň sa ďalej.</p>
+        <div class="bar-track">
+          <div id="tasks-banner-bar" class="bar-fill-green" style="width:0%;"></div>
+        </div>
+      </div>
+
+      <div class="section-heading">Tvoje dnešné kroky</div>
+
+      <div id="daily-steps-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+
+      <div style="text-align:center; font-size:12px; color:var(--muted);">Úlohy sa obnovujú každý deň.</div>
+    </section>
+
+    <!-- MISSIONS SCREEN -->
+    <section id="screen-missions" class="screen">
+      <button type="button" class="back-link" onclick="returnFromSubScreen()">&lsaquo; Domov</button>
+      <div>
+        <h1 class="screen-title">Misie</h1>
+        <p class="screen-sub">Daj svojmu učeniu malý cieľ.</p>
+      </div>
+
+      <div class="lime-banner-card">
+        <div class="profile-lime-tag" style="margin-bottom:4px;">TENTO TÝŽDEŇ</div>
+        <h3>Nemčina každý deň</h3>
+        <p>Dokončuj kapitoly a lekcie podľa svojho plánu.</p>
+        <div class="bar-track">
+          <div id="mission-week-bar" class="bar-fill-green" style="width:0%;"></div>
+        </div>
+        <div class="mission-foot">
+          <span id="mission-week-progress">0 / 0 lekcií</span>
+          <span style="color:var(--green);">Odmena +30 XP</span>
+        </div>
+      </div>
+
+      <div class="section-heading">Aktívne misie</div>
+
+      <div id="missions-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+    </section>
+
+    <!-- PROFILE SCREEN -->
+    <section id="screen-profile" class="screen">
+      <div>
+        <h1 class="screen-title-sm">Tvoj profil</h1>
+        <div id="profile-display-name" class="profile-name-green">Katarína</div>
+        <p id="profile-role-sub" class="profile-role-sub">Žiačka online hodín · Nemčina A1</p>
+      </div>
+
+      <div class="profile-lime-card">
+        <div class="profile-lime-tag">PRÁVE SA UČÍŠ</div>
+        <div id="profile-active-lesson-title" class="profile-lime-title">1. Pozdravy</div>
+        <div id="profile-active-chapter-sub" class="profile-lime-sub">A1 / Kapitola 1 · Prvé slová</div>
+        <button type="button" class="btn-green" onclick="startCurrentUnlockedLesson()">Pokračovať v lekcii &rarr;</button>
+      </div>
+
+      <div class="info-white-card">
+        <h4>Tvoj učiteľ</h4>
+        <p>Otázka k lekcii? Ozvi sa svojmu učiteľovi.</p>
+        <a class="teacher-link" href="mailto:katarina.pischel@redmit.sk">katarina.pischel@redmit.sk</a>
+        <p>Katarína Pischel · lektorka nemčiny</p>
+      </div>
+
+      <div class="muted-note-card">
+        <h4>Učenie navyše. Bez poplatkov.</h4>
+        <p>Aplikácia je zadarmo a je dostupná iba žiakom, ktorým učiteľ poskytne prístupový kód.</p>
+      </div>
+
+      <button type="button" class="btn-logout" onclick="logoutToLogin()">Odhlásiť sa</button>
+    </section>
+
+    <!-- ADMIN: MOJI ŽIACI -->
+    <section id="screen-admin-students" class="screen">
+      <div class="top-status-bar">
+        <span class="brand-wordmark">REDMIT</span>
+        <span class="admin-pill-badge">ADMIN</span>
+      </div>
+
+      <div>
+        <h1 class="screen-title">Moji žiaci</h1>
+        <p class="screen-sub">Individuálna cesta, heslá a prihlasovacie údaje.</p>
+      </div>
+
+      <div id="admin-toast-students" class="admin-toast"></div>
+
+      <button type="button" class="btn-green" onclick="openAdminSub('screen-admin-add-student')">+ Pridať žiaka a heslo</button>
+
+      <input id="admin-student-search" class="search-pill" type="text" placeholder="Hľadať podľa mena, e-mailu alebo hesla..." oninput="renderAdminStudents()" />
+
+      <div class="path-header-row">
+        <span id="admin-students-count">0 žiakov</span>
+        <span>Správa hesiel a prístupov</span>
+      </div>
+
+      <div id="admin-students-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+
+      <button type="button" class="btn-logout" onclick="logoutToLogin()">Odhlásiť sa z adminu</button>
+    </section>
+
+    <!-- ADMIN: DETAIL ŽIAKA, HESLO, PRIDELENIE & ODSTRÁNENIE -->
+    <section id="screen-admin-student-detail" class="screen">
+      <div class="top-status-bar">
+        <button type="button" class="back-link" onclick="openAdminTab('students')">&lsaquo; Moji žiaci</button>
+        <span class="admin-pill-badge">ADMIN</span>
+      </div>
+
+      <div>
+        <h1 class="screen-title-sm">Detail žiaka</h1>
+        <p class="screen-sub">Heslo pre prihlásenie, pridelenie lekcie, postup a správa profilu.</p>
+      </div>
+
+      <div id="admin-toast-student-detail" class="admin-toast"></div>
+
+      <div id="admin-student-detail-body" style="display:flex; flex-direction:column; gap:12px;"></div>
+    </section>
+
+    <!-- ADMIN: PRIDAŤ ŽIAKA & VYTVORIŤ HESLO -->
+    <section id="screen-admin-add-student" class="screen">
+      <div class="top-status-bar">
+        <button type="button" class="back-link" onclick="openAdminTab('students')">&lsaquo; Späť na žiakov</button>
+        <span class="admin-pill-badge">ADMIN</span>
+      </div>
+
+      <div>
+        <h1 class="screen-title-sm">Pridať žiaka</h1>
+        <p class="screen-sub">Vytvor profil, heslo pre prihlásenie a plán.</p>
+      </div>
+
+      <form id="admin-add-student-form" class="admin-card" style="gap:12px;">
+        <div>
+          <label class="input-label" for="new-st-name">Meno a priezvisko</label>
+          <input id="new-st-name" class="input-box" type="text" placeholder="napr. Lucia Mašková" required />
+        </div>
+        <div>
+          <label class="input-label" for="new-st-email">E-mail žiaka</label>
+          <input id="new-st-email" class="input-box" type="email" placeholder="lucia@email.sk" />
+        </div>
+        <div>
+          <label class="input-label" for="new-st-code">Heslo / prístupový kód pre prihlásenie</label>
+          <div style="display:flex; gap:8px;">
+            <input id="new-st-code" class="input-box" type="text" value="2222" placeholder="napr. 2222 alebo heslo123" required />
+            <button type="button" class="btn-soft" style="width:auto; white-space:nowrap;" onclick="generateRandomStudentCode('new-st-code')">Vygenerovať</button>
+          </div>
+          <div class="input-helper">Žiak sa prihlási svojím menom a týmto heslom/kódom.</div>
+        </div>
+        <div>
+          <label class="input-label" for="new-st-level">Začiatočná úroveň</label>
+          <select id="new-st-level" class="input-box" onchange="populateStudentLessonSelect('new-st-level', 'new-st-lesson')"></select>
+        </div>
+        <div>
+          <label class="input-label" for="new-st-lesson">Prvá lekcia / osnova</label>
+          <select id="new-st-lesson" class="input-box"></select>
+        </div>
+        <div>
+          <label class="input-label" for="new-st-note">Vlastný plán od prvého dňa</label>
+          <input id="new-st-note" class="input-box" type="text" placeholder="Tempo, zameranie alebo poznámka..." />
+        </div>
+        <button type="submit" class="btn-green">Uložiť žiaka a heslo</button>
+      </form>
+    </section>
+
+    <!-- ADMIN: KAPITOLY, LEKCIE, SLOVNÍČKY, ÚLOHY & MISIE -->
+    <section id="screen-admin-lessons" class="screen">
+      <div class="top-status-bar">
+        <span class="brand-wordmark">REDMIT</span>
+        <span class="admin-pill-badge">ADMIN</span>
+      </div>
+
+      <div>
+        <h1 class="screen-title">Obsah a štruktúra</h1>
+        <p class="screen-sub">Úrovne (A1, A2…), kapitoly, lekcie, slovíčka, úlohy a misie.</p>
+      </div>
+
+      <div id="admin-toast-lessons" class="admin-toast"></div>
+
+      <div class="admin-subtabs">
+        <button type="button" id="subtab-curriculum" class="admin-subtab-btn active" onclick="switchContentBuilderTab('curriculum')">Kapitoly &amp; Lekcie</button>
+        <button type="button" id="subtab-vocab" class="admin-subtab-btn" onclick="switchContentBuilderTab('vocab')">Slovíčka</button>
+        <button type="button" id="subtab-goals" class="admin-subtab-btn" onclick="switchContentBuilderTab('goals')">Úlohy &amp; Misie</button>
+      </div>
+
+      <div id="builder-panel-curriculum" style="display:flex; flex-direction:column; gap:12px;">
+        <div class="admin-card" style="gap:10px;">
+          <div class="admin-card-row">
+            <span class="section-heading" style="margin:0;">Úroveň a kapitoly</span>
+            <button type="button" class="admin-link-btn" onclick="addNewLevelPrompt()">+ Nová úroveň</button>
+          </div>
+          <div id="admin-level-pills" class="chapter-switcher-row"></div>
+
+          <div style="display:grid; grid-template-columns:1fr auto; gap:8px;">
+            <input id="new-chapter-title-input" class="input-box" type="text" placeholder="Názov novej kapitoly (napr. Kapitola 4: Cestovanie)" />
+            <button type="button" class="btn-green" style="width:auto; padding:0 14px; white-space:nowrap;" onclick="createChapterInLevel()">+ Kapitola</button>
+          </div>
+        </div>
+
+        <input id="admin-lesson-search" class="search-pill" type="text" placeholder="Hľadať kapitolu alebo lekciu..." oninput="renderAdminCurriculum()" />
+
+        <div id="admin-chapters-list" style="display:flex; flex-direction:column; gap:12px;"></div>
+      </div>
+
+      <div id="builder-panel-vocab" style="display:none; flex-direction:column; gap:12px;">
+        <form id="admin-add-vocab-form" class="admin-card" style="gap:10px;">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <div>
+              <label class="input-label" for="nv-level">Úroveň</label>
+              <select id="nv-level" class="input-box" onchange="populateChapterSelect('nv-level', 'nv-chapter')"></select>
+            </div>
+            <div>
+              <label class="input-label" for="nv-chapter">Kapitola</label>
+              <select id="nv-chapter" class="input-box"></select>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:90px 1fr; gap:8px;">
+            <div>
+              <label class="input-label" for="nv-art">Člen</label>
+              <select id="nv-art" class="input-box">
+                <option value="der">der</option>
+                <option value="die">die</option>
+                <option value="das">das</option>
+              </select>
+            </div>
+            <div>
+              <label class="input-label" for="nv-word">Nemecké slovo</label>
+              <input id="nv-word" class="input-box" type="text" placeholder="napr. Apfel" required />
+            </div>
+          </div>
+          <div>
+            <label class="input-label" for="nv-sk">Slovenský preklad</label>
+            <input id="nv-sk" class="input-box" type="text" placeholder="napr. jablko" required />
+          </div>
+          <div>
+            <label class="input-label" for="nv-ex">Príkladová veta</label>
+            <input id="nv-ex" class="input-box" type="text" placeholder="napr. Der Apfel ist rot. (Jablko je červené.)" />
+          </div>
+          <button type="submit" class="btn-green">+ Pridať slovíčko</button>
+        </form>
+
+        <div id="admin-vocab-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+
+      <div id="builder-panel-goals" style="display:none; flex-direction:column; gap:12px;">
+        <form id="admin-add-task-form" class="admin-card" style="gap:10px;">
+          <div style="font-size:14px; font-weight:800;">Pridať dennú úlohu</div>
+          <div>
+            <label class="input-label" for="nt-title">Názov dennej úlohy</label>
+            <input id="nt-title" class="input-box" type="text" placeholder="napr. Precvič 5 nových slovíčok v A2" required />
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <div>
+              <label class="input-label" for="nt-target">Cieľový počet</label>
+              <input id="nt-target" class="input-box" type="number" min="1" max="100" value="5" required />
+            </div>
+            <div>
+              <label class="input-label" for="nt-action">Akcia / sekcia</label>
+              <select id="nt-action" class="input-box">
+                <option value="vocab">Slovíčka</option>
+                <option value="path">Cvičenia</option>
+                <option value="audio">Výslovnosť</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn-green">+ Pridať dennú úlohu</button>
+        </form>
+
+        <div id="admin-tasks-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+
+        <form id="admin-add-mission-form" class="admin-card" style="gap:10px;">
+          <div style="font-size:14px; font-weight:800;">Pridať misiu</div>
+          <div>
+            <label class="input-label" for="nm-title">Názov misie</label>
+            <input id="nm-title" class="input-box" type="text" placeholder="napr. Zvládni celú kapitolu A1 / K1" required />
+          </div>
+          <div>
+            <label class="input-label" for="nm-desc">Popis misie</label>
+            <input id="nm-desc" class="input-box" type="text" placeholder="napr. Dokonči všetky lekcie v tejto kapitole." required />
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <div>
+              <label class="input-label" for="nm-max">Počet krokov</label>
+              <input id="nm-max" class="input-box" type="number" min="1" max="100" value="3" required />
+            </div>
+            <div>
+              <label class="input-label" for="nm-reward">Odmena</label>
+              <input id="nm-reward" class="input-box" type="text" value="+30 XP" required />
+            </div>
+          </div>
+          <button type="submit" class="btn-green">+ Pridať misiu</button>
+        </form>
+
+        <div id="admin-missions-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+    </section>
+
+    <!-- ADMIN: OBSAH LEKCIE (EDITOR LEKCIE) -->
+    <section id="screen-admin-lesson-editor" class="screen">
+      <div class="top-status-bar">
+        <button type="button" class="back-link" onclick="openAdminTab('lessons')">&lsaquo; Kapitoly a lekcie</button>
+        <span class="admin-pill-badge">ADMIN</span>
+      </div>
+
+      <div>
+        <h1 class="screen-title-sm">Obsah lekcie</h1>
+        <p id="editor-lesson-sub" class="screen-sub">Podlekcie, cvičenia a otázky.</p>
+      </div>
+
+      <div id="admin-toast-editor" class="admin-toast"></div>
+
+      <div class="profile-lime-card" style="padding:14px 16px;">
+        <div class="admin-card-row">
+          <div>
+            <div id="editor-lesson-title" style="font-size:18px; font-weight:900;">Lekcia</div>
+            <div id="editor-lesson-meta" style="font-size:12px; color:#3E4A20; font-weight:700;"></div>
+          </div>
+          <button type="button" class="admin-mini-btn" onclick="toggleEditorLessonMeta()">Upraviť</button>
+        </div>
+        <div id="editor-meta-form" style="display:none; margin-top:10px; flex-direction:column; gap:8px;">
+          <input id="edit-lesson-label-input" class="input-box" type="text" placeholder="Názov lekcie" />
+          <input id="edit-lesson-time-input" class="input-box" type="text" placeholder="Čas, napr. Lekcia 3–4 min" />
+          <select id="edit-lesson-status-select" class="input-box">
+            <option value="published">Publikované</option>
+            <option value="draft">Koncept</option>
+          </select>
+          <button type="button" class="btn-green" onclick="saveEditorLessonMeta()">Uložiť hlavičku lekcie</button>
+        </div>
+      </div>
+
+      <div class="admin-card-row">
+        <span class="section-heading" style="margin:0;">Podlekcie</span>
+        <button type="button" class="admin-link-btn" onclick="addNewSublesson()">+ Pridať podlekciu</button>
+      </div>
+
+      <div id="editor-sublessons-pills" class="article-pills" style="justify-content:flex-start;"></div>
+
+      <div class="admin-card-row">
+        <span id="editor-questions-heading" class="section-heading" style="margin:0;">Úlohy v podlekcii</span>
+        <span id="editor-questions-count" style="font-size:12px; color:var(--muted); font-weight:700;">0 úloh</span>
+      </div>
+
+      <div id="editor-questions-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+
+      <button type="button" class="btn-green" onclick="openQuestionForm()">+ Pridať úlohu / otázku</button>
+      <button type="button" class="btn-soft" onclick="saveAllEditorChanges()">Uložiť zmeny lekcie</button>
+    </section>
+
+    <!-- ADMIN: NOVÁ / UPRAVENÁ OTÁZKA -->
+    <section id="screen-admin-question-form" class="screen">
+      <div class="top-status-bar">
+        <button type="button" class="back-link" onclick="openAdminSub('screen-admin-lesson-editor')">&lsaquo; Obsah lekcie</button>
+        <span class="admin-pill-badge">ADMIN</span>
+      </div>
+
+      <div>
+        <h1 class="screen-title-sm">Nová otázka</h1>
+        <p id="qform-sub-label" class="screen-sub">Pridaj otázku alebo cvičenie do lekcie.</p>
+      </div>
+
+      <form id="admin-question-form" class="admin-card" style="gap:12px;">
+        <div>
+          <label class="input-label" for="q-type">Typ úlohy</label>
+          <select id="q-type" class="input-box" onchange="toggleQuestionTypeFields()">
+            <option value="choice">Výber jednej správnej odpovede</option>
+            <option value="sentence">Zloženie vety zo slov</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="input-label" for="q-lang">Jazyk zadania</label>
+          <select id="q-lang" class="input-box">
+            <option value="NEMČINA">NEMČINA</option>
+            <option value="SLOVENČINA">SLOVENČINA</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="input-label" for="q-source">Zadanie / nemecký alebo slovenský výraz</label>
+          <input id="q-source" class="input-box" type="text" placeholder="napr. Wie heißt du? alebo Ahoj!" required />
+        </div>
+
+        <div>
+          <label class="input-label" for="q-title">Inštrukcia nad otázkou</label>
+          <input id="q-title" class="input-box" type="text" value="Vyber správny preklad" required />
+        </div>
+
+        <div id="q-choice-fields" style="display:flex; flex-direction:column; gap:8px;">
+          <label class="input-label" style="margin-bottom:0;">Možnosti odpovede (oddeľ čiarkou alebo bodkočiarkou)</label>
+          <input id="q-options" class="input-box" type="text" placeholder="napr. Ako sa voláš?; Dobré ráno!; Ďakujem" />
+        </div>
+
+        <div id="q-sentence-fields" style="display:none; flex-direction:column; gap:8px;">
+          <label class="input-label" style="margin-bottom:0;">Slová na poskladanie (oddeľ čiarkou)</label>
+          <input id="q-words" class="input-box" type="text" placeholder="napr. Ich, heiße, Anna." />
+        </div>
+
+        <div>
+          <label class="input-label" for="q-answer">Správna odpoveď</label>
+          <input id="q-answer" class="input-box" type="text" placeholder="Presný správny text" required />
+        </div>
+
+        <div>
+          <label class="input-label" for="q-tip">Vysvetlenie po odpovedi</label>
+          <input id="q-tip" class="input-box" type="text" placeholder="napr. Wie heißt du? = Ako sa voláš?" />
+        </div>
+
+        <button type="submit" class="btn-green">Uložiť otázku</button>
+      </form>
+    </section>
+
+    <!-- ADMIN: PRIDELENIA & LOCALHOST DATABÁZA -->
+    <section id="screen-admin-assignments" class="screen">
+      <div class="top-status-bar">
+        <span class="brand-wordmark">REDMIT</span>
+        <span class="admin-pill-badge">ADMIN</span>
+      </div>
+
+      <div>
+        <h1 class="screen-title">Prideliť lekciu</h1>
+        <p class="screen-sub">Priraď lekciu žiakovi a spravuj pripojenie na localhost.</p>
+      </div>
+
+      <div id="admin-toast-assign" class="admin-toast"></div>
+
+      <form id="admin-assign-form" class="admin-card" style="gap:12px;">
+        <div>
+          <label class="input-label" for="assign-student">Žiak</label>
+          <select id="assign-student" class="input-box"></select>
+        </div>
+        <div>
+          <label class="input-label" for="assign-lesson">Lekcia</label>
+          <select id="assign-lesson" class="input-box"></select>
+        </div>
+        <div>
+          <label class="input-label" for="assign-note">Osobné pokyny</label>
+          <input id="assign-note" class="input-box" type="text" placeholder="napr. Dokonči obe podlekcie pred ďalšou hodinou" />
+        </div>
+        <button type="submit" class="btn-green">Prideliť lekciu žiakovi</button>
+      </form>
+
+      <div class="section-heading">Aktívne pridelenia</div>
+      <div id="admin-assignments-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+
+      <div class="info-white-card" style="display:flex; flex-direction:column; gap:8px;">
+        <h4>Localhost databáza (API)</h4>
+        <p>Ukladá zmeny lokálne v prehliadači a pri uložení skúsi odoslať/načítať dáta na tvoj localhost endpoint.</p>
+        <input id="localhost-api-url" class="input-box" type="text" placeholder="http://localhost:3000/api/state" />
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button type="button" class="btn-soft" onclick="syncToLocalhost()">Uložiť na localhost</button>
+          <button type="button" class="btn-soft" onclick="pullFromLocalhost()">Načítať z localhost</button>
+        </div>
+        <div id="localhost-status-msg" class="input-helper">Stav: lokálny režim (localStorage aktívny)</div>
+      </div>
+    </section>
+
+    <!-- BOTTOM NAV -->
+    <nav id="bottom-nav" class="bottom-nav"></nav>
+  </div>
+
+  <script>
+    const ADMIN_CODE = "1111";
+
+    const DEFAULT_LEVELS = ["A1", "A2", "B1"];
+
+    const DEFAULT_CHAPTERS = [
+      { id: "chap-a1-1", level: "A1", number: 1, title: "Prvé slová a pozdravy" },
+      { id: "chap-a1-2", level: "A1", number: 2, title: "Bežné frázy a rodina" },
+      { id: "chap-a1-3", level: "A1", number: 3, title: "Predstavenie a členy" },
+      { id: "chap-a2-1", level: "A2", number: 1, title: "Cestovanie a orientácia" },
+      { id: "chap-a2-2", level: "A2", number: 2, title: "V reštaurácii a nakupovanie" },
+      { id: "chap-b1-1", level: "B1", number: 1, title: "Každodenné situácie a názory" }
+    ];
+
+    const DEFAULT_STUDENTS = [
+      { id: "st-1", name: "Zuzana Nováková", username: "zuzana", code: "1001", email: "zuzana.novakova@email.sk", level: "A1", currentChapterId: "chap-a1-1", currentLessonId: "lesson1", completedCount: 16, totalTasks: 18, note: "Pravidelný tréning konverzácie." },
+      { id: "st-2", name: "Adam Kováč", username: "adam", code: "1002", email: "adam.kovac@email.sk", level: "A2", currentChapterId: "chap-a2-1", currentLessonId: "lesson-a2-1", completedCount: 8, totalTasks: 12, note: "Zameranie na cestovanie a frázy." },
+      { id: "st-3", name: "Ema Horváthová", username: "ema", code: "1003", email: "ema.horvathova@email.sk", level: "A1", currentChapterId: "chap-a1-3", currentLessonId: "lesson3", completedCount: 6, totalTasks: 12, note: "Predstavenie a členy." },
+      { id: "st-4", name: "Jakub Varga", username: "jakub", code: "1004", email: "jakub.varga@email.sk", level: "A1", currentChapterId: "chap-a1-1", currentLessonId: "lesson1", completedCount: 0, totalTasks: 10, note: "Nový profil." }
+    ];
+
+    const DEFAULT_VOCAB_ITEMS = [
+      { level: "A1", chapterId: "chap-a1-1", article: "der", word: "Hund", sk: "pes", ex: "Der Hund bellt. (Pes breše.)" },
+      { level: "A1", chapterId: "chap-a1-1", article: "die", word: "Katze", sk: "mačka", ex: "Die Katze schläft. (Mačka spí.)" },
+      { level: "A1", chapterId: "chap-a1-2", article: "der", word: "Tisch", sk: "stôl", ex: "Der Tisch ist groß. (Stôl je veľký.)" },
+      { level: "A1", chapterId: "chap-a1-2", article: "die", word: "Lampe", sk: "lampa", ex: "Die Lampe ist hell. (Lampa je jasná.)" },
+      { level: "A1", chapterId: "chap-a1-3", article: "das", word: "Buch", sk: "kniha", ex: "Das Buch ist neu. (Kniha je nová.)" },
+      { level: "A1", chapterId: "chap-a1-3", article: "das", word: "Wasser", sk: "voda", ex: "Das Wasser ist kalt. (Voda je studená.)" },
+      { level: "A2", chapterId: "chap-a2-1", article: "der", word: "Bahnhof", sk: "železničná stanica", ex: "Der Bahnhof ist nah. (Stanica je blízko.)" },
+      { level: "A2", chapterId: "chap-a2-2", article: "die", word: "Rechnung", sk: "účet", ex: "Die Rechnung, bitte. (Účet, prosím.)" }
+    ];
+
+    const DEFAULT_PATH_LESSONS = [
+      { id: "lesson1", level: "A1", chapterId: "chap-a1-1", label: "Pozdravy", meta: "Lekcia 3 min", status: "published", sublessons: ["Pozdravy", "Lúčenie", "Poďakovanie"], isReview: false },
+      { id: "lesson1b", level: "A1", chapterId: "chap-a1-1", label: "Prvé slová v triede", meta: "Lekcia 3 min", status: "published", sublessons: ["Veci okolo nás"], isReview: false },
+      { id: "lesson2", level: "A1", chapterId: "chap-a1-2", label: "Základné frázy", meta: "Lekcia 3–4 min", status: "published", sublessons: ["Ako sa máš", "Bežné reakcie"], isReview: false },
+      { id: "lesson3", level: "A1", chapterId: "chap-a1-3", label: "Predstav sa", meta: "Lekcia 3–4 min", status: "published", sublessons: ["Členy", "Predstavenie"], isReview: false },
+      { id: "lesson-a2-1", level: "A2", chapterId: "chap-a2-1", label: "Cesta vlakom", meta: "Lekcia 4 min", status: "published", sublessons: ["Lístky", "Nástupište"], isReview: false },
+      { id: "lesson-a2-2", level: "A2", chapterId: "chap-a2-2", label: "Objednávanie jedla", meta: "Lekcia 4 min", status: "published", sublessons: ["Nápoje", "Platba"], isReview: false },
+      { id: "lesson-b1-1", level: "B1", chapterId: "chap-b1-1", label: "Vyjadrenie názoru", meta: "Lekcia 5 min", status: "published", sublessons: ["Argumenty"], isReview: false }
+    ];
+
+    const DEFAULT_EXERCISE_SETS = {
+      lesson1: [
+        { type: "choice", sublesson: "Pozdravy", header: "POZDRAVY", title: "Vyber správny preklad", sub: "Ako to povieš po slovensky?", lang: "NEMČINA", source: "Guten Morgen!", topic: "Pozdravy · A1", options: ["Dobré ráno!", "Dobrý večer!", "Dovidenia!"], answer: "Dobré ráno!", tip: "Guten Morgen znamená dobré ráno." },
+        { type: "choice", sublesson: "Pozdravy", header: "POZDRAVY", title: "Vyber správny preklad", sub: "Ako to povieš po slovensky?", lang: "NEMČINA", source: "Guten Abend!", topic: "Pozdravy · A1", options: ["Dobrý deň!", "Dobrý večer!", "Dobrú noc!"], answer: "Dobrý večer!", tip: "Guten Abend znamená dobrý večer." },
+        { type: "choice", sublesson: "Lúčenie", header: "POZDRAVY", title: "Vyber správny preklad", sub: "Čo znamená tento pozdrav?", lang: "NEMČINA", source: "Gute Nacht!", topic: "Pozdravy · A1", options: ["Dobrú noc!", "Dobré ráno!", "Vitaj!"], answer: "Dobrú noc!", tip: "Gute Nacht znamená dobrú noc." },
+        { type: "sentence", sublesson: "Pozdravy", header: "POZDRAVY", title: "Zlož správnu vetu", sub: "Klikni na slová v správnom poradí", lang: "SLOVENČINA", source: "Dobré ráno!", topic: "Pozdravy · A1", words: ["Guten", "Morgen!"], answer: "Guten Morgen!", tip: "Guten Morgen!" },
+        { type: "choice", sublesson: "Poďakovanie", header: "POZDRAVY", title: "Vyber správny výraz", sub: "Ako poďakuješ po nemecky?", lang: "SLOVENČINA", source: "Ďakujem", topic: "Pozdravy · A1", options: ["Danke", "Bitte", "Hallo"], answer: "Danke", tip: "Danke = ďakujem." }
+      ],
+      lesson1b: [
+        { type: "choice", sublesson: "Veci okolo nás", header: "PRVÉ SLOVÁ", title: "Vyber správny preklad", sub: "Čo znamená der Hund?", lang: "NEMČINA", source: "der Hund", topic: "A1 · Kapitola 1", options: ["pes", "mačka", "stôl"], answer: "pes", tip: "der Hund = pes." },
+        { type: "choice", sublesson: "Veci okolo nás", header: "PRVÉ SLOVÁ", title: "Vyber správny preklad", sub: "Čo znamená die Katze?", lang: "NEMČINA", source: "die Katze", topic: "A1 · Kapitola 1", options: ["mačka", "kniha", "voda"], answer: "mačka", tip: "die Katze = mačka." }
+      ],
+      lesson2: [
+        { type: "choice", sublesson: "Ako sa máš", header: "ZÁKLADNÉ FRÁZY", title: "Vyber správny preklad", sub: "Ako to povieš po slovensky?", lang: "NEMČINA", source: "Wie geht es dir?", topic: "Frázy · A1", options: ["Ako sa máš?", "Koľko máš rokov?", "Odkiaľ si?"], answer: "Ako sa máš?", tip: "Wie geht es dir? = Ako sa máš?" },
+        { type: "choice", sublesson: "Bežné reakcie", header: "ZÁKLADNÉ FRÁZY", title: "Vyber správny preklad", sub: "Čo to znamená?", lang: "NEMČINA", source: "Entschuldigung", topic: "Frázy · A1", options: ["Prepáčte / Prepáč", "Ďakujem pekne", "Dobrý deň"], answer: "Prepáčte / Prepáč", tip: "Entschuldigung = prepáčte / prepáč." },
+        { type: "sentence", sublesson: "Ako sa máš", header: "ZÁKLADNÉ FRÁZY", title: "Zlož správnu vetu", sub: "Klikni na slová v správnom poradí", lang: "SLOVENČINA", source: "Mám sa dobre.", topic: "Frázy · A1", words: ["Mir", "geht", "es", "gut."], answer: "Mir geht es gut.", tip: "Mir geht es gut." }
+      ],
+      lesson3: [
+        { type: "choice", sublesson: "Členy", header: "PREDSTAV SA", title: "Vyber správny člen", sub: "Aký rod má podstatné meno?", lang: "NEMČINA", source: "___ Buch", topic: "Členy · A1", options: ["der", "die", "das"], answer: "das", tip: "das Buch (stredný rod)." },
+        { type: "choice", sublesson: "Predstavenie", header: "PREDSTAV SA", title: "Vyber správny preklad", sub: "Ako sa predstavíš?", lang: "NEMČINA", source: "Ich heiße...", topic: "Predstavenie · A1", options: ["Volám sa...", "Mám rád...", "Bývam v..."], answer: "Volám sa...", tip: "Ich heiße... = Volám sa..." }
+      ],
+      "lesson-a2-1": [
+        { type: "choice", sublesson: "Lístky", header: "CESTOVANIE", title: "Vyber správny preklad", sub: "Čo znamená die Fahrkarte?", lang: "NEMČINA", source: "die Fahrkarte", topic: "A2 · Kapitola 1", options: ["cestovný lístok", "nástupište", "kufor"], answer: "cestovný lístok", tip: "die Fahrkarte = cestovný lístok." }
+      ],
+      "lesson-a2-2": [
+        { type: "choice", sublesson: "Nápoje", header: "REŠTAURÁCIA", title: "Vyber správny preklad", sub: "Čo znamená Ich möchte bezahlen.", lang: "NEMČINA", source: "Ich möchte bezahlen.", topic: "A2 · Kapitola 2", options: ["Chcel by som zaplatiť.", "Poprosím jedálny lístok.", "Kde je východ?"], answer: "Chcel by som zaplatiť.", tip: "bezahlen = zaplatiť." }
+      ],
+      "lesson-b1-1": [
+        { type: "choice", sublesson: "Argumenty", header: "NÁZORY", title: "Vyber správny preklad", sub: "Čo znamená Meiner Meinung nach...", lang: "NEMČINA", source: "Meiner Meinung nach...", topic: "B1 · Kapitola 1", options: ["Podľa môjho názoru...", "Na jednej strane...", "Napriek tomu..."], answer: "Podľa môjho názoru...", tip: "Meiner Meinung nach = Podľa môjho názoru." }
+      ]
+    };
+
+    const DEFAULT_CUSTOM_TASKS = [
+      { id: "task-vocab", title: "Zopakuj si slovíčka", target: 5, action: "vocab" },
+      { id: "task-ex", title: "Dokonči lekciu v kapitole", target: 1, action: "path" },
+      { id: "task-audio", title: "Precvič si výslovnosť", target: 3, action: "audio" }
+    ];
+
+    const DEFAULT_CUSTOM_MISSIONS = [
+      { id: "mis-a1-k1", title: "A1 · Kapitola 1: Prvé slová", desc: "Dokonči lekcie v prvej kapitole úrovne A1.", targetCount: 2, reward: "+30 XP", chapterId: "chap-a1-1" },
+      { id: "mis-a1-k2", title: "A1 · Kapitola 2: Bežné frázy", desc: "Zvládni základné frázy a reakcie.", targetCount: 1, reward: "+30 XP", chapterId: "chap-a1-2" }
+    ];
+
+    const STORAGE_KEY = "redmit_locked_track_v1";
+
+    function dateStr(d = new Date()) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function weekMonday(d = new Date()) {
+      const c = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      const wd = c.getDay();
+      const diff = wd === 0 ? -6 : 1 - wd;
+      c.setDate(c.getDate() + diff);
+      return c;
+    }
+
+    function calcStreak(xpByDate, now = new Date()) {
+      let n = 0;
+      const cur = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      if (!(Number(xpByDate[dateStr(cur)]) > 0)) {
+        cur.setDate(cur.getDate() - 1);
+      }
+      while (Number(xpByDate[dateStr(cur)]) > 0) {
+        n += 1;
+        cur.setDate(cur.getDate() - 1);
+      }
+      return n;
+    }
+
+    function loadAppState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          const levels = Array.isArray(p.levels) && p.levels.length ? p.levels : DEFAULT_LEVELS;
+          const chapters = Array.isArray(p.chapters) && p.chapters.length ? p.chapters : DEFAULT_CHAPTERS;
+          const lessons = Array.isArray(p.lessons) && p.lessons.length ? p.lessons : DEFAULT_PATH_LESSONS;
+          return {
+            isAdmin: Boolean(p.isAdmin),
+            user: p.user || null,
+            totalXp: Number(p.totalXp) || 0,
+            dailyGoal: Number(p.dailyGoal) || 15,
+            hearts: typeof p.hearts === "number" ? p.hearts : 5,
+            completedLessons: Array.isArray(p.completedLessons) ? p.completedLessons : [],
+            xpByDate: p.xpByDate && typeof p.xpByDate === "object" ? p.xpByDate : {},
+            vocabReviewedCount: Number(p.vocabReviewedCount) || 0,
+            audioPlayedCount: Number(p.audioPlayedCount) || 0,
+            exercisesCompletedCount: Number(p.exercisesCompletedCount) || 0,
+            levels,
+            chapters,
+            selectedLevel: levels.includes(p.selectedLevel) ? p.selectedLevel : levels[0],
+            selectedChapterId: p.selectedChapterId || (chapters[0] && chapters[0].id) || null,
+            activeLessonIdForStudent: p.activeLessonIdForStudent || null,
+            students: Array.isArray(p.students) && p.students.length ? p.students : DEFAULT_STUDENTS,
+            lessons,
+            exerciseSets: p.exerciseSets && typeof p.exerciseSets === "object" ? p.exerciseSets : DEFAULT_EXERCISE_SETS,
+            vocabItems: Array.isArray(p.vocabItems) && p.vocabItems.length ? p.vocabItems : DEFAULT_VOCAB_ITEMS,
+            customTasks: Array.isArray(p.customTasks) && p.customTasks.length ? p.customTasks : DEFAULT_CUSTOM_TASKS,
+            customMissions: Array.isArray(p.customMissions) && p.customMissions.length ? p.customMissions : DEFAULT_CUSTOM_MISSIONS,
+            assignments: Array.isArray(p.assignments) ? p.assignments : [
+              { id: "as-1", studentId: "st-1", lessonId: "lesson2", note: "Pokračuj po dokončení pozdravov.", unlockedNow: true }
+            ],
+            localhostUrl: typeof p.localhostUrl === "string" && p.localhostUrl ? p.localhostUrl : "http://localhost:3000/api/state"
+          };
+        }
+      } catch (e) {}
+
+      return {
+        isAdmin: false,
+        user: null,
+        totalXp: 0,
+        dailyGoal: 15,
+        hearts: 5,
+        completedLessons: [],
+        xpByDate: {},
+        vocabReviewedCount: 0,
+        audioPlayedCount: 0,
+        exercisesCompletedCount: 0,
+        levels: DEFAULT_LEVELS,
+        chapters: DEFAULT_CHAPTERS,
+        selectedLevel: "A1",
+        selectedChapterId: "chap-a1-1",
+        activeLessonIdForStudent: null,
+        students: DEFAULT_STUDENTS,
+        lessons: DEFAULT_PATH_LESSONS,
+        exerciseSets: DEFAULT_EXERCISE_SETS,
+        vocabItems: DEFAULT_VOCAB_ITEMS,
+        customTasks: DEFAULT_CUSTOM_TASKS,
+        customMissions: DEFAULT_CUSTOM_MISSIONS,
+        assignments: [
+          { id: "as-1", studentId: "st-1", lessonId: "lesson2", note: "Pokračuj po dokončení pozdravov.", unlockedNow: true }
+        ],
+        localhostUrl: "http://localhost:3000/api/state"
+      };
+    }
+
+    const loaded = loadAppState();
+
+    const appState = {
+      isAdmin: loaded.isAdmin,
+      user: loaded.user,
+      totalXp: loaded.totalXp,
+      dailyGoal: loaded.dailyGoal,
+      hearts: loaded.hearts,
+      completedLessons: loaded.completedLessons,
+      xpByDate: loaded.xpByDate,
+      vocabReviewedCount: loaded.vocabReviewedCount,
+      audioPlayedCount: loaded.audioPlayedCount,
+      exercisesCompletedCount: loaded.exercisesCompletedCount,
+      levels: loaded.levels,
+      chapters: loaded.chapters,
+      selectedLevel: loaded.selectedLevel,
+      selectedChapterId: loaded.selectedChapterId,
+      activeLessonIdForStudent: loaded.activeLessonIdForStudent,
+      students: loaded.students,
+      lessons: loaded.lessons,
+      exerciseSets: loaded.exerciseSets,
+      vocabItems: loaded.vocabItems,
+      customTasks: loaded.customTasks,
+      customMissions: loaded.customMissions,
+      assignments: loaded.assignments,
+      localhostUrl: loaded.localhostUrl,
+      vocabArt: "all",
+      subReturnTab: "home",
+      activeLessonId: null,
+      activeQuestions: [],
+      qIdx: 0,
+      pickedChoice: null,
+      pickedWords: [],
+      isChecked: false,
+      failedOutOfHearts: false,
+      adminTab: "students",
+      builderTab: "curriculum",
+      adminLevel: loaded.selectedLevel || "A1",
+      selectedStudentId: null,
+      editingLessonId: null,
+      editingSublesson: null
+    };
+
+    function getChaptersForLevel(level) {
+      return appState.chapters
+        .filter((c) => c.level === level)
+        .sort((a, b) => (Number(a.number) || 0) - (Number(b.number) || 0));
+    }
+
+    function ensureSelectedChapterForLevel(level) {
+      const list = getChaptersForLevel(level);
+      if (!list.length) {
+        appState.selectedChapterId = null;
+        return null;
+      }
+      if (!list.some((c) => c.id === appState.selectedChapterId)) {
+        appState.selectedChapterId = list[0].id;
+      }
+      return list.find((c) => c.id === appState.selectedChapterId) || list[0];
+    }
+
+    function getLessonsInChapter(chapterId) {
+      return appState.lessons.filter((l) => l.chapterId === chapterId && !l.isReview);
+    }
+
+    function getAlternatingPos(regularIndex) {
+      return regularIndex % 2 === 0 ? "left" : "right";
+    }
+
+    function getSerializablePayload() {
+      return {
+        user: appState.user,
+        totalXp: appState.totalXp,
+        dailyGoal: appState.dailyGoal,
+        hearts: appState.hearts,
+        completedLessons: appState.completedLessons,
+        xpByDate: appState.xpByDate,
+        vocabReviewedCount: appState.vocabReviewedCount,
+        audioPlayedCount: appState.audioPlayedCount,
+        exercisesCompletedCount: appState.exercisesCompletedCount,
+        levels: appState.levels,
+        chapters: appState.chapters,
+        selectedLevel: appState.selectedLevel,
+        selectedChapterId: appState.selectedChapterId,
+        activeLessonIdForStudent: appState.activeLessonIdForStudent,
+        students: appState.students,
+        lessons: appState.lessons,
+        exerciseSets: appState.exerciseSets,
+        vocabItems: appState.vocabItems,
+        customTasks: appState.customTasks,
+        customMissions: appState.customMissions,
+        assignments: appState.assignments,
+        localhostUrl: appState.localhostUrl
+      };
+    }
+
+    function saveAppState(pushLocalhost = false) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(getSerializablePayload()));
+      } catch (e) {}
+      if (pushLocalhost) {
+        syncToLocalhost(true);
+      }
+    }
+
+    async function syncToLocalhost(silent = false) {
+      const statusEl = document.getElementById("localhost-status-msg");
+      const urlInput = document.getElementById("localhost-api-url");
+      if (urlInput && urlInput.value.trim()) {
+        appState.localhostUrl = urlInput.value.trim();
+        saveAppState(false);
+      }
+      try {
+        const res = await fetch(appState.localhostUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(getSerializablePayload())
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        if (statusEl) statusEl.textContent = `Uložené na ${appState.localhostUrl}`;
+      } catch (err) {
+        if (!silent && statusEl) {
+          statusEl.textContent = `Localhost nedostupný (${appState.localhostUrl}) – uložené v localStorage`;
+        }
+      }
+    }
+
+    async function pullFromLocalhost() {
+      const statusEl = document.getElementById("localhost-status-msg");
+      const urlInput = document.getElementById("localhost-api-url");
+      if (urlInput && urlInput.value.trim()) {
+        appState.localhostUrl = urlInput.value.trim();
+      }
+      try {
+        const res = await fetch(appState.localhostUrl);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        if (data && typeof data === "object") {
+          if (Array.isArray(data.levels) && data.levels.length) appState.levels = data.levels;
+          if (Array.isArray(data.chapters) && data.chapters.length) appState.chapters = data.chapters;
+          if (Array.isArray(data.students) && data.students.length) appState.students = data.students;
+          if (Array.isArray(data.lessons) && data.lessons.length) appState.lessons = data.lessons;
+          if (data.exerciseSets && typeof data.exerciseSets === "object") appState.exerciseSets = data.exerciseSets;
+          if (Array.isArray(data.vocabItems) && data.vocabItems.length) appState.vocabItems = data.vocabItems;
+          if (Array.isArray(data.customTasks) && data.customTasks.length) appState.customTasks = data.customTasks;
+          if (Array.isArray(data.customMissions) && data.customMissions.length) appState.customMissions = data.customMissions;
+          if (Array.isArray(data.assignments)) appState.assignments = data.assignments;
+          saveAppState(false);
+          renderLoginStudentChips();
+          renderAdminStudents();
+          renderAdminCurriculum();
+          renderAdminAssignments();
+          if (statusEl) statusEl.textContent = `Načítané z ${appState.localhostUrl}`;
+        }
+      } catch (err) {
+        if (statusEl) {
+          statusEl.textContent = `Nepodarilo sa načítať z ${appState.localhostUrl} – používajú sa lokálne dáta`;
+        }
+      }
+    }
+
+    function getTodayXp() {
+      return Number(appState.xpByDate[dateStr(new Date())]) || 0;
+    }
+
+    function awardXp(pts) {
+      const k = dateStr(new Date());
+      appState.totalXp += pts;
+      appState.xpByDate[k] = (Number(appState.xpByDate[k]) || 0) + pts;
+      saveAppState(true);
+    }
+
+    function getCurrentLessonObj() {
+      const chap = ensureSelectedChapterForLevel(appState.selectedLevel);
+      const list = chap ? getLessonsInChapter(chap.id).filter((l) => l.status !== "draft") : appState.lessons.filter((l) => !l.isReview && l.status !== "draft");
+      if (!list.length) return appState.lessons[0];
+
+      if (appState.activeLessonIdForStudent) {
+        const pinned = list.find((l) => l.id === appState.activeLessonIdForStudent);
+        if (pinned && !appState.completedLessons.includes(pinned.id)) {
+          return pinned;
+        }
+      }
+
+      for (const l of list) {
+        if (!appState.completedLessons.includes(l.id)) {
+          appState.activeLessonIdForStudent = l.id;
+          return l;
+        }
+      }
+      return list[list.length - 1];
+    }
+
+    function isLessonAllowedForStudent(lessonId) {
+      const cur = getCurrentLessonObj();
+      return Boolean(cur && cur.id === lessonId);
+    }
+
+    function advanceStudentTrackAfterChapter(completedChapterId) {
+      const chapList = getChaptersForLevel(appState.selectedLevel);
+      const chapIdx = chapList.findIndex((c) => c.id === completedChapterId);
+
+      if (chapIdx >= 0 && chapIdx + 1 < chapList.length) {
+        const nextChap = chapList[chapIdx + 1];
+        appState.selectedChapterId = nextChap.id;
+        const nextChapLessons = getLessonsInChapter(nextChap.id).filter((l) => l.status !== "draft");
+        appState.activeLessonIdForStudent = nextChapLessons[0] ? nextChapLessons[0].id : null;
+        return;
+      }
+
+      const lvlIdx = appState.levels.indexOf(appState.selectedLevel);
+      if (lvlIdx >= 0 && lvlIdx + 1 < appState.levels.length) {
+        const nextLevel = appState.levels[lvlIdx + 1];
+        appState.selectedLevel = nextLevel;
+        const nextLvlChaps = getChaptersForLevel(nextLevel);
+        if (nextLvlChaps.length) {
+          appState.selectedChapterId = nextLvlChaps[0].id;
+          const firstLessons = getLessonsInChapter(nextLvlChaps[0].id).filter((l) => l.status !== "draft");
+          appState.activeLessonIdForStudent = firstLessons[0] ? firstLessons[0].id : null;
+        }
+      }
+    }
+
+    function buildBottomNav(mode) {
+      const nav = document.getElementById("bottom-nav");
+      if (!mode) {
+        nav.classList.remove("show", "admin-mode");
+        nav.innerHTML = "";
+        return;
+      }
+      nav.classList.add("show");
+      if (mode === "admin") {
+        nav.classList.add("admin-mode");
+        nav.innerHTML = `
+          <button type="button" class="b-nav-btn ${appState.adminTab === "students" ? "active" : ""}" onclick="openAdminTab('students')">
+            <span class="b-nav-icon-wrap">
+              <svg class="svg-ic" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </span>
+            <span>Žiaci</span>
+          </button>
+          <button type="button" class="b-nav-btn ${appState.adminTab === "lessons" ? "active" : ""}" onclick="openAdminTab('lessons')">
+            <span class="b-nav-icon-wrap">
+              <svg class="svg-ic" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            </span>
+            <span>Obsah</span>
+          </button>
+          <button type="button" class="b-nav-btn ${appState.adminTab === "assignments" ? "active" : ""}" onclick="openAdminTab('assignments')">
+            <span class="b-nav-icon-wrap">
+              <svg class="svg-ic" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            </span>
+            <span>Pridelenia</span>
+          </button>
+        `;
+      } else {
+        nav.classList.remove("admin-mode");
+        nav.innerHTML = `
+          <button type="button" class="b-nav-btn" data-nav="home" onclick="openTab('home')">
+            <span class="b-nav-icon-wrap">
+              <svg class="svg-ic" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+            </span>
+            <span>Domov</span>
+          </button>
+          <button type="button" class="b-nav-btn" data-nav="vocab" onclick="openTab('vocab')">
+            <span class="b-nav-icon-wrap">
+              <svg class="svg-ic" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            </span>
+            <span>Slovíčka</span>
+          </button>
+          <button type="button" class="b-nav-btn" data-nav="progress" onclick="openTab('progress')">
+            <span class="b-nav-icon-wrap">
+              <svg class="svg-ic" viewBox="0 0 24 24"><line x1="6" y1="20" x2="6" y2="14"/><line x1="12" y1="20" x2="12" y2="8"/><line x1="18" y1="20" x2="18" y2="11"/></svg>
+            </span>
+            <span>Pokrok</span>
+          </button>
+          <button type="button" class="b-nav-btn" data-nav="profile" onclick="openTab('profile')">
+            <span class="b-nav-icon-wrap">
+              <svg class="svg-ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>
+            </span>
+            <span>Profil</span>
+          </button>
+        `;
+      }
+    }
+
+    function activateScreen(id, navMode) {
+      document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
+      const target = document.getElementById(id);
+      void target.offsetWidth;
+      target.classList.add("active");
+      buildBottomNav(navMode || null);
+    }
+
+    function openTab(tab) {
+      appState.isAdmin = false;
+      activateScreen(tab === "home" ? "screen-home" : `screen-${tab}`, "student");
+      document.querySelectorAll("#bottom-nav .b-nav-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.nav === tab);
+      });
+      refreshCommon();
+      if (tab === "path") renderPathScreen();
+      else if (tab === "vocab") renderVocabCards();
+      else if (tab === "progress") renderProgressScreen();
+      else if (tab === "profile") renderProfileScreen();
+    }
+
+    function openSubScreen(screenId, fromTab) {
+      appState.subReturnTab = fromTab || "home";
+      refreshCommon();
+      if (screenId === "screen-tasks") renderTasksScreen();
+      if (screenId === "screen-missions") renderMissionsScreen();
+      activateScreen(screenId, "student");
+    }
+
+    function returnFromSubScreen() {
+      openTab(appState.subReturnTab);
+    }
+
+    function refreshCommon() {
+      const todayXp = getTodayXp();
+      const streak = calcStreak(appState.xpByDate, new Date());
+      const pct = Math.min(100, Math.round((todayXp / appState.dailyGoal) * 100));
+      const rem = Math.max(0, appState.dailyGoal - todayXp);
+      const subText = rem === 0 ? "Denný cieľ je splnený." : `Ešte jeden krok a máš splnené (${rem} XP).`;
+      const who = appState.user ? appState.user.displayName : "Katarína";
+
+      document.querySelectorAll(".streak-num").forEach((el) => (el.textContent = streak));
+      document.querySelectorAll(".hearts-num").forEach((el) => (el.textContent = appState.hearts));
+      document.getElementById("home-user-sub").textContent = `Ahoj, ${who}!`;
+      document.getElementById("path-user-sub").textContent = `Ahoj, ${who}!`;
+
+      document.getElementById("home-goal-xp").textContent = `${todayXp} / ${appState.dailyGoal} XP`;
+      document.getElementById("home-goal-sub").textContent = subText;
+      document.getElementById("home-goal-bar").style.width = `${pct}%`;
+
+      document.getElementById("path-goal-xp").textContent = `${todayXp} / ${appState.dailyGoal} XP`;
+      document.getElementById("path-goal-sub").textContent = subText;
+      document.getElementById("path-goal-bar").style.width = `${pct}%`;
+    }
+
+    function renderLoginStudentChips() {
+      const wrap = document.getElementById("login-student-chips");
+      if (!wrap) return;
+      wrap.innerHTML = appState.students
+        .map(
+          (st) =>
+            `<button type="button" class="quick-st-chip" onclick="selectStudentForLogin('${st.id}', this)">${st.name}</button>`
+        )
+        .join("");
+    }
+
+    function selectStudentForLogin(studentId, btn) {
+      const st = appState.students.find((s) => s.id === studentId);
+      if (!st) return;
+      document.querySelectorAll(".quick-st-chip").forEach((c) => c.classList.remove("active-st"));
+      if (btn) btn.classList.add("active-st");
+      document.getElementById("login-name").value = st.name;
+      document.getElementById("login-code").value = "";
+      document.getElementById("login-code").focus();
+      document.getElementById("login-error").style.display = "none";
+    }
+
+    document.getElementById("login-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const nameVal = document.getElementById("login-name").value.trim();
+      const codeVal = document.getElementById("login-code").value.trim();
+      const err = document.getElementById("login-error");
+
+      if (codeVal === ADMIN_CODE) {
+        err.style.display = "none";
+        appState.isAdmin = true;
+        saveAppState(false);
+        openAdminTab("students");
+        return;
+      }
+
+      const lower = nameVal.toLowerCase();
+      if (lower === "katarina" || lower === "katarína") {
+        err.style.display = "none";
+        appState.isAdmin = false;
+        appState.user = { username: "katarina", displayName: nameVal || "Katarína", level: "A1" };
+        appState.selectedLevel = "A1";
+        ensureSelectedChapterForLevel("A1");
+        saveAppState(false);
+        document.getElementById("welcome-bold-text").textContent = `Vitaj, ${appState.user.displayName}!`;
+        activateScreen("screen-welcome", null);
+        return;
+      }
+
+      const matchedStudent = appState.students.find(
+        (s) =>
+          (s.name.toLowerCase() === lower || s.username.toLowerCase() === lower) &&
+          String(s.code) === codeVal
+      );
+
+      if (!matchedStudent) {
+        err.style.display = "block";
+        return;
+      }
+
+      err.style.display = "none";
+      appState.isAdmin = false;
+      appState.user = {
+        username: matchedStudent.username,
+        displayName: matchedStudent.name,
+        level: matchedStudent.level || "A1"
+      };
+      if (appState.levels.includes(matchedStudent.level)) {
+        appState.selectedLevel = matchedStudent.level;
+      }
+      const assignedLesson = appState.lessons.find((l) => l.id === matchedStudent.currentLessonId);
+      if (assignedLesson && assignedLesson.chapterId) {
+        appState.selectedChapterId = assignedLesson.chapterId;
+        appState.activeLessonIdForStudent = assignedLesson.id;
+      } else if (matchedStudent.currentChapterId) {
+        appState.selectedChapterId = matchedStudent.currentChapterId;
+      } else {
+        ensureSelectedChapterForLevel(appState.selectedLevel);
+      }
+      saveAppState(false);
+      document.getElementById("welcome-bold-text").textContent = `Vitaj, ${matchedStudent.name}!`;
+      activateScreen("screen-welcome", null);
+    });
+
+    function finishWelcome() {
+      openTab("home");
+    }
+
+    function logoutToLogin() {
+      appState.user = null;
+      appState.isAdmin = false;
+      saveAppState(false);
+      document.getElementById("login-name").value = "";
+      document.getElementById("login-code").value = "";
+      document.getElementById("login-error").style.display = "none";
+      renderLoginStudentChips();
+      activateScreen("screen-login", null);
+    }
+
+    function connectorSvg(fromPos, toPos, isActiveEdge, edgeIdx) {
+      const strokeColor = isActiveEdge ? "#36683A" : "#C8CCC0";
+      const markerColor = isActiveEdge ? "#36683A" : "#C8CCC0";
+      const mid = `arr-${edgeIdx}`;
+
+      let dPath = "M 45 2 C 130 24, 245 10, 322 31";
+      if (fromPos === "right" && toPos === "left") {
+        dPath = "M 345 2 C 255 24, 135 10, 48 31";
+      }
+
+      return `
+        <svg class="path-connector-svg" viewBox="0 0 390 36" preserveAspectRatio="none">
+          <defs>
+            <marker id="${mid}" markerWidth="6" markerHeight="6" refX="4.5" refY="3" orient="auto">
+              <path d="M0,0.6 L5,3 L0,5.4 z" fill="${markerColor}"/>
+            </marker>
+          </defs>
+          <path d="${dPath}" fill="none" stroke="${strokeColor}" stroke-width="2" marker-end="url(#${mid})"/>
+        </svg>
+      `;
+    }
+
+    function renderPathScreen() {
+      const chapList = getChaptersForLevel(appState.selectedLevel);
+      const activeChap = ensureSelectedChapterForLevel(appState.selectedLevel);
+
+      if (!activeChap) {
+        document.getElementById("path-chapter-pill").textContent = `${appState.selectedLevel} / BEZ KAPITOLY`;
+        document.getElementById("path-chapter-title").textContent = "Pridaj kapitolu v admin paneli";
+        document.getElementById("path-chapter-meta").textContent = appState.selectedLevel;
+        document.getElementById("path-completed-count").textContent = "0 z 0 lekcií";
+        document.getElementById("path-snake-container").innerHTML = `<div class="muted-note-card"><p>Pre úroveň ${appState.selectedLevel} zatiaľ nie je vytvorená žiadna kapitola.</p></div>`;
+        return;
+      }
+
+      const chapNum = activeChap.number || (chapList.findIndex((x) => x.id === activeChap.id) + 1);
+      document.getElementById("path-chapter-pill").textContent = `${appState.selectedLevel} / KAPITOLA ${chapNum}`;
+      document.getElementById("path-chapter-title").textContent = activeChap.title;
+      document.getElementById("path-chapter-meta").textContent = `Úroveň ${appState.selectedLevel}`;
+
+      const visibleLessons = getLessonsInChapter(activeChap.id).filter((l) => l.status !== "draft");
+      const doneInChap = visibleLessons.filter((l) => appState.completedLessons.includes(l.id)).length;
+      document.getElementById("path-completed-count").textContent = `${doneInChap} z ${visibleLessons.length} lekcií`;
+
+      const currentObj = getCurrentLessonObj();
+      const container = document.getElementById("path-snake-container");
+      if (!visibleLessons.length) {
+        container.innerHTML = `<div class="muted-note-card"><p>V tejto kapitole zatiaľ nie sú žiadne publikované lekcie.</p></div>`;
+        return;
+      }
+
+      const positioned = visibleLessons.map((item, idx) => ({
+        ...item,
+        pos: getAlternatingPos(idx)
+      }));
+
+      let html = "";
+      positioned.forEach((item, idx) => {
+        const done = appState.completedLessons.includes(item.id);
+        const canOpen = isLessonAllowedForStudent(item.id);
+
+        const circleContent = done ? "&#10003;" : canOpen ? "&rarr;" : "&#128274;";
+        const circleClass = done ? "completed" : canOpen ? "current" : "locked";
+        const circleBtn = `<button type="button" class="path-circle ${circleClass}" ${canOpen ? `onclick="launchLesson('${item.id}')"` : "disabled"}>${circleContent}</button>`;
+
+        if (canOpen) {
+          const cardHtml = `
+            <div class="path-active-card" onclick="launchLesson('${item.id}')">
+              <div class="path-active-tag">POKRAČOVAŤ</div>
+              <div class="path-active-title">${item.label}</div>
+              <div class="path-active-meta">${item.meta}</div>
+            </div>
+          `;
+          html += `
+            <div class="path-node-row pos-${item.pos}">
+              ${item.pos === "right" ? `${cardHtml}${circleBtn}` : `${circleBtn}${cardHtml}`}
+            </div>
+          `;
+        } else {
+          const labelHtml = `<span class="path-side-label">${idx + 1}. ${item.label}</span>`;
+          html += `
+            <div class="path-node-row pos-${item.pos}">
+              ${item.pos === "right" ? `${labelHtml}${circleBtn}` : `${circleBtn}${labelHtml}`}
+            </div>
+          `;
+        }
+
+        const nextItem = positioned[idx + 1];
+        if (nextItem) {
+          html += connectorSvg(item.pos, nextItem.pos, done, idx);
+        }
+      });
+
+      container.innerHTML = html;
+    }
+
+    function startCurrentUnlockedLesson() {
+      const cur = getCurrentLessonObj();
+      if (cur) launchLesson(cur.id);
+    }
+
+    function pickVocabArt(art, btn) {
+      appState.vocabArt = art;
+      document.querySelectorAll("#screen-vocab .art-pill").forEach((p) => p.classList.remove("active-filter"));
+      btn.classList.add("active-filter");
+      renderVocabCards();
+    }
+
+    function renderVocabCards() {
+      const chapList = getChaptersForLevel(appState.selectedLevel);
+      const activeChap = ensureSelectedChapterForLevel(appState.selectedLevel);
+
+      const chapNum = activeChap ? (activeChap.number || (chapList.findIndex((x) => x.id === activeChap.id) + 1)) : 1;
+      document.getElementById("vocab-chapter-pill").textContent = `${appState.selectedLevel} / KAPITOLA ${chapNum}`;
+      document.getElementById("vocab-chapter-title").textContent = activeChap ? activeChap.title : "Slovník";
+
+      const q = document.getElementById("vocab-search-input").value.trim().toLowerCase();
+      const list = appState.vocabItems.filter((v) => {
+        const vLevel = v.level || "A1";
+        const levelOk = vLevel === appState.selectedLevel;
+        const chapOk = !activeChap || !v.chapterId || v.chapterId === activeChap.id;
+        const artOk = appState.vocabArt === "all" || v.article === appState.vocabArt;
+        const qOk =
+          !q ||
+          v.word.toLowerCase().includes(q) ||
+          v.sk.toLowerCase().includes(q) ||
+          v.article.toLowerCase().includes(q) ||
+          v.ex.toLowerCase().includes(q);
+        return levelOk && chapOk && artOk && qOk;
+      });
+
+      document.getElementById("vocab-count-badge").textContent = `${list.length} slov`;
+
+      document.getElementById("vocab-cards-container").innerHTML = list.length
+        ? list
+            .map(
+              (v) => `
+              <div class="v-card">
+                <div class="v-card-head">
+                  <span class="v-word">${v.article} ${v.word}</span>
+                  <button type="button" class="v-speaker" aria-label="Prehrať výslovnosť" onclick="speakGermanText('${v.article} ${v.word}')">
+                    <svg class="svg-ic" style="width:14px; height:14px;" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                  </button>
+                </div>
+                <div class="v-tr">${v.sk}</div>
+                <div class="v-ex">${v.ex}</div>
+              </div>
+            `
+            )
+            .join("")
+        : `<div class="muted-note-card" style="grid-column:1 / -1;"><p>V tejto kapitole zatiaľ nie sú pridané žiadne slovíčka.</p></div>`;
+    }
+
+    function speakGermanText(txt) {
+      appState.vocabReviewedCount += 1;
+      appState.audioPlayedCount += 1;
+      saveAppState(false);
+      if ("speechSynthesis" in window) {
+        const u = new SpeechSynthesisUtterance(txt);
+        u.lang = "de-DE";
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(u);
+      }
+    }
+
+    function speakCurrentExercise() {
+      const q = appState.activeQuestions[appState.qIdx];
+      if (!q) return;
+      const toSpeak = q.lang === "NEMČINA" ? q.source : q.answer;
+      speakGermanText(toSpeak);
+    }
+
+    function launchLesson(lessonId) {
+      if (!isLessonAllowedForStudent(lessonId)) return;
+      appState.activeLessonId = lessonId;
+      const customSet = appState.exerciseSets[lessonId];
+      appState.activeQuestions =
+        customSet && customSet.length
+          ? customSet
+          : [{ type: "choice", header: "LEKCIA", title: "Vyber správny preklad", sub: "Ako to povieš po slovensky?", lang: "NEMČINA", source: "Hallo!", topic: appState.selectedLevel, options: ["Ahoj!", "Ďakujem!", "Dovidenia!"], answer: "Ahoj!", tip: "Hallo = Ahoj!" }];
+      appState.qIdx = 0;
+      appState.pickedChoice = null;
+      appState.pickedWords = [];
+      appState.isChecked = false;
+      appState.failedOutOfHearts = false;
+      if (appState.hearts <= 0) {
+        appState.hearts = 5;
+        saveAppState(false);
+      }
+      refreshCommon();
+      activateScreen("screen-exercise", null);
+      renderExerciseStep();
+    }
+
+    function renderExerciseStep() {
+      const q = appState.activeQuestions[appState.qIdx];
+      const total = appState.activeQuestions.length;
+      const pct = Math.round(((appState.qIdx + 1) / total) * 100);
+
+      appState.pickedChoice = null;
+      appState.pickedWords = [];
+      appState.isChecked = false;
+      appState.failedOutOfHearts = false;
+
+      document.getElementById("ex-progress-fill").style.width = `${pct}%`;
+      document.getElementById("ex-lesson-label").textContent = q.header || "LEKCIA";
+      document.getElementById("ex-step-label").textContent = `${appState.qIdx + 1} / ${total}`;
+      document.getElementById("ex-title-heading").textContent = q.title || "Vyber správnu odpoveď";
+      document.getElementById("ex-subtitle-text").textContent = q.sub || "";
+      document.getElementById("ex-lang-tag").textContent = q.lang || "NEMČINA";
+      document.getElementById("ex-source-word").textContent = q.source || "";
+      document.getElementById("ex-topic-tag").textContent = q.topic || appState.selectedLevel;
+
+      const fb = document.getElementById("ex-feedback-box");
+      fb.className = "feedback-box";
+      fb.textContent = "";
+      document.getElementById("ex-check-btn").textContent = "Skontrolovať";
+
+      const body = document.getElementById("ex-body-area");
+      if (q.type === "choice") {
+        body.innerHTML = `
+          <div class="choice-stack">
+            ${(q.options || [])
+              .map(
+                (opt, i) => `
+                <button type="button" class="choice-card" onclick="chooseOption(this, '${String(opt).replace(/'/g, "\\'")}')">
+                  <span style="display:flex; align-items:center; gap:12px;">
+                    <span class="choice-num">${i + 1}</span>
+                    <span>${opt}</span>
+                  </span>
+                </button>
+              `
+              )
+              .join("")}
+          </div>
+        `;
+      } else {
+        body.innerHTML = `
+          <div id="ex-sentence-out" class="sentence-slot"></div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
+            ${(q.words || [])
+              .map(
+                (w, idx) => `
+                <button type="button" class="word-tile" id="wtile-${idx}" onclick="pickWord(${idx}, '${String(w).replace(/'/g, "\\'")}')">${w}</button>
+              `
+              )
+              .join("")}
+          </div>
+        `;
+      }
+    }
+
+    function chooseOption(el, val) {
+      if (appState.isChecked) return;
+      document.querySelectorAll(".choice-card").forEach((c) => c.classList.remove("selected"));
+      el.classList.add("selected");
+      appState.pickedChoice = val;
+    }
+
+    function pickWord(idx, w) {
+      if (appState.isChecked) return;
+      appState.pickedWords.push({ idx, w });
+      document.getElementById(`wtile-${idx}`).classList.add("picked");
+      drawSentenceOut();
+    }
+
+    function unpickWord(pos) {
+      if (appState.isChecked) return;
+      const item = appState.pickedWords.splice(pos, 1)[0];
+      if (item) document.getElementById(`wtile-${item.idx}`).classList.remove("picked");
+      drawSentenceOut();
+    }
+
+    function drawSentenceOut() {
+      const slot = document.getElementById("ex-sentence-out");
+      if (!slot) return;
+      slot.innerHTML = appState.pickedWords
+        .map((it, i) => `<button type="button" class="word-tile" onclick="unpickWord(${i})">${it.w}</button>`)
+        .join("");
+    }
+
+    function submitOrNextExercise() {
+      const q = appState.activeQuestions[appState.qIdx];
+      const fb = document.getElementById("ex-feedback-box");
+      const btn = document.getElementById("ex-check-btn");
+
+      if (!appState.isChecked) {
+        let ans = "";
+        if (q.type === "choice") {
+          if (!appState.pickedChoice) return;
+          ans = appState.pickedChoice;
+        } else {
+          if (!appState.pickedWords.length) return;
+          ans = appState.pickedWords.map((x) => x.w).join(" ");
+        }
+
+        appState.isChecked = true;
+        const ok = ans.trim() === String(q.answer || "").trim();
+        if (ok) {
+          awardXp(10);
+          fb.className = "feedback-box ok";
+          fb.textContent = `Správne! +10 XP · ${q.tip || ""}`;
+          btn.textContent = appState.qIdx + 1 < appState.activeQuestions.length ? "Pokračovať" : "Dokončiť lekciu";
+        } else {
+          appState.hearts = Math.max(0, appState.hearts - 1);
+          if (appState.hearts === 0) {
+            appState.failedOutOfHearts = true;
+            saveAppState(false);
+            fb.className = "feedback-box bad";
+            fb.textContent = `Minuli sa ti srdiečka (0). Túto lekciu musíš urobiť odznovu · Správna odpoveď: ${q.answer}`;
+            btn.textContent = "Začať lekciu odznovu";
+          } else {
+            saveAppState(false);
+            fb.className = "feedback-box bad";
+            fb.textContent = `Správna odpoveď: ${q.answer} · ${q.tip || ""}`;
+            btn.textContent = appState.qIdx + 1 < appState.activeQuestions.length ? "Pokračovať" : "Dokončiť lekciu";
+          }
+        }
+        refreshCommon();
+        return;
+      }
+
+      if (appState.failedOutOfHearts) {
+        appState.hearts = 5;
+        appState.qIdx = 0;
+        appState.pickedChoice = null;
+        appState.pickedWords = [];
+        appState.isChecked = false;
+        appState.failedOutOfHearts = false;
+        saveAppState(false);
+        refreshCommon();
+        renderExerciseStep();
+        return;
+      }
+
+      if (appState.qIdx + 1 < appState.activeQuestions.length) {
+        appState.qIdx += 1;
+        renderExerciseStep();
+      } else {
+        appState.exercisesCompletedCount += 1;
+        const finishedLesson = appState.lessons.find((l) => l.id === appState.activeLessonId);
+        if (appState.activeLessonId && !appState.completedLessons.includes(appState.activeLessonId)) {
+          appState.completedLessons.push(appState.activeLessonId);
+        }
+
+        if (finishedLesson && finishedLesson.chapterId) {
+          const chapLessons = getLessonsInChapter(finishedLesson.chapterId).filter((l) => l.status !== "draft");
+          const remaining = chapLessons.find((l) => !appState.completedLessons.includes(l.id));
+          if (remaining) {
+            appState.activeLessonIdForStudent = remaining.id;
+          } else {
+            advanceStudentTrackAfterChapter(finishedLesson.chapterId);
+          }
+        }
+
+        saveAppState(true);
+        openTab("path");
+      }
+    }
+
+    function renderProgressScreen() {
+      const now = new Date();
+      const todayKey = dateStr(now);
+      const todayXp = getTodayXp();
+      const streak = calcStreak(appState.xpByDate, now);
+      const mon = weekMonday(now);
+
+      document.getElementById("progress-level-badge").textContent = appState.selectedLevel || "A1";
+      document.getElementById("streak-status-note").textContent =
+        todayXp > 0
+          ? `Dnes máš zapísaných ${todayXp} XP.`
+          : "Dnes ešte nemáš zapísané XP – dokonči cvičenie.";
+
+      const dayLetters = ["P", "U", "S", "Š", "P", "S", "N"];
+      let weekSum = 0;
+      const dayEntries = [];
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(mon);
+        d.setDate(mon.getDate() + i);
+        const k = dateStr(d);
+        const xp = Number(appState.xpByDate[k]) || 0;
+        weekSum += xp;
+        dayEntries.push({
+          letter: dayLetters[i],
+          xp,
+          active: xp > 0,
+          isToday: k === todayKey
+        });
+      }
+
+      document.getElementById("week-total-xp").textContent = `${weekSum} XP`;
+
+      document.getElementById("week-checks-grid").innerHTML = dayEntries
+        .map(
+          (item) => `
+          <div class="week-check-item">
+            <div class="day-circle-check ${item.active ? "" : "inactive"}">${item.active ? "&#10003;" : "–"}</div>
+            <span style="${item.isToday ? "text-decoration:underline; font-weight:800;" : ""}">${item.letter}</span>
+          </div>
+        `
+        )
+        .join("");
+
+      const maxBarXp = Math.max(20, ...dayEntries.map((x) => x.xp));
+      document.getElementById("week-bars-grid").innerHTML = dayEntries
+        .map((item) => {
+          const h = item.xp > 0 ? Math.max(12, Math.round((item.xp / maxBarXp) * 64)) : 6;
+          return `
+            <div class="bar-col">
+              <div class="bar-rect ${item.isToday ? "today-bar" : ""}" style="height:${h}px;"></div>
+            </div>
+          `;
+        })
+        .join("");
+
+      const firstDone = appState.totalXp > 0 || appState.completedLessons.length > 0;
+      document.getElementById("milestone-first-sub").textContent = firstDone
+        ? `Nazbierané spolu: ${appState.totalXp} XP`
+        : "Dokonči prvé cvičenie a získaj prvé XP";
+      document.getElementById("milestone-first-check").innerHTML = firstDone ? "&#10003;" : "–";
+    }
+
+    function getTaskCurrentValue(action) {
+      const todayXp = getTodayXp();
+      if (action === "vocab") return appState.vocabReviewedCount;
+      if (action === "audio") return appState.audioPlayedCount;
+      return appState.exercisesCompletedCount + (todayXp >= 10 ? 1 : 0);
+    }
+
+    function renderTasksScreen() {
+      const todayXp = getTodayXp();
+      const pct = Math.min(100, Math.round((todayXp / appState.dailyGoal) * 100));
+      const rem = Math.max(0, appState.dailyGoal - todayXp);
+
+      document.getElementById("tasks-banner-title").textContent = `Dnes už máš ${todayXp} z ${appState.dailyGoal} XP`;
+      document.getElementById("tasks-banner-sub").textContent =
+        rem === 0 ? "Denný cieľ na dnes je splnený." : `Ešte ${rem} XP a máš splnený denný cieľ.`;
+      document.getElementById("tasks-banner-bar").style.width = `${pct}%`;
+
+      document.getElementById("daily-steps-list").innerHTML = appState.customTasks
+        .map((t) => {
+          const target = Math.max(1, Number(t.target) || 1);
+          const cur = Math.min(target, getTaskCurrentValue(t.action));
+          const done = cur >= target;
+          const goTab = t.action === "vocab" || t.action === "audio" ? "vocab" : "path";
+          return `
+            <div class="step-task-card ${done ? "done-card" : ""}">
+              <div>
+                <div class="step-task-title">${t.title}</div>
+                <div class="step-task-sub">${cur} / ${target} · splnené</div>
+                ${
+                  done
+                    ? `<div style="font-size:12px; font-weight:700; color:var(--green); margin-top:4px;">Splnené</div>`
+                    : `<button type="button" class="step-task-cta" onclick="openTab('${goTab}')">Otvoriť →</button>`
+                }
+              </div>
+              ${done ? `<span class="check-badge-green">&#10003;</span>` : `<span style="color:var(--muted); font-weight:700;">&rarr;</span>`}
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function renderMissionsScreen() {
+      const regularLessons = appState.lessons.filter((l) => !l.isReview);
+      const doneCount = regularLessons.filter((l) => appState.completedLessons.includes(l.id)).length;
+      const totalCount = regularLessons.length;
+      const pct = totalCount ? Math.round((doneCount / totalCount) * 100) : 0;
+
+      document.getElementById("mission-week-bar").style.width = `${pct}%`;
+      document.getElementById("mission-week-progress").textContent = `${doneCount} / ${totalCount} lekcií`;
+
+      document.getElementById("missions-list").innerHTML = appState.customMissions
+        .map((m) => {
+          const targetMax = Math.max(1, Number(m.targetCount) || 1);
+          let cur = 0;
+          let targetLessonId = null;
+
+          if (m.chapterId) {
+            const chapLessons = getLessonsInChapter(m.chapterId);
+            cur = chapLessons.filter((l) => appState.completedLessons.includes(l.id)).length;
+            const nextL = chapLessons.find((l) => !appState.completedLessons.includes(l.id)) || chapLessons[0];
+            if (nextL && isLessonAllowedForStudent(nextL.id)) targetLessonId = nextL.id;
+          } else {
+            cur = Math.min(targetMax, doneCount);
+          }
+
+          const clampedCur = Math.min(targetMax, cur);
+          const w = Math.round((clampedCur / targetMax) * 100);
+          return `
+            <div class="mission-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <span class="mission-title">${m.title}</span>
+                ${
+                  targetLessonId
+                    ? `<button type="button" class="art-pill pill-all" onclick="launchLesson('${targetLessonId}')">Spustiť</button>`
+                    : `<button type="button" class="art-pill pill-muted" onclick="openTab('path')">Aktuálna cesta</button>`
+                }
+              </div>
+              <div class="mission-desc">${m.desc}</div>
+              <div class="bar-track">
+                <div class="bar-fill-green" style="width:${w}%;"></div>
+              </div>
+              <div class="mission-foot">
+                <span>${clampedCur} / ${targetMax}</span>
+                <span style="color:var(--green);">${m.reward || "+30 XP"}</span>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function renderProfileScreen() {
+      const name = appState.user ? appState.user.displayName : "Katarína";
+      const lvl = appState.selectedLevel || "A1";
+      const curObj = getCurrentLessonObj();
+      const chap = appState.chapters.find((c) => c.id === (curObj ? curObj.chapterId : appState.selectedChapterId));
+      const chapList = getChaptersForLevel(lvl);
+      const chapNum = chap ? (chap.number || (chapList.findIndex((x) => x.id === chap.id) + 1)) : 1;
+
+      document.getElementById("profile-display-name").textContent = name;
+      document.getElementById("profile-role-sub").textContent = `Žiačka online hodín · Nemčina ${lvl}`;
+      document.getElementById("profile-active-lesson-title").textContent = curObj ? curObj.label : "1. Pozdravy";
+      document.getElementById("profile-active-chapter-sub").textContent = `${lvl} / Kapitola ${chapNum} · ${chap ? chap.title : ""}`;
+    }
+
+    /* ================= ADMIN FUNCTIONS ================= */
+    function showToast(id, msg) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = msg;
+      el.style.display = "block";
+      setTimeout(() => {
+        el.style.display = "none";
+      }, 2500);
+    }
+
+    function generateRandomStudentCode(inputId) {
+      const el = document.getElementById(inputId);
+      if (!el) return;
+      el.value = String(Math.floor(1000 + Math.random() * 9000));
+    }
+
+    function populateLevelSelect(selectId, selectedVal) {
+      const sel = document.getElementById(selectId);
+      if (!sel) return;
+      sel.innerHTML = appState.levels
+        .map((lvl) => `<option value="${lvl}" ${lvl === selectedVal ? "selected" : ""}>${lvl}</option>`)
+        .join("");
+    }
+
+    function populateChapterSelect(levelSelectId, chapterSelectId, selectedChapterId) {
+      const lvlSel = document.getElementById(levelSelectId);
+      const chapSel = document.getElementById(chapterSelectId);
+      if (!lvlSel || !chapSel) return;
+      const list = getChaptersForLevel(lvlSel.value);
+      chapSel.innerHTML = list.length
+        ? list
+            .map(
+              (c, idx) =>
+                `<option value="${c.id}" ${c.id === selectedChapterId ? "selected" : ""}>Kap. ${c.number || idx + 1}: ${c.title}</option>`
+            )
+            .join("")
+        : `<option value="">Žiadna kapitola</option>`;
+    }
+
+    function populateStudentLessonSelect(levelSelectId, lessonSelectId) {
+      const lvlSel = document.getElementById(levelSelectId);
+      const lsSel = document.getElementById(lessonSelectId);
+      if (!lvlSel || !lsSel) return;
+      const lvl = lvlSel.value;
+      const chaps = getChaptersForLevel(lvl);
+      const chapIds = new Set(chaps.map((c) => c.id));
+      const matching = appState.lessons.filter((l) => !l.isReview && (chapIds.has(l.chapterId) || l.level === lvl));
+      const pool = matching.length ? matching : appState.lessons.filter((l) => !l.isReview);
+      lsSel.innerHTML = pool
+        .map((l) => {
+          const ch = appState.chapters.find((c) => c.id === l.chapterId);
+          return `<option value="${l.id}">${lvl} · ${ch ? ch.title : "Kapitola"} – ${l.label}</option>`;
+        })
+        .join("");
+    }
+
+    function openAdminTab(tab) {
+      appState.isAdmin = true;
+      appState.adminTab = tab;
+      if (tab === "students") {
+        activateScreen("screen-admin-students", "admin");
+        renderAdminStudents();
+      } else if (tab === "lessons") {
+        activateScreen("screen-admin-lessons", "admin");
+        switchContentBuilderTab(appState.builderTab || "curriculum");
+      } else if (tab === "assignments") {
+        activateScreen("screen-admin-assignments", "admin");
+        renderAdminAssignments();
+      }
+    }
+
+    function openAdminSub(screenId) {
+      appState.isAdmin = true;
+      if (screenId === "screen-admin-add-student") {
+        populateLevelSelect("new-st-level", appState.adminLevel || "A1");
+        populateStudentLessonSelect("new-st-level", "new-st-lesson");
+      } else if (screenId === "screen-admin-lesson-editor") {
+        renderLessonEditor();
+      }
+      activateScreen(screenId, "admin");
+    }
+
+    function switchContentBuilderTab(tabName) {
+      appState.builderTab = tabName;
+      document.getElementById("subtab-curriculum").classList.toggle("active", tabName === "curriculum");
+      document.getElementById("subtab-vocab").classList.toggle("active", tabName === "vocab");
+      document.getElementById("subtab-goals").classList.toggle("active", tabName === "goals");
+
+      document.getElementById("builder-panel-curriculum").style.display = tabName === "curriculum" ? "flex" : "none";
+      document.getElementById("builder-panel-vocab").style.display = tabName === "vocab" ? "flex" : "none";
+      document.getElementById("builder-panel-goals").style.display = tabName === "goals" ? "flex" : "none";
+
+      if (tabName === "curriculum") {
+        renderAdminCurriculum();
+      } else if (tabName === "vocab") {
+        populateLevelSelect("nv-level", appState.adminLevel || "A1");
+        populateChapterSelect("nv-level", "nv-chapter", appState.selectedChapterId);
+        renderAdminVocabList();
+      } else if (tabName === "goals") {
+        renderAdminTasksAndMissions();
+      }
+    }
+
+    function renderAdminStudents() {
+      const q = (document.getElementById("admin-student-search").value || "").trim().toLowerCase();
+      const filtered = appState.students.filter(
+        (s) =>
+          !q ||
+          s.name.toLowerCase().includes(q) ||
+          (s.email && s.email.toLowerCase().includes(q)) ||
+          String(s.code || "").toLowerCase().includes(q) ||
+          s.level.toLowerCase().includes(q)
+      );
+
+      document.getElementById("admin-students-count").textContent = `${filtered.length} žiakov`;
+
+      document.getElementById("admin-students-list").innerHTML = filtered.length
+        ? filtered
+            .map((st) => {
+              const lessonObj = appState.lessons.find((l) => l.id === st.currentLessonId);
+              const pct = st.totalTasks ? Math.min(100, Math.round((st.completedCount / st.totalTasks) * 100)) : 0;
+              return `
+                <div class="admin-card">
+                  <div class="admin-card-row">
+                    <div>
+                      <div style="font-size:15px; font-weight:800;">${st.name}</div>
+                      <div style="font-size:12px; color:var(--muted);">${st.level} · ${lessonObj ? lessonObj.label : "Zatiaľ bez lekcie"}</div>
+                      <div style="font-size:12px; font-weight:700; color:var(--text); margin-top:2px;">Heslo / kód: <span style="color:var(--green);">${st.code || "—"}</span></div>
+                    </div>
+                    <button type="button" class="admin-link-btn" onclick="openStudentDetail('${st.id}')">Detail &rsaquo;</button>
+                  </div>
+                  <div style="font-size:12px; font-weight:800; color:var(--green);">
+                    ${st.completedCount} / ${st.totalTasks} úloh · ${pct} %
+                  </div>
+                </div>
+              `;
+            })
+            .join("")
+        : `<div class="muted-note-card"><p>Zatiaľ tu nie je žiadny žiak. Pridaj prvého tlačidlom vyššie.</p></div>`;
+    }
+
+    function openStudentDetail(studentId) {
+      appState.selectedStudentId = studentId;
+      const st = appState.students.find((s) => s.id === studentId);
+      if (!st) return;
+
+      const curLesson = appState.lessons.find((l) => l.id === st.currentLessonId) || appState.lessons[0];
+      const pct = st.totalTasks ? Math.min(100, Math.round((st.completedCount / st.totalTasks) * 100)) : 0;
+      const stAssignments = appState.assignments.filter((a) => a.studentId === st.id);
+
+      const lessonOptionsHtml = appState.lessons
+        .filter((l) => !l.isReview)
+        .map((l) => {
+          const ch = appState.chapters.find((c) => c.id === l.chapterId);
+          const selected = l.id === st.currentLessonId ? "selected" : "";
+          return `<option value="${l.id}" ${selected}>${l.level || "A1"}${ch ? ` · Kap. ${ch.number}` : ""} – ${l.label}</option>`;
+        })
+        .join("");
+
+      document.getElementById("admin-student-detail-body").innerHTML = `
+        <div class="profile-lime-card" style="padding:16px;">
+          <div style="font-size:20px; font-weight:900;">${st.name}</div>
+          <div style="font-size:12px; color:#3E4A20; font-weight:600;">${st.email || "Bez e-mailu"} · Používateľ: ${st.username}</div>
+          <div style="margin-top:8px;"><span class="level-pill" style="background:#FFFFFF;">${st.level}</span></div>
+        </div>
+
+        <div class="admin-card">
+          <div style="font-size:12px; font-weight:800; color:var(--muted); text-transform:uppercase;">Heslo pre prihlásenie</div>
+          <div style="display:flex; gap:8px;">
+            <input id="detail-st-code-input" class="input-box" type="text" value="${st.code || ""}" placeholder="Nové heslo alebo kód" />
+            <button type="button" class="btn-soft" style="width:auto; white-space:nowrap;" onclick="generateRandomStudentCode('detail-st-code-input')">Náhodné</button>
+          </div>
+          <button type="button" class="btn-green" onclick="updateStudentPassword('${st.id}')">Uložiť nové heslo</button>
+        </div>
+
+        <div class="admin-card" style="gap:10px;">
+          <div style="font-size:12px; font-weight:800; color:var(--muted); text-transform:uppercase;">Prideliť lekciu žiakovi</div>
+          <div>
+            <label class="input-label" for="detail-assign-lesson">Lekcia</label>
+            <select id="detail-assign-lesson" class="input-box">${lessonOptionsHtml}</select>
+          </div>
+          <div>
+            <label class="input-label" for="detail-assign-note">Osobné pokyny</label>
+            <input id="detail-assign-note" class="input-box" type="text" placeholder="napr. Dokonči obe podlekcie pred ďalšou hodinou" />
+          </div>
+          <button type="button" class="btn-green" onclick="assignLessonFromDetail('${st.id}')">Prideliť lekciu žiakovi</button>
+          ${
+            stAssignments.length
+              ? stAssignments
+                  .map((a) => {
+                    const ls = appState.lessons.find((l) => l.id === a.lessonId);
+                    return `
+                      <div style="background:var(--bg-warm); border-radius:12px; padding:10px 12px;">
+                        <div style="font-size:13px; font-weight:800;">${st.name} &rarr; ${ls ? ls.label : "Lekcia"}</div>
+                        <div style="font-size:11px; color:var(--muted);">${a.note || "Lekcia pridelená a odomknutá."}</div>
+                      </div>
+                    `;
+                  })
+                  .join("")
+              : ""
+          }
+        </div>
+
+        <div class="admin-card">
+          <div style="font-size:12px; font-weight:800; color:var(--muted); text-transform:uppercase;">Aktuálna lekcia</div>
+          <div class="admin-card-row">
+            <div>
+              <div style="font-size:16px; font-weight:800;">${curLesson ? curLesson.label : "—"}</div>
+              <div style="font-size:12px; color:var(--muted);">${st.completedCount} / ${st.totalTasks} úloh hotových</div>
+            </div>
+            <span style="font-size:13px; font-weight:800; color:var(--green);">${pct} % hotové</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill-green" style="width:${pct}%;"></div></div>
+          <div style="display:flex; gap:8px; margin-top:4px;">
+            <button type="button" class="btn-soft" onclick="advanceStudentTask('${st.id}')">+1 splnená úloha</button>
+            <button type="button" class="btn-soft" onclick="advanceStudentLesson('${st.id}')">Posunúť lekciu &rarr;</button>
+          </div>
+        </div>
+
+        <div class="admin-card" style="gap:10px;">
+          <div style="font-size:12px; font-weight:800; color:var(--muted); text-transform:uppercase;">Posun a správa žiaka</div>
+          <div style="font-size:12px; color:var(--muted);">Poznámka: ${st.note || "Bez poznámky"}</div>
+          <button type="button" class="btn-soft" onclick="cycleStudentLevel('${st.id}')">Zmeniť úroveň (${st.level})</button>
+          <button type="button" class="btn-danger-soft" onclick="deleteStudentProfile('${st.id}')">Odstrániť žiaka</button>
+        </div>
+      `;
+
+      activateScreen("screen-admin-student-detail", "admin");
+    }
+
+    function applyStudentAssignment(st, lessonId, note) {
+      const ls = appState.lessons.find((l) => l.id === lessonId);
+      st.currentLessonId = lessonId;
+      if (ls && ls.level) {
+        st.level = ls.level;
+        appState.selectedLevel = ls.level;
+      }
+      if (ls && ls.chapterId) {
+        st.currentChapterId = ls.chapterId;
+        appState.selectedChapterId = ls.chapterId;
+      }
+      appState.activeLessonIdForStudent = lessonId;
+
+      const qLen = (appState.exerciseSets[lessonId] || []).length || 10;
+      st.totalTasks = qLen;
+      st.completedCount = 0;
+
+      appState.assignments.unshift({
+        id: `as-${Date.now()}`,
+        studentId: st.id,
+        lessonId,
+        note: note || "Lekcia pridelená a nastavená učiteľom.",
+        unlockedNow: true
+      });
+    }
+
+    function assignLessonFromDetail(studentId) {
+      const st = appState.students.find((s) => s.id === studentId);
+      const lsSel = document.getElementById("detail-assign-lesson");
+      const noteInp = document.getElementById("detail-assign-note");
+      if (!st || !lsSel) return;
+
+      const lessonId = lsSel.value;
+      const ls = appState.lessons.find((l) => l.id === lessonId);
+      const note = noteInp ? noteInp.value.trim() : "";
+
+      applyStudentAssignment(st, lessonId, note);
+      saveAppState(true);
+      openStudentDetail(studentId);
+      showToast("admin-toast-student-detail", `Lekcia ${ls ? ls.label : ""} bola pridelená žiakovi ${st.name}.`);
+    }
+
+    function deleteStudentProfile(studentId) {
+      const st = appState.students.find((s) => s.id === studentId);
+      if (!st) return;
+      const ok = confirm(`Naozaj chceš odstrániť žiaka ${st.name}?`);
+      if (!ok) return;
+
+      appState.students = appState.students.filter((s) => s.id !== studentId);
+      appState.assignments = appState.assignments.filter((a) => a.studentId !== studentId);
+      if (appState.user && appState.user.username === st.username) {
+        appState.user = null;
+      }
+      appState.selectedStudentId = null;
+
+      saveAppState(true);
+      renderLoginStudentChips();
+      openAdminTab("students");
+      showToast("admin-toast-students", `Žiak ${st.name} bol odstránený.`);
+    }
+
+    function updateStudentPassword(studentId) {
+      const st = appState.students.find((s) => s.id === studentId);
+      const inp = document.getElementById("detail-st-code-input");
+      if (!st || !inp) return;
+      const val = inp.value.trim();
+      if (!val) return;
+      st.code = val;
+      saveAppState(true);
+      renderLoginStudentChips();
+      openStudentDetail(studentId);
+      showToast("admin-toast-student-detail", `Nové heslo pre ${st.name} bolo uložené.`);
+    }
+
+    function advanceStudentTask(studentId) {
+      const st = appState.students.find((s) => s.id === studentId);
+      if (!st) return;
+      st.completedCount = Math.min(st.totalTasks || 10, (st.completedCount || 0) + 1);
+      saveAppState(true);
+      openStudentDetail(studentId);
+    }
+
+    function advanceStudentLesson(studentId) {
+      const st = appState.students.find((s) => s.id === studentId);
+      if (!st) return;
+      const idx = appState.lessons.findIndex((l) => l.id === st.currentLessonId);
+      if (idx >= 0 && idx + 1 < appState.lessons.length) {
+        const nextLs = appState.lessons[idx + 1];
+        st.currentLessonId = nextLs.id;
+        st.currentChapterId = nextLs.chapterId || st.currentChapterId;
+        st.level = nextLs.level || st.level;
+        appState.selectedLevel = st.level;
+        appState.selectedChapterId = st.currentChapterId;
+        appState.activeLessonIdForStudent = nextLs.id;
+        st.completedCount = 0;
+      }
+      saveAppState(true);
+      openStudentDetail(studentId);
+    }
+
+    function cycleStudentLevel(studentId) {
+      const st = appState.students.find((s) => s.id === studentId);
+      if (!st) return;
+      const curIdx = appState.levels.indexOf(st.level);
+      const nextLvl = appState.levels[(curIdx + 1) % appState.levels.length] || "A1";
+      st.level = nextLvl;
+      appState.selectedLevel = nextLvl;
+      const lvlChaps = getChaptersForLevel(nextLvl);
+      if (lvlChaps.length) {
+        st.currentChapterId = lvlChaps[0].id;
+        appState.selectedChapterId = lvlChaps[0].id;
+        const firstLs = getLessonsInChapter(lvlChaps[0].id).filter((l) => l.status !== "draft")[0];
+        if (firstLs) {
+          st.currentLessonId = firstLs.id;
+          appState.activeLessonIdForStudent = firstLs.id;
+        }
+      }
+      saveAppState(true);
+      openStudentDetail(studentId);
+    }
+
+    document.getElementById("admin-add-student-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("new-st-name").value.trim();
+      const email = document.getElementById("new-st-email").value.trim();
+      const code = document.getElementById("new-st-code").value.trim() || "2222";
+      const level = document.getElementById("new-st-level").value;
+      const lessonId = document.getElementById("new-st-lesson").value || "lesson1";
+      const note = document.getElementById("new-st-note").value.trim();
+      if (!name) return;
+
+      const ls = appState.lessons.find((l) => l.id === lessonId);
+      const qLen = (appState.exerciseSets[lessonId] || []).length || 10;
+      const baseUser = name
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .split(/\s+/)[0] || "ziak";
+
+      appState.students.unshift({
+        id: `st-${Date.now()}`,
+        name,
+        username: baseUser,
+        code,
+        email,
+        level,
+        currentChapterId: ls ? ls.chapterId : null,
+        currentLessonId: lessonId,
+        completedCount: 0,
+        totalTasks: qLen,
+        note
+      });
+      saveAppState(true);
+      renderLoginStudentChips();
+      e.target.reset();
+      document.getElementById("new-st-code").value = "2222";
+      openAdminTab("students");
+      showToast("admin-toast-students", `Žiak ${name} bol pridaný (heslo: ${code}).`);
+    });
+
+    function addNewLevelPrompt() {
+      const raw = prompt("Zadaj názov novej úrovne (napr. B2, C1):");
+      if (!raw || !raw.trim()) return;
+      const lvl = raw.trim().toUpperCase();
+      if (!appState.levels.includes(lvl)) {
+        appState.levels.push(lvl);
+      }
+      appState.adminLevel = lvl;
+      if (!getChaptersForLevel(lvl).length) {
+        const newChap = {
+          id: `chap-${lvl.toLowerCase()}-${Date.now()}`,
+          level: lvl,
+          number: 1,
+          title: `Kapitola 1 – ${lvl}`
+        };
+        appState.chapters.push(newChap);
+        appState.selectedChapterId = newChap.id;
+      }
+      saveAppState(true);
+      renderAdminCurriculum();
+      showToast("admin-toast-lessons", `Úroveň ${lvl} je pripravená.`);
+    }
+
+    function createChapterInLevel() {
+      const inp = document.getElementById("new-chapter-title-input");
+      const title = (inp ? inp.value : "").trim();
+      const lvl = appState.adminLevel || "A1";
+      const existing = getChaptersForLevel(lvl);
+      const nextNum = existing.length + 1;
+      const finalTitle = title || `Kapitola ${nextNum}`;
+      const newChap = {
+        id: `chap-${lvl.toLowerCase()}-${Date.now()}`,
+        level: lvl,
+        number: nextNum,
+        title: finalTitle
+      };
+      appState.chapters.push(newChap);
+      appState.selectedLevel = lvl;
+      appState.selectedChapterId = newChap.id;
+      if (inp) inp.value = "";
+      saveAppState(true);
+      renderAdminCurriculum();
+      showToast("admin-toast-lessons", `Pridaná ${lvl} · Kapitola ${nextNum}: ${finalTitle}`);
+    }
+
+    function renameChapter(chapterId) {
+      const ch = appState.chapters.find((c) => c.id === chapterId);
+      if (!ch) return;
+      const updated = prompt("Nový názov kapitoly:", ch.title);
+      if (!updated || !updated.trim()) return;
+      ch.title = updated.trim();
+      saveAppState(true);
+      renderAdminCurriculum();
+    }
+
+    function deleteChapter(chapterId) {
+      const ch = appState.chapters.find((c) => c.id === chapterId);
+      if (!ch) return;
+      appState.chapters = appState.chapters.filter((c) => c.id !== chapterId);
+      const list = getChaptersForLevel(ch.level);
+      list.forEach((item, i) => {
+        item.number = i + 1;
+      });
+      saveAppState(true);
+      renderAdminCurriculum();
+    }
+
+    function createLessonInChapter(chapterId) {
+      const ch = appState.chapters.find((c) => c.id === chapterId);
+      if (!ch) return;
+      const existingLessons = getLessonsInChapter(chapterId);
+      const nextIdx = existingLessons.length + 1;
+      const newLessonId = `lesson_${Date.now()}`;
+      const newLesson = {
+        id: newLessonId,
+        level: ch.level,
+        chapterId: ch.id,
+        label: `Lekcia ${nextIdx}`,
+        meta: "Lekcia 3–4 min",
+        status: "published",
+        sublessons: ["Základy", "Precvičovanie"],
+        isReview: false
+      };
+      appState.lessons.push(newLesson);
+      appState.exerciseSets[newLessonId] = [];
+      saveAppState(true);
+      openLessonEditor(newLessonId);
+    }
+
+    function renderAdminCurriculum() {
+      const lvlPills = document.getElementById("admin-level-pills");
+      lvlPills.innerHTML = appState.levels
+        .map(
+          (lvl) =>
+            `<button type="button" class="chap-chip ${lvl === appState.adminLevel ? "active" : ""}" onclick="setAdminLevel('${lvl}')">${lvl}</button>`
+        )
+        .join("");
+
+      const q = (document.getElementById("admin-lesson-search").value || "").trim().toLowerCase();
+      const chaps = getChaptersForLevel(appState.adminLevel);
+
+      const container = document.getElementById("admin-chapters-list");
+      if (!chaps.length) {
+        container.innerHTML = `<div class="muted-note-card"><p>Zatiaľ tu nie je žiadna kapitola pre ${appState.adminLevel}. Vytvor prvú vyššie.</p></div>`;
+        return;
+      }
+
+      container.innerHTML = chaps
+        .map((ch, cIdx) => {
+          const chapNum = ch.number || cIdx + 1;
+          const lessons = getLessonsInChapter(ch.id).filter((l) => {
+            if (!q) return true;
+            return ch.title.toLowerCase().includes(q) || l.label.toLowerCase().includes(q);
+          });
+
+          return `
+            <div class="admin-card" style="gap:10px;">
+              <div class="admin-card-row">
+                <div>
+                  <div style="font-size:11px; font-weight:800; color:var(--green); text-transform:uppercase;">${ch.level} · KAPITOLA ${chapNum}</div>
+                  <div style="font-size:16px; font-weight:800;">${ch.title}</div>
+                </div>
+                <div style="display:flex; gap:4px;">
+                  <button type="button" class="admin-mini-btn" onclick="renameChapter('${ch.id}')">Premenovať</button>
+                  <button type="button" class="admin-mini-btn" style="color:var(--danger);" onclick="deleteChapter('${ch.id}')">&times;</button>
+                </div>
+              </div>
+
+              ${
+                lessons.length
+                  ? lessons
+                      .map((l, lIdx) => {
+                        const subs = l.sublessons || ["Základy"];
+                        const exCount = (appState.exerciseSets[l.id] || []).length;
+                        const isPub = (l.status || "published") === "published";
+                        return `
+                          <div style="background:var(--bg-warm); border-radius:12px; padding:10px 12px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                            <div style="display:flex; align-items:center; gap:10px;">
+                              <div class="admin-num-badge" style="width:32px; height:32px; font-size:12px; background:#FFFFFF;">${String(lIdx + 1).padStart(2, "0")}</div>
+                              <div>
+                                <div style="font-size:14px; font-weight:800;">${l.label}</div>
+                                <div style="font-size:11px; color:var(--muted);">${subs.length} podlekcie · ${exCount} cvičení · <span class="${isPub ? "admin-status-pub" : "admin-status-draft"}">${isPub ? "Publikované" : "Koncept"}</span></div>
+                              </div>
+                            </div>
+                            <button type="button" class="admin-link-btn" onclick="openLessonEditor('${l.id}')">Cvičenia &rsaquo;</button>
+                          </div>
+                        `;
+                      })
+                      .join("")
+                  : `<div style="font-size:12px; color:var(--muted);">V tejto kapitole zatiaľ nie sú lekcie.</div>`
+              }
+
+              <button type="button" class="btn-soft" style="padding:10px 12px; font-size:13px;" onclick="createLessonInChapter('${ch.id}')">+ Pridať lekciu do kapitoly ${chapNum}</button>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function setAdminLevel(lvl) {
+      appState.adminLevel = lvl;
+      renderAdminCurriculum();
+    }
+
+    function openLessonEditor(lessonId) {
+      appState.editingLessonId = lessonId;
+      const l = appState.lessons.find((x) => x.id === lessonId);
+      const subs = l && l.sublessons && l.sublessons.length ? l.sublessons : ["Základy"];
+      appState.editingSublesson = subs[0];
+      openAdminSub("screen-admin-lesson-editor");
+    }
+
+    function renderLessonEditor() {
+      const l = appState.lessons.find((x) => x.id === appState.editingLessonId) || appState.lessons[0];
+      if (!l) return;
+      appState.editingLessonId = l.id;
+      const subs = l.sublessons && l.sublessons.length ? l.sublessons : ["Základy"];
+      if (!subs.includes(appState.editingSublesson)) appState.editingSublesson = subs[0];
+
+      const ch = appState.chapters.find((c) => c.id === l.chapterId);
+      const allQs = appState.exerciseSets[l.id] || [];
+      document.getElementById("editor-lesson-sub").textContent = `${ch ? `${ch.level} · Kap. ${ch.number} (${ch.title})` : "Lekcia"}`;
+      document.getElementById("editor-lesson-title").textContent = l.label;
+      document.getElementById("editor-lesson-meta").textContent = `${subs.length} podlekcie · ${allQs.length} úloh · ${l.status === "draft" ? "Koncept" : "Publikované"}`;
+
+      document.getElementById("edit-lesson-label-input").value = l.label;
+      document.getElementById("edit-lesson-time-input").value = l.meta || "Lekcia 3–4 min";
+      document.getElementById("edit-lesson-status-select").value = l.status || "published";
+
+      document.getElementById("editor-sublessons-pills").innerHTML = subs
+        .map((s) => {
+          const active = s === appState.editingSublesson;
+          return `<button type="button" class="art-pill ${active ? "pill-all active-filter" : "pill-muted"}" onclick="selectEditorSublesson('${s.replace(/'/g, "\\'")}')">${s}</button>`;
+        })
+        .join("");
+
+      const subQs = allQs.filter((q) => (q.sublesson || subs[0]) === appState.editingSublesson);
+      document.getElementById("editor-questions-heading").textContent = `Úlohy v podlekcii ${appState.editingSublesson}`;
+      document.getElementById("editor-questions-count").textContent = `${subQs.length} úloh`;
+
+      document.getElementById("editor-questions-list").innerHTML = subQs.length
+        ? subQs
+            .map((q, idx) => {
+              const globalIdx = allQs.indexOf(q);
+              return `
+                <div class="admin-card">
+                  <div class="admin-card-row">
+                    <div style="display:flex; align-items:center; gap:10px;">
+                      <div class="admin-num-badge">${String(idx + 1).padStart(2, "0")}</div>
+                      <div>
+                        <div style="font-size:14px; font-weight:800;">${q.source}</div>
+                        <div style="font-size:11px; color:var(--muted);">${q.type === "choice" ? "Výber odpovede" : "Zloženie vety"} · Odpoveď: ${q.answer}</div>
+                      </div>
+                    </div>
+                    <div style="display:flex; gap:4px; align-items:center;">
+                      <button type="button" class="admin-mini-btn" onclick="moveQuestion(${globalIdx}, -1)">&uarr;</button>
+                      <button type="button" class="admin-mini-btn" onclick="moveQuestion(${globalIdx}, 1)">&darr;</button>
+                      <button type="button" class="admin-mini-btn" style="color:var(--danger);" onclick="deleteQuestion(${globalIdx})">&times;</button>
+                    </div>
+                  </div>
+                </div>
+              `;
+            })
+            .join("")
+        : `<div class="muted-note-card"><p>Zatiaľ tu nie sú žiadne úlohy. Pridaj prvú tlačidlom nižšie.</p></div>`;
+    }
+
+    function toggleEditorLessonMeta() {
+      const f = document.getElementById("editor-meta-form");
+      f.style.display = f.style.display === "none" ? "flex" : "none";
+    }
+
+    function saveEditorLessonMeta() {
+      const l = appState.lessons.find((x) => x.id === appState.editingLessonId);
+      if (!l) return;
+      const newLabel = document.getElementById("edit-lesson-label-input").value.trim();
+      if (newLabel) l.label = newLabel;
+      l.meta = document.getElementById("edit-lesson-time-input").value.trim() || "Lekcia 3–4 min";
+      l.status = document.getElementById("edit-lesson-status-select").value;
+      document.getElementById("editor-meta-form").style.display = "none";
+      saveAppState(true);
+      renderLessonEditor();
+      showToast("admin-toast-editor", "Hlavička lekcie uložená.");
+    }
+
+    function addNewSublesson() {
+      const name = prompt("Názov novej podlekcie:");
+      if (!name || !name.trim()) return;
+      const l = appState.lessons.find((x) => x.id === appState.editingLessonId);
+      if (!l) return;
+      l.sublessons = l.sublessons || [];
+      l.sublessons.push(name.trim());
+      appState.editingSublesson = name.trim();
+      saveAppState(true);
+      renderLessonEditor();
+    }
+
+    function selectEditorSublesson(sub) {
+      appState.editingSublesson = sub;
+      renderLessonEditor();
+    }
+
+    function moveQuestion(globalIdx, delta) {
+      const list = appState.exerciseSets[appState.editingLessonId] || [];
+      const target = globalIdx + delta;
+      if (target < 0 || target >= list.length) return;
+      const temp = list[globalIdx];
+      list[globalIdx] = list[target];
+      list[target] = temp;
+      saveAppState(true);
+      renderLessonEditor();
+    }
+
+    function deleteQuestion(globalIdx) {
+      const list = appState.exerciseSets[appState.editingLessonId] || [];
+      list.splice(globalIdx, 1);
+      saveAppState(true);
+      renderLessonEditor();
+    }
+
+    function openQuestionForm() {
+      const l = appState.lessons.find((x) => x.id === appState.editingLessonId);
+      document.getElementById("qform-sub-label").textContent = `${l ? l.label : ""} · Podlekcia: ${appState.editingSublesson || "Základy"}`;
+      document.getElementById("admin-question-form").reset();
+      toggleQuestionTypeFields();
+      activateScreen("screen-admin-question-form", "admin");
+    }
+
+    function toggleQuestionTypeFields() {
+      const t = document.getElementById("q-type").value;
+      document.getElementById("q-choice-fields").style.display = t === "choice" ? "flex" : "none";
+      document.getElementById("q-sentence-fields").style.display = t === "sentence" ? "flex" : "none";
+    }
+
+    document.getElementById("admin-question-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const l = appState.lessons.find((x) => x.id === appState.editingLessonId);
+      if (!l) return;
+      const type = document.getElementById("q-type").value;
+      const lang = document.getElementById("q-lang").value;
+      const source = document.getElementById("q-source").value.trim();
+      const title = document.getElementById("q-title").value.trim() || "Vyber správny preklad";
+      const answer = document.getElementById("q-answer").value.trim();
+      const tip = document.getElementById("q-tip").value.trim();
+
+      if (!source || !answer) return;
+
+      const newQ = {
+        type,
+        sublesson: appState.editingSublesson || (l.sublessons && l.sublessons[0]) || "Základy",
+        header: l.label.toUpperCase(),
+        title,
+        sub: type === "choice" ? "Ako to povieš?" : "Klikni na slová v správnom poradí",
+        lang,
+        source,
+        topic: `${l.label} · ${l.level || "A1"}`,
+        answer,
+        tip
+      };
+
+      if (type === "choice") {
+        const rawOpts = document.getElementById("q-options").value.trim();
+        const opts = rawOpts
+          ? rawOpts.split(/[;|]/).map((s) => s.trim()).filter(Boolean)
+          : [answer, "Alternatíva 1", "Alternatíva 2"];
+        if (!opts.includes(answer)) opts.unshift(answer);
+        newQ.options = opts;
+      } else {
+        const rawWords = document.getElementById("q-words").value.trim();
+        newQ.words = rawWords
+          ? rawWords.split(/[,\s]+/).map((s) => s.trim()).filter(Boolean)
+          : answer.split(/\s+/);
+      }
+
+      if (!Array.isArray(appState.exerciseSets[l.id])) {
+        appState.exerciseSets[l.id] = [];
+      }
+      appState.exerciseSets[l.id].push(newQ);
+      saveAppState(true);
+      openAdminSub("screen-admin-lesson-editor");
+      showToast("admin-toast-editor", "Nová otázka bola pridaná.");
+    });
+
+    function saveAllEditorChanges() {
+      saveAppState(true);
+      showToast("admin-toast-editor", "Všetky zmeny lekcie boli uložené.");
+    }
+
+    function renderAdminVocabList() {
+      document.getElementById("admin-vocab-list").innerHTML = appState.vocabItems
+        .map((v, idx) => {
+          const ch = appState.chapters.find((c) => c.id === v.chapterId);
+          return `
+            <div class="admin-card" style="padding:10px 14px;">
+              <div class="admin-card-row">
+                <div>
+                  <div style="font-size:11px; font-weight:800; color:var(--green);">${v.level || "A1"}${ch ? ` · Kap. ${ch.number}: ${ch.title}` : ""}</div>
+                  <div style="font-size:14px; font-weight:800;">${v.article} ${v.word} – ${v.sk}</div>
+                  <div style="font-size:11px; color:var(--muted);">${v.ex || ""}</div>
+                </div>
+                <button type="button" class="admin-mini-btn" style="color:var(--danger);" onclick="deleteVocabItem(${idx})">Zmazať</button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    document.getElementById("admin-add-vocab-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const level = document.getElementById("nv-level").value || "A1";
+      const chapterId = document.getElementById("nv-chapter").value || null;
+      const article = document.getElementById("nv-art").value;
+      const word = document.getElementById("nv-word").value.trim();
+      const sk = document.getElementById("nv-sk").value.trim();
+      const ex = document.getElementById("nv-ex").value.trim() || `${article} ${word} (${sk})`;
+      if (!word || !sk) return;
+
+      appState.vocabItems.unshift({ level, chapterId, article, word, sk, ex });
+      saveAppState(true);
+      e.target.reset();
+      populateLevelSelect("nv-level", level);
+      populateChapterSelect("nv-level", "nv-chapter", chapterId);
+      renderAdminVocabList();
+      showToast("admin-toast-lessons", "Slovíčko bolo uložené.");
+    });
+
+    function deleteVocabItem(idx) {
+      appState.vocabItems.splice(idx, 1);
+      saveAppState(true);
+      renderAdminVocabList();
+    }
+
+    function renderAdminTasksAndMissions() {
+      document.getElementById("admin-tasks-list").innerHTML = appState.customTasks
+        .map(
+          (t, idx) => `
+          <div class="admin-card" style="padding:10px 14px;">
+            <div class="admin-card-row">
+              <div>
+                <div style="font-size:14px; font-weight:800;">${t.title}</div>
+                <div style="font-size:11px; color:var(--muted);">Cieľ: ${t.target} · Typ: ${t.action}</div>
+              </div>
+              <button type="button" class="admin-mini-btn" style="color:var(--danger);" onclick="deleteCustomTask(${idx})">Zmazať</button>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+
+      document.getElementById("admin-missions-list").innerHTML = appState.customMissions
+        .map(
+          (m, idx) => `
+          <div class="admin-card" style="padding:10px 14px;">
+            <div class="admin-card-row">
+              <div>
+                <div style="font-size:14px; font-weight:800;">${m.title}</div>
+                <div style="font-size:11px; color:var(--muted);">${m.desc} · ${m.reward}</div>
+              </div>
+              <button type="button" class="admin-mini-btn" style="color:var(--danger);" onclick="deleteCustomMission(${idx})">Zmazať</button>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    document.getElementById("admin-add-task-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = document.getElementById("nt-title").value.trim();
+      const target = Math.max(1, Number(document.getElementById("nt-target").value) || 1);
+      const action = document.getElementById("nt-action").value;
+      if (!title) return;
+      appState.customTasks.push({ id: `task-${Date.now()}`, title, target, action });
+      saveAppState(true);
+      e.target.reset();
+      document.getElementById("nt-target").value = "5";
+      renderAdminTasksAndMissions();
+      showToast("admin-toast-lessons", "Denná úloha bola pridaná.");
+    });
+
+    function deleteCustomTask(idx) {
+      appState.customTasks.splice(idx, 1);
+      saveAppState(true);
+      renderAdminTasksAndMissions();
+    }
+
+    document.getElementById("admin-add-mission-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = document.getElementById("nm-title").value.trim();
+      const desc = document.getElementById("nm-desc").value.trim();
+      const targetCount = Math.max(1, Number(document.getElementById("nm-max").value) || 1);
+      const reward = document.getElementById("nm-reward").value.trim() || "+30 XP";
+      if (!title || !desc) return;
+      appState.customMissions.push({
+        id: `mis-${Date.now()}`,
+        title,
+        desc,
+        targetCount,
+        reward,
+        chapterId: appState.selectedChapterId || null
+      });
+      saveAppState(true);
+      e.target.reset();
+      document.getElementById("nm-max").value = "3";
+      document.getElementById("nm-reward").value = "+30 XP";
+      renderAdminTasksAndMissions();
+      showToast("admin-toast-lessons", "Misia bola pridaná.");
+    });
+
+    function deleteCustomMission(idx) {
+      appState.customMissions.splice(idx, 1);
+      saveAppState(true);
+      renderAdminTasksAndMissions();
+    }
+
+    function renderAdminAssignments() {
+      const stSel = document.getElementById("assign-student");
+      const lsSel = document.getElementById("assign-lesson");
+      document.getElementById("localhost-api-url").value = appState.localhostUrl;
+
+      stSel.innerHTML = appState.students
+        .map((s) => `<option value="${s.id}">${s.name} (${s.level})</option>`)
+        .join("");
+
+      lsSel.innerHTML = appState.lessons
+        .filter((l) => !l.isReview)
+        .map((l) => {
+          const ch = appState.chapters.find((c) => c.id === l.chapterId);
+          return `<option value="${l.id}">${l.level || "A1"}${ch ? ` · Kap. ${ch.number}` : ""} – ${l.label}</option>`;
+        })
+        .join("");
+
+      document.getElementById("admin-assignments-list").innerHTML = appState.assignments
+        .map((a) => {
+          const st = appState.students.find((s) => s.id === a.studentId);
+          const ls = appState.lessons.find((l) => l.id === a.lessonId);
+          return `
+            <div class="admin-card" style="padding:10px 14px;">
+              <div style="font-size:14px; font-weight:800;">${st ? st.name : "Žiak"} &rarr; ${ls ? ls.label : "Lekcia"}</div>
+              <div style="font-size:12px; color:var(--muted);">${a.note || "Odomknuté pre žiaka"}</div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    document.getElementById("admin-assign-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const studentId = document.getElementById("assign-student").value;
+      const lessonId = document.getElementById("assign-lesson").value;
+      const note = document.getElementById("assign-note").value.trim();
+
+      const st = appState.students.find((s) => s.id === studentId);
+      if (st) {
+        applyStudentAssignment(st, lessonId, note);
+      }
+
+      saveAppState(true);
+      document.getElementById("assign-note").value = "";
+      renderAdminAssignments();
+      showToast("admin-toast-assign", "Lekcia bola pridelená žiakovi.");
+    });
+
+    renderLoginStudentChips();
+
+    if (appState.isAdmin) {
+      openAdminTab(appState.adminTab || "students");
+    } else if (appState.user) {
+      refreshCommon();
+      openTab("home");
+    } else {
+      refreshCommon();
+    }
+  </script>
+</body>
+</html>
