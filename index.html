@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#36683A" />
   <title>REDMIT – Nemčina</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg-outer: #1A1A18;
@@ -2283,7 +2284,7 @@
 
       <div>
         <h1 class="screen-title">Prideliť lekciu</h1>
-        <p class="screen-sub">Priraď lekciu žiakovi a spravuj pripojenie na localhost.</p>
+        <p class="screen-sub">Priraď lekciu žiakovi a spravuj pripojenie na databázu.</p>
       </div>
 
       <div id="admin-toast-assign" class="admin-toast"></div>
@@ -2308,14 +2309,14 @@
       <div id="admin-assignments-list" style="display:flex; flex-direction:column; gap:8px;"></div>
 
       <div class="info-white-card" style="display:flex; flex-direction:column; gap:8px;">
-        <h4>Localhost databáza (API)</h4>
-        <p>Ukladá zmeny lokálne v prehliadači a pri uložení skúsi odoslať/načítať dáta na tvoj localhost endpoint.</p>
-        <input id="localhost-api-url" class="input-box" type="text" placeholder="http://localhost:3000/api/state" />
+        <h4>Supabase databáza (API)</h4>
+        <p>Ukladá zmeny do Supabase databázy aj lokálne v prehliadači.</p>
+        <input id="localhost-api-url" class="input-box" type="text" value="https://vfguszznpylffhslmyfz.supabase.co" readonly />
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-          <button type="button" class="btn-soft" onclick="syncToLocalhost()">Uložiť na localhost</button>
-          <button type="button" class="btn-soft" onclick="pullFromLocalhost()">Načítať z localhost</button>
+          <button type="button" class="btn-soft" onclick="syncToLocalhost()">Uložiť do Supabase</button>
+          <button type="button" class="btn-soft" onclick="pullFromLocalhost()">Načítať zo Supabase</button>
         </div>
-        <div id="localhost-status-msg" class="input-helper">Stav: lokálny režim (localStorage aktívny)</div>
+        <div id="localhost-status-msg" class="input-helper">Stav: pripája sa k Supabase...</div>
       </div>
     </section>
 
@@ -2324,6 +2325,10 @@
   </div>
 
   <script>
+    const SUPABASE_URL = "https://vfguszznpylffhslmyfz.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_0eCKpnJR8oOa1jbTHFb35w_qGDvBf9b";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
     const ADMIN_CODE = "1111";
 
     const DEFAULT_LEVELS = ["A1", "A2", "B1"];
@@ -2471,7 +2476,7 @@
             assignments: Array.isArray(p.assignments) ? p.assignments : [
               { id: "as-1", studentId: "st-1", lessonId: "lesson2", note: "Pokračuj po dokončení pozdravov.", unlockedNow: true }
             ],
-            localhostUrl: typeof p.localhostUrl === "string" && p.localhostUrl ? p.localhostUrl : "http://localhost:3000/api/state"
+            localhostUrl: SUPABASE_URL
           };
         }
       } catch (e) {}
@@ -2501,7 +2506,7 @@
         assignments: [
           { id: "as-1", studentId: "st-1", lessonId: "lesson2", note: "Pokračuj po dokončení pozdravov.", unlockedNow: true }
         ],
-        localhostUrl: "http://localhost:3000/api/state"
+        localhostUrl: SUPABASE_URL
       };
     }
 
@@ -2530,7 +2535,7 @@
       customTasks: loaded.customTasks,
       customMissions: loaded.customMissions,
       assignments: loaded.assignments,
-      localhostUrl: loaded.localhostUrl,
+      localhostUrl: SUPABASE_URL,
       vocabArt: "all",
       subReturnTab: "home",
       activeLessonId: null,
@@ -2601,69 +2606,412 @@
       };
     }
 
-    function saveAppState(pushLocalhost = false) {
+    function saveAppState(pushRemote = false) {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(getSerializablePayload()));
       } catch (e) {}
-      if (pushLocalhost) {
-        syncToLocalhost(true);
+      if (pushRemote) {
+        syncAllToSupabase(true);
+      }
+    }
+
+    async function syncStudentProgressToSupabase() {
+      if (!appState.user || !appState.user.studentId) return;
+      try {
+        await sb.from("student_progress").upsert({
+          student_id: appState.user.studentId,
+          total_xp: appState.totalXp,
+          daily_goal: appState.dailyGoal,
+          hearts: appState.hearts,
+          completed_lessons: appState.completedLessons,
+          xp_by_date: appState.xpByDate,
+          vocab_reviewed_count: appState.vocabReviewedCount,
+          audio_played_count: appState.audioPlayedCount,
+          exercises_completed_count: appState.exercisesCompletedCount,
+          updated_at: new Date().toISOString()
+        });
+
+        const st = appState.students.find((s) => s.id === appState.user.studentId);
+        if (st) {
+          st.level = appState.selectedLevel;
+          st.currentChapterId = appState.selectedChapterId;
+          st.currentLessonId = appState.activeLessonIdForStudent || st.currentLessonId;
+          st.completedCount = appState.completedLessons.length;
+          await sb.from("students").update({
+            level: st.level,
+            current_chapter_id: st.currentChapterId,
+            current_lesson_id: st.currentLessonId,
+            completed_count: st.completedCount
+          }).eq("id", st.id);
+        }
+      } catch (e) {}
+    }
+
+    async function loadStudentProgressFromSupabase(studentId) {
+      if (!studentId) return;
+      try {
+        const { data } = await sb.from("student_progress").select("*").eq("student_id", studentId).maybeSingle();
+        if (data) {
+          appState.totalXp = Number(data.total_xp) || 0;
+          appState.dailyGoal = Number(data.daily_goal) || 15;
+          appState.hearts = typeof data.hearts === "number" ? data.hearts : 5;
+          appState.completedLessons = Array.isArray(data.completed_lessons) ? data.completed_lessons : [];
+          appState.xpByDate = data.xp_by_date && typeof data.xp_by_date === "object" ? data.xp_by_date : {};
+          appState.vocabReviewedCount = Number(data.vocab_reviewed_count) || 0;
+          appState.audioPlayedCount = Number(data.audio_played_count) || 0;
+          appState.exercisesCompletedCount = Number(data.exercises_completed_count) || 0;
+        } else {
+          appState.totalXp = 0;
+          appState.hearts = 5;
+          appState.completedLessons = [];
+          appState.xpByDate = {};
+          appState.vocabReviewedCount = 0;
+          appState.audioPlayedCount = 0;
+          appState.exercisesCompletedCount = 0;
+        }
+        saveAppState(false);
+      } catch (e) {}
+    }
+
+    async function syncAllToSupabase(silent = false) {
+      const statusEl = document.getElementById("localhost-status-msg");
+      try {
+        const chapRows = appState.chapters.map((c, idx) => ({
+          id: c.id,
+          level: c.level,
+          number: Number(c.number) || idx + 1,
+          title: c.title
+        }));
+        if (chapRows.length) {
+          await sb.from("chapters").upsert(chapRows);
+        }
+        const { data: dbChaps } = await sb.from("chapters").select("id");
+        if (dbChaps) {
+          const validChapIds = new Set(chapRows.map((c) => c.id));
+          const toDelChaps = dbChaps.filter((r) => !validChapIds.has(r.id)).map((r) => r.id);
+          if (toDelChaps.length) await sb.from("chapters").delete().in("id", toDelChaps);
+        }
+
+        const lessonRows = appState.lessons.map((l, idx) => ({
+          id: l.id,
+          chapter_id: l.chapterId || null,
+          level: l.level || "A1",
+          label: l.label,
+          meta: l.meta || "Lekcia 3–4 min",
+          status: l.status || "published",
+          sublessons: Array.isArray(l.sublessons) ? l.sublessons : ["Základy"],
+          sort_order: idx
+        }));
+        if (lessonRows.length) {
+          await sb.from("lessons").upsert(lessonRows);
+        }
+        const { data: dbLessons } = await sb.from("lessons").select("id");
+        if (dbLessons) {
+          const validLessonIds = new Set(lessonRows.map((l) => l.id));
+          const toDelLessons = dbLessons.filter((r) => !validLessonIds.has(r.id)).map((r) => r.id);
+          if (toDelLessons.length) await sb.from("lessons").delete().in("id", toDelLessons);
+        }
+
+        const questionRows = [];
+        Object.keys(appState.exerciseSets).forEach((lessonId) => {
+          const qs = appState.exerciseSets[lessonId] || [];
+          qs.forEach((q, idx) => {
+            const qId = q.id || `${lessonId}_q_${idx}`;
+            q.id = qId;
+            questionRows.push({
+              id: qId,
+              lesson_id: lessonId,
+              sublesson: q.sublesson || "Základy",
+              q_type: q.type || "choice",
+              header: q.header || "",
+              title: q.title || "Vyber správny preklad",
+              subtitle: q.sub || "",
+              lang: q.lang || "NEMČINA",
+              source_text: q.source || "",
+              topic: q.topic || "",
+              options: Array.isArray(q.options) ? q.options : [],
+              words: Array.isArray(q.words) ? q.words : [],
+              correct_answer: q.answer || "",
+              tip: q.tip || "",
+              sort_order: idx
+            });
+          });
+        });
+        if (questionRows.length) {
+          await sb.from("questions").upsert(questionRows);
+        }
+        const { data: dbQs } = await sb.from("questions").select("id");
+        if (dbQs) {
+          const validQIds = new Set(questionRows.map((q) => q.id));
+          const toDelQs = dbQs.filter((r) => !validQIds.has(r.id)).map((r) => r.id);
+          if (toDelQs.length) await sb.from("questions").delete().in("id", toDelQs);
+        }
+
+        await sb.from("vocab_items").delete().neq("id", 0);
+        if (appState.vocabItems.length) {
+          await sb.from("vocab_items").insert(
+            appState.vocabItems.map((v) => ({
+              chapter_id: v.chapterId || null,
+              level: v.level || "A1",
+              article: v.article,
+              word: v.word,
+              sk_translation: v.sk,
+              example_sentence: v.ex || ""
+            }))
+          );
+        }
+
+        const studentRows = appState.students.map((s) => ({
+          id: s.id,
+          name: s.name,
+          username: s.username,
+          email: s.email || "",
+          access_code: String(s.code || ""),
+          level: s.level || "A1",
+          current_chapter_id: s.currentChapterId || null,
+          current_lesson_id: s.currentLessonId || null,
+          completed_count: Number(s.completedCount) || 0,
+          total_tasks: Number(s.totalTasks) || 10,
+          note: s.note || ""
+        }));
+        if (studentRows.length) {
+          await sb.from("students").upsert(studentRows);
+        }
+        const { data: dbSts } = await sb.from("students").select("id");
+        if (dbSts) {
+          const validStIds = new Set(studentRows.map((s) => s.id));
+          const toDelSts = dbSts.filter((r) => !validStIds.has(r.id)).map((r) => r.id);
+          if (toDelSts.length) await sb.from("students").delete().in("id", toDelSts);
+        }
+
+        const taskRows = appState.customTasks.map((t) => ({
+          id: t.id,
+          title: t.title,
+          target_value: Number(t.target) || 1,
+          action_type: t.action || "path"
+        }));
+        if (taskRows.length) {
+          await sb.from("daily_tasks").upsert(taskRows);
+        }
+        const { data: dbTasks } = await sb.from("daily_tasks").select("id");
+        if (dbTasks) {
+          const validTaskIds = new Set(taskRows.map((t) => t.id));
+          const toDelTasks = dbTasks.filter((r) => !validTaskIds.has(r.id)).map((r) => r.id);
+          if (toDelTasks.length) await sb.from("daily_tasks").delete().in("id", toDelTasks);
+        }
+
+        const missionRows = appState.customMissions.map((m) => ({
+          id: m.id,
+          title: m.title,
+          description: m.desc || "",
+          target_count: Number(m.targetCount) || 1,
+          reward: m.reward || "+30 XP",
+          chapter_id: m.chapterId || null
+        }));
+        if (missionRows.length) {
+          await sb.from("missions").upsert(missionRows);
+        }
+        const { data: dbMissions } = await sb.from("missions").select("id");
+        if (dbMissions) {
+          const validMisIds = new Set(missionRows.map((m) => m.id));
+          const toDelMissions = dbMissions.filter((r) => !validMisIds.has(r.id)).map((r) => r.id);
+          if (toDelMissions.length) await sb.from("missions").delete().in("id", toDelMissions);
+        }
+
+        const assignRows = appState.assignments.map((a) => ({
+          id: a.id,
+          student_id: a.studentId,
+          lesson_id: a.lessonId,
+          note: a.note || "",
+          unlocked_now: a.unlockedNow !== false
+        }));
+        if (assignRows.length) {
+          await sb.from("assignments").upsert(assignRows);
+        }
+        const { data: dbAssigns } = await sb.from("assignments").select("id");
+        if (dbAssigns) {
+          const validAsIds = new Set(assignRows.map((a) => a.id));
+          const toDelAs = dbAssigns.filter((r) => !validAsIds.has(r.id)).map((r) => r.id);
+          if (toDelAs.length) await sb.from("assignments").delete().in("id", toDelAs);
+        }
+
+        await syncStudentProgressToSupabase();
+
+        if (statusEl) statusEl.textContent = "Uložené v Supabase databáze";
+      } catch (err) {
+        if (!silent && statusEl) {
+          statusEl.textContent = "Chyba pri ukladaní do Supabase – uložené lokálne";
+        }
+      }
+    }
+
+    async function pullFromSupabase(silent = true) {
+      const statusEl = document.getElementById("localhost-status-msg");
+      try {
+        const [
+          chapRes,
+          lessonRes,
+          qRes,
+          vocabRes,
+          stRes,
+          taskRes,
+          misRes,
+          asRes
+        ] = await Promise.all([
+          sb.from("chapters").select("*").order("number", { ascending: true }),
+          sb.from("lessons").select("*").order("sort_order", { ascending: true }),
+          sb.from("questions").select("*").order("sort_order", { ascending: true }),
+          sb.from("vocab_items").select("*").order("id", { ascending: true }),
+          sb.from("students").select("*"),
+          sb.from("daily_tasks").select("*"),
+          sb.from("missions").select("*"),
+          sb.from("assignments").select("*")
+        ]);
+
+        const hasAnyRemote =
+          (chapRes.data && chapRes.data.length > 0) ||
+          (stRes.data && stRes.data.length > 0) ||
+          (lessonRes.data && lessonRes.data.length > 0);
+
+        if (!hasAnyRemote) {
+          await syncAllToSupabase(true);
+          if (statusEl) statusEl.textContent = "Supabase inicializovaná a prepojená";
+          return;
+        }
+
+        if (chapRes.data && chapRes.data.length) {
+          appState.chapters = chapRes.data.map((c) => ({
+            id: c.id,
+            level: c.level,
+            number: c.number,
+            title: c.title
+          }));
+          const lvls = Array.from(new Set([...DEFAULT_LEVELS, ...appState.chapters.map((c) => c.level)]));
+          appState.levels = lvls;
+        }
+
+        if (lessonRes.data && lessonRes.data.length) {
+          appState.lessons = lessonRes.data.map((l) => ({
+            id: l.id,
+            level: l.level,
+            chapterId: l.chapter_id,
+            label: l.label,
+            meta: l.meta || "Lekcia 3–4 min",
+            status: l.status || "published",
+            sublessons: Array.isArray(l.sublessons) ? l.sublessons : ["Základy"],
+            isReview: false
+          }));
+        }
+
+        if (qRes.data) {
+          const grouped = {};
+          qRes.data.forEach((q) => {
+            if (!grouped[q.lesson_id]) grouped[q.lesson_id] = [];
+            grouped[q.lesson_id].push({
+              id: q.id,
+              type: q.q_type || "choice",
+              sublesson: q.sublesson || "Základy",
+              header: q.header || "",
+              title: q.title || "Vyber správny preklad",
+              sub: q.subtitle || "",
+              lang: q.lang || "NEMČINA",
+              source: q.source_text || "",
+              topic: q.topic || "",
+              options: Array.isArray(q.options) ? q.options : [],
+              words: Array.isArray(q.words) ? q.words : [],
+              answer: q.correct_answer || "",
+              tip: q.tip || ""
+            });
+          });
+          appState.exerciseSets = grouped;
+        }
+
+        if (vocabRes.data && vocabRes.data.length) {
+          appState.vocabItems = vocabRes.data.map((v) => ({
+            level: v.level || "A1",
+            chapterId: v.chapter_id,
+            article: v.article,
+            word: v.word,
+            sk: v.sk_translation,
+            ex: v.example_sentence || ""
+          }));
+        }
+
+        if (stRes.data && stRes.data.length) {
+          appState.students = stRes.data.map((s) => ({
+            id: s.id,
+            name: s.name,
+            username: s.username,
+            code: s.access_code,
+            email: s.email || "",
+            level: s.level || "A1",
+            currentChapterId: s.current_chapter_id,
+            currentLessonId: s.current_lesson_id,
+            completedCount: Number(s.completed_count) || 0,
+            totalTasks: Number(s.total_tasks) || 10,
+            note: s.note || ""
+          }));
+        }
+
+        if (taskRes.data && taskRes.data.length) {
+          appState.customTasks = taskRes.data.map((t) => ({
+            id: t.id,
+            title: t.title,
+            target: Number(t.target_value) || 1,
+            action: t.action_type || "path"
+          }));
+        }
+
+        if (misRes.data && misRes.data.length) {
+          appState.customMissions = misRes.data.map((m) => ({
+            id: m.id,
+            title: m.title,
+            desc: m.description || "",
+            targetCount: Number(m.target_count) || 1,
+            reward: m.reward || "+30 XP",
+            chapterId: m.chapter_id || null
+          }));
+        }
+
+        if (asRes.data) {
+          appState.assignments = asRes.data.map((a) => ({
+            id: a.id,
+            studentId: a.student_id,
+            lessonId: a.lesson_id,
+            note: a.note || "",
+            unlockedNow: a.unlocked_now !== false
+          }));
+        }
+
+        if (appState.user && appState.user.studentId) {
+          await loadStudentProgressFromSupabase(appState.user.studentId);
+        }
+
+        saveAppState(false);
+        renderLoginStudentChips();
+        if (appState.isAdmin) {
+          renderAdminStudents();
+          renderAdminCurriculum();
+          renderAdminAssignments();
+        } else if (appState.user) {
+          refreshCommon();
+          renderPathScreen();
+          renderVocabCards();
+        }
+        if (statusEl) statusEl.textContent = "Načítané zo Supabase databázy";
+      } catch (err) {
+        if (!silent && statusEl) {
+          statusEl.textContent = "Nepodarilo sa načítať zo Supabase – používajú sa lokálne dáta";
+        }
       }
     }
 
     async function syncToLocalhost(silent = false) {
-      const statusEl = document.getElementById("localhost-status-msg");
-      const urlInput = document.getElementById("localhost-api-url");
-      if (urlInput && urlInput.value.trim()) {
-        appState.localhostUrl = urlInput.value.trim();
-        saveAppState(false);
-      }
-      try {
-        const res = await fetch(appState.localhostUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(getSerializablePayload())
-        });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        if (statusEl) statusEl.textContent = `Uložené na ${appState.localhostUrl}`;
-      } catch (err) {
-        if (!silent && statusEl) {
-          statusEl.textContent = `Localhost nedostupný (${appState.localhostUrl}) – uložené v localStorage`;
-        }
-      }
+      await syncAllToSupabase(silent);
     }
 
     async function pullFromLocalhost() {
-      const statusEl = document.getElementById("localhost-status-msg");
-      const urlInput = document.getElementById("localhost-api-url");
-      if (urlInput && urlInput.value.trim()) {
-        appState.localhostUrl = urlInput.value.trim();
-      }
-      try {
-        const res = await fetch(appState.localhostUrl);
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const data = await res.json();
-        if (data && typeof data === "object") {
-          if (Array.isArray(data.levels) && data.levels.length) appState.levels = data.levels;
-          if (Array.isArray(data.chapters) && data.chapters.length) appState.chapters = data.chapters;
-          if (Array.isArray(data.students) && data.students.length) appState.students = data.students;
-          if (Array.isArray(data.lessons) && data.lessons.length) appState.lessons = data.lessons;
-          if (data.exerciseSets && typeof data.exerciseSets === "object") appState.exerciseSets = data.exerciseSets;
-          if (Array.isArray(data.vocabItems) && data.vocabItems.length) appState.vocabItems = data.vocabItems;
-          if (Array.isArray(data.customTasks) && data.customTasks.length) appState.customTasks = data.customTasks;
-          if (Array.isArray(data.customMissions) && data.customMissions.length) appState.customMissions = data.customMissions;
-          if (Array.isArray(data.assignments)) appState.assignments = data.assignments;
-          saveAppState(false);
-          renderLoginStudentChips();
-          renderAdminStudents();
-          renderAdminCurriculum();
-          renderAdminAssignments();
-          if (statusEl) statusEl.textContent = `Načítané z ${appState.localhostUrl}`;
-        }
-      } catch (err) {
-        if (statusEl) {
-          statusEl.textContent = `Nepodarilo sa načítať z ${appState.localhostUrl} – používajú sa lokálne dáta`;
-        }
-      }
+      await pullFromSupabase(false);
     }
 
     function getTodayXp() {
@@ -2674,7 +3022,8 @@
       const k = dateStr(new Date());
       appState.totalXp += pts;
       appState.xpByDate[k] = (Number(appState.xpByDate[k]) || 0) + pts;
-      saveAppState(true);
+      saveAppState(false);
+      syncStudentProgressToSupabase();
     }
 
     function getCurrentLessonObj() {
@@ -2866,7 +3215,7 @@
       document.getElementById("login-error").style.display = "none";
     }
 
-    document.getElementById("login-form").addEventListener("submit", (e) => {
+    document.getElementById("login-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const nameVal = document.getElementById("login-name").value.trim();
       const codeVal = document.getElementById("login-code").value.trim();
@@ -2884,7 +3233,7 @@
       if (lower === "katarina" || lower === "katarína") {
         err.style.display = "none";
         appState.isAdmin = false;
-        appState.user = { username: "katarina", displayName: nameVal || "Katarína", level: "A1" };
+        appState.user = { studentId: null, username: "katarina", displayName: nameVal || "Katarína", level: "A1" };
         appState.selectedLevel = "A1";
         ensureSelectedChapterForLevel("A1");
         saveAppState(false);
@@ -2907,10 +3256,12 @@
       err.style.display = "none";
       appState.isAdmin = false;
       appState.user = {
+        studentId: matchedStudent.id,
         username: matchedStudent.username,
         displayName: matchedStudent.name,
         level: matchedStudent.level || "A1"
       };
+      await loadStudentProgressFromSupabase(matchedStudent.id);
       if (appState.levels.includes(matchedStudent.level)) {
         appState.selectedLevel = matchedStudent.level;
       }
@@ -3100,6 +3451,7 @@
       appState.vocabReviewedCount += 1;
       appState.audioPlayedCount += 1;
       saveAppState(false);
+      syncStudentProgressToSupabase();
       if ("speechSynthesis" in window) {
         const u = new SpeechSynthesisUtterance(txt);
         u.lang = "de-DE";
@@ -3131,6 +3483,7 @@
       if (appState.hearts <= 0) {
         appState.hearts = 5;
         saveAppState(false);
+        syncStudentProgressToSupabase();
       }
       refreshCommon();
       activateScreen("screen-exercise", null);
@@ -3251,11 +3604,13 @@
           if (appState.hearts === 0) {
             appState.failedOutOfHearts = true;
             saveAppState(false);
+            syncStudentProgressToSupabase();
             fb.className = "feedback-box bad";
             fb.textContent = `Minuli sa ti srdiečka (0). Túto lekciu musíš urobiť odznovu · Správna odpoveď: ${q.answer}`;
             btn.textContent = "Začať lekciu odznovu";
           } else {
             saveAppState(false);
+            syncStudentProgressToSupabase();
             fb.className = "feedback-box bad";
             fb.textContent = `Správna odpoveď: ${q.answer} · ${q.tip || ""}`;
             btn.textContent = appState.qIdx + 1 < appState.activeQuestions.length ? "Pokračovať" : "Dokončiť lekciu";
@@ -3273,6 +3628,7 @@
         appState.isChecked = false;
         appState.failedOutOfHearts = false;
         saveAppState(false);
+        syncStudentProgressToSupabase();
         refreshCommon();
         renderExerciseStep();
         return;
@@ -3298,7 +3654,8 @@
           }
         }
 
-        saveAppState(true);
+        saveAppState(false);
+        syncStudentProgressToSupabase();
         openTab("path");
       }
     }
@@ -3612,10 +3969,23 @@
         : `<div class="muted-note-card"><p>Zatiaľ tu nie je žiadny žiak. Pridaj prvého tlačidlom vyššie.</p></div>`;
     }
 
-    function openStudentDetail(studentId) {
+    async function openStudentDetail(studentId) {
       appState.selectedStudentId = studentId;
       const st = appState.students.find((s) => s.id === studentId);
       if (!st) return;
+
+      let liveXp = 0;
+      let liveCompletedCount = st.completedCount || 0;
+      try {
+        const { data: prog } = await sb.from("student_progress").select("*").eq("student_id", st.id).maybeSingle();
+        if (prog) {
+          liveXp = Number(prog.total_xp) || 0;
+          if (Array.isArray(prog.completed_lessons)) {
+            liveCompletedCount = Math.max(liveCompletedCount, prog.completed_lessons.length);
+            st.completedCount = liveCompletedCount;
+          }
+        }
+      } catch (e) {}
 
       const curLesson = appState.lessons.find((l) => l.id === st.currentLessonId) || appState.lessons[0];
       const pct = st.totalTasks ? Math.min(100, Math.round((st.completedCount / st.totalTasks) * 100)) : 0;
@@ -3633,7 +4003,7 @@
       document.getElementById("admin-student-detail-body").innerHTML = `
         <div class="profile-lime-card" style="padding:16px;">
           <div style="font-size:20px; font-weight:900;">${st.name}</div>
-          <div style="font-size:12px; color:#3E4A20; font-weight:600;">${st.email || "Bez e-mailu"} · Používateľ: ${st.username}</div>
+          <div style="font-size:12px; color:#3E4A20; font-weight:600;">${st.email || "Bez e-mailu"} · Používateľ: ${st.username} · ${liveXp} XP</div>
           <div style="margin-top:8px;"><span class="level-pill" style="background:#FFFFFF;">${st.level}</span></div>
         </div>
 
@@ -4169,6 +4539,7 @@
       if (!source || !answer) return;
 
       const newQ = {
+        id: `q_${Date.now()}`,
         type,
         sublesson: appState.editingSublesson || (l.sublessons && l.sublessons[0]) || "Základy",
         header: l.label.toUpperCase(),
@@ -4340,7 +4711,7 @@
     function renderAdminAssignments() {
       const stSel = document.getElementById("assign-student");
       const lsSel = document.getElementById("assign-lesson");
-      document.getElementById("localhost-api-url").value = appState.localhostUrl;
+      document.getElementById("localhost-api-url").value = SUPABASE_URL;
 
       stSel.innerHTML = appState.students
         .map((s) => `<option value="${s.id}">${s.name} (${s.level})</option>`)
@@ -4395,6 +4766,8 @@
     } else {
       refreshCommon();
     }
+
+    pullFromSupabase(true);
   </script>
 </body>
 </html>
