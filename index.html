@@ -2275,7 +2275,7 @@
       </form>
     </section>
 
-    <!-- ADMIN: PRIDELENIA & LOCALHOST DATABÁZA -->
+    <!-- ADMIN: PRIDELENIA & SUPABASE DATABÁZA -->
     <section id="screen-admin-assignments" class="screen">
       <div class="top-status-bar">
         <span class="brand-wordmark">REDMIT</span>
@@ -2310,7 +2310,7 @@
 
       <div class="info-white-card" style="display:flex; flex-direction:column; gap:8px;">
         <h4>Supabase databáza (API)</h4>
-        <p>Ukladá zmeny do Supabase databázy aj lokálne v prehliadači.</p>
+        <p>Aplikácia beží výhradne na Supabase databáze (bez lokálneho ukladania).</p>
         <input id="localhost-api-url" class="input-box" type="text" value="https://vfguszznpylffhslmyfz.supabase.co" readonly />
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
           <button type="button" class="btn-soft" onclick="syncToLocalhost()">Uložiť do Supabase</button>
@@ -2342,12 +2342,7 @@
       { id: "chap-b1-1", level: "B1", number: 1, title: "Každodenné situácie a názory" }
     ];
 
-    const DEFAULT_STUDENTS = [
-      { id: "st-1", name: "Zuzana Nováková", username: "zuzana", code: "1001", email: "zuzana.novakova@email.sk", level: "A1", currentChapterId: "chap-a1-1", currentLessonId: "lesson1", completedCount: 16, totalTasks: 18, note: "Pravidelný tréning konverzácie." },
-      { id: "st-2", name: "Adam Kováč", username: "adam", code: "1002", email: "adam.kovac@email.sk", level: "A2", currentChapterId: "chap-a2-1", currentLessonId: "lesson-a2-1", completedCount: 8, totalTasks: 12, note: "Zameranie na cestovanie a frázy." },
-      { id: "st-3", name: "Ema Horváthová", username: "ema", code: "1003", email: "ema.horvathova@email.sk", level: "A1", currentChapterId: "chap-a1-3", currentLessonId: "lesson3", completedCount: 6, totalTasks: 12, note: "Predstavenie a členy." },
-      { id: "st-4", name: "Jakub Varga", username: "jakub", code: "1004", email: "jakub.varga@email.sk", level: "A1", currentChapterId: "chap-a1-1", currentLessonId: "lesson1", completedCount: 0, totalTasks: 10, note: "Nový profil." }
-    ];
+    const DEFAULT_STUDENTS = [];
 
     const DEFAULT_VOCAB_ITEMS = [
       { level: "A1", chapterId: "chap-a1-1", article: "der", word: "Hund", sk: "pes", ex: "Der Hund bellt. (Pes breše.)" },
@@ -2413,8 +2408,6 @@
       { id: "mis-a1-k2", title: "A1 · Kapitola 2: Bežné frázy", desc: "Zvládni základné frázy a reakcie.", targetCount: 1, reward: "+30 XP", chapterId: "chap-a1-2" }
     ];
 
-    const STORAGE_KEY = "redmit_locked_track_v1";
-
     function dateStr(d = new Date()) {
       const y = d.getFullYear();
       const m = String(d.getMonth() + 1).padStart(2, "0");
@@ -2443,44 +2436,11 @@
       return n;
     }
 
-    function loadAppState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const p = JSON.parse(raw);
-          const levels = Array.isArray(p.levels) && p.levels.length ? p.levels : DEFAULT_LEVELS;
-          const chapters = Array.isArray(p.chapters) && p.chapters.length ? p.chapters : DEFAULT_CHAPTERS;
-          const lessons = Array.isArray(p.lessons) && p.lessons.length ? p.lessons : DEFAULT_PATH_LESSONS;
-          return {
-            isAdmin: Boolean(p.isAdmin),
-            user: p.user || null,
-            totalXp: Number(p.totalXp) || 0,
-            dailyGoal: Number(p.dailyGoal) || 15,
-            hearts: typeof p.hearts === "number" ? p.hearts : 5,
-            completedLessons: Array.isArray(p.completedLessons) ? p.completedLessons : [],
-            xpByDate: p.xpByDate && typeof p.xpByDate === "object" ? p.xpByDate : {},
-            vocabReviewedCount: Number(p.vocabReviewedCount) || 0,
-            audioPlayedCount: Number(p.audioPlayedCount) || 0,
-            exercisesCompletedCount: Number(p.exercisesCompletedCount) || 0,
-            levels,
-            chapters,
-            selectedLevel: levels.includes(p.selectedLevel) ? p.selectedLevel : levels[0],
-            selectedChapterId: p.selectedChapterId || (chapters[0] && chapters[0].id) || null,
-            activeLessonIdForStudent: p.activeLessonIdForStudent || null,
-            students: Array.isArray(p.students) && p.students.length ? p.students : DEFAULT_STUDENTS,
-            lessons,
-            exerciseSets: p.exerciseSets && typeof p.exerciseSets === "object" ? p.exerciseSets : DEFAULT_EXERCISE_SETS,
-            vocabItems: Array.isArray(p.vocabItems) && p.vocabItems.length ? p.vocabItems : DEFAULT_VOCAB_ITEMS,
-            customTasks: Array.isArray(p.customTasks) && p.customTasks.length ? p.customTasks : DEFAULT_CUSTOM_TASKS,
-            customMissions: Array.isArray(p.customMissions) && p.customMissions.length ? p.customMissions : DEFAULT_CUSTOM_MISSIONS,
-            assignments: Array.isArray(p.assignments) ? p.assignments : [
-              { id: "as-1", studentId: "st-1", lessonId: "lesson2", note: "Pokračuj po dokončení pozdravov.", unlockedNow: true }
-            ],
-            localhostUrl: SUPABASE_URL
-          };
-        }
-      } catch (e) {}
+    try {
+      localStorage.removeItem("redmit_locked_track_v1");
+    } catch (e) {}
 
+    function loadAppState() {
       return {
         isAdmin: false,
         user: null,
@@ -2497,15 +2457,13 @@
         selectedLevel: "A1",
         selectedChapterId: "chap-a1-1",
         activeLessonIdForStudent: null,
-        students: DEFAULT_STUDENTS,
+        students: [],
         lessons: DEFAULT_PATH_LESSONS,
         exerciseSets: DEFAULT_EXERCISE_SETS,
         vocabItems: DEFAULT_VOCAB_ITEMS,
         customTasks: DEFAULT_CUSTOM_TASKS,
         customMissions: DEFAULT_CUSTOM_MISSIONS,
-        assignments: [
-          { id: "as-1", studentId: "st-1", lessonId: "lesson2", note: "Pokračuj po dokončení pozdravov.", unlockedNow: true }
-        ],
+        assignments: [],
         localhostUrl: SUPABASE_URL
       };
     }
@@ -2607,9 +2565,6 @@
     }
 
     function saveAppState(pushRemote = false) {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(getSerializablePayload()));
-      } catch (e) {}
       if (pushRemote) {
         syncAllToSupabase(true);
       }
@@ -2673,6 +2628,12 @@
       } catch (e) {}
     }
 
+    function checkSbError(res, table) {
+      if (res && res.error) {
+        throw new Error(`${table}: ${res.error.message}`);
+      }
+    }
+
     async function syncAllToSupabase(silent = false) {
       const statusEl = document.getElementById("localhost-status-msg");
       try {
@@ -2683,13 +2644,14 @@
           title: c.title
         }));
         if (chapRows.length) {
-          await sb.from("chapters").upsert(chapRows);
+          checkSbError(await sb.from("chapters").upsert(chapRows), "chapters");
         }
-        const { data: dbChaps } = await sb.from("chapters").select("id");
+        const { data: dbChaps, error: eChaps } = await sb.from("chapters").select("id");
+        if (eChaps) throw new Error(`chapters: ${eChaps.message}`);
         if (dbChaps) {
           const validChapIds = new Set(chapRows.map((c) => c.id));
           const toDelChaps = dbChaps.filter((r) => !validChapIds.has(r.id)).map((r) => r.id);
-          if (toDelChaps.length) await sb.from("chapters").delete().in("id", toDelChaps);
+          if (toDelChaps.length) checkSbError(await sb.from("chapters").delete().in("id", toDelChaps), "chapters");
         }
 
         const lessonRows = appState.lessons.map((l, idx) => ({
@@ -2703,13 +2665,14 @@
           sort_order: idx
         }));
         if (lessonRows.length) {
-          await sb.from("lessons").upsert(lessonRows);
+          checkSbError(await sb.from("lessons").upsert(lessonRows), "lessons");
         }
-        const { data: dbLessons } = await sb.from("lessons").select("id");
+        const { data: dbLessons, error: eLessons } = await sb.from("lessons").select("id");
+        if (eLessons) throw new Error(`lessons: ${eLessons.message}`);
         if (dbLessons) {
           const validLessonIds = new Set(lessonRows.map((l) => l.id));
           const toDelLessons = dbLessons.filter((r) => !validLessonIds.has(r.id)).map((r) => r.id);
-          if (toDelLessons.length) await sb.from("lessons").delete().in("id", toDelLessons);
+          if (toDelLessons.length) checkSbError(await sb.from("lessons").delete().in("id", toDelLessons), "lessons");
         }
 
         const questionRows = [];
@@ -2738,26 +2701,30 @@
           });
         });
         if (questionRows.length) {
-          await sb.from("questions").upsert(questionRows);
+          checkSbError(await sb.from("questions").upsert(questionRows), "questions");
         }
-        const { data: dbQs } = await sb.from("questions").select("id");
+        const { data: dbQs, error: eQs } = await sb.from("questions").select("id");
+        if (eQs) throw new Error(`questions: ${eQs.message}`);
         if (dbQs) {
           const validQIds = new Set(questionRows.map((q) => q.id));
           const toDelQs = dbQs.filter((r) => !validQIds.has(r.id)).map((r) => r.id);
-          if (toDelQs.length) await sb.from("questions").delete().in("id", toDelQs);
+          if (toDelQs.length) checkSbError(await sb.from("questions").delete().in("id", toDelQs), "questions");
         }
 
-        await sb.from("vocab_items").delete().neq("id", 0);
+        checkSbError(await sb.from("vocab_items").delete().neq("id", 0), "vocab_items");
         if (appState.vocabItems.length) {
-          await sb.from("vocab_items").insert(
-            appState.vocabItems.map((v) => ({
-              chapter_id: v.chapterId || null,
-              level: v.level || "A1",
-              article: v.article,
-              word: v.word,
-              sk_translation: v.sk,
-              example_sentence: v.ex || ""
-            }))
+          checkSbError(
+            await sb.from("vocab_items").insert(
+              appState.vocabItems.map((v) => ({
+                chapter_id: v.chapterId || null,
+                level: v.level || "A1",
+                article: v.article,
+                word: v.word,
+                sk_translation: v.sk,
+                example_sentence: v.ex || ""
+              }))
+            ),
+            "vocab_items"
           );
         }
 
@@ -2775,13 +2742,14 @@
           note: s.note || ""
         }));
         if (studentRows.length) {
-          await sb.from("students").upsert(studentRows);
+          checkSbError(await sb.from("students").upsert(studentRows), "students");
         }
-        const { data: dbSts } = await sb.from("students").select("id");
+        const { data: dbSts, error: eSts } = await sb.from("students").select("id");
+        if (eSts) throw new Error(`students: ${eSts.message}`);
         if (dbSts) {
           const validStIds = new Set(studentRows.map((s) => s.id));
           const toDelSts = dbSts.filter((r) => !validStIds.has(r.id)).map((r) => r.id);
-          if (toDelSts.length) await sb.from("students").delete().in("id", toDelSts);
+          if (toDelSts.length) checkSbError(await sb.from("students").delete().in("id", toDelSts), "students");
         }
 
         const taskRows = appState.customTasks.map((t) => ({
@@ -2791,13 +2759,14 @@
           action_type: t.action || "path"
         }));
         if (taskRows.length) {
-          await sb.from("daily_tasks").upsert(taskRows);
+          checkSbError(await sb.from("daily_tasks").upsert(taskRows), "daily_tasks");
         }
-        const { data: dbTasks } = await sb.from("daily_tasks").select("id");
+        const { data: dbTasks, error: eTasks } = await sb.from("daily_tasks").select("id");
+        if (eTasks) throw new Error(`daily_tasks: ${eTasks.message}`);
         if (dbTasks) {
           const validTaskIds = new Set(taskRows.map((t) => t.id));
           const toDelTasks = dbTasks.filter((r) => !validTaskIds.has(r.id)).map((r) => r.id);
-          if (toDelTasks.length) await sb.from("daily_tasks").delete().in("id", toDelTasks);
+          if (toDelTasks.length) checkSbError(await sb.from("daily_tasks").delete().in("id", toDelTasks), "daily_tasks");
         }
 
         const missionRows = appState.customMissions.map((m) => ({
@@ -2809,13 +2778,14 @@
           chapter_id: m.chapterId || null
         }));
         if (missionRows.length) {
-          await sb.from("missions").upsert(missionRows);
+          checkSbError(await sb.from("missions").upsert(missionRows), "missions");
         }
-        const { data: dbMissions } = await sb.from("missions").select("id");
+        const { data: dbMissions, error: eMissions } = await sb.from("missions").select("id");
+        if (eMissions) throw new Error(`missions: ${eMissions.message}`);
         if (dbMissions) {
           const validMisIds = new Set(missionRows.map((m) => m.id));
           const toDelMissions = dbMissions.filter((r) => !validMisIds.has(r.id)).map((r) => r.id);
-          if (toDelMissions.length) await sb.from("missions").delete().in("id", toDelMissions);
+          if (toDelMissions.length) checkSbError(await sb.from("missions").delete().in("id", toDelMissions), "missions");
         }
 
         const assignRows = appState.assignments.map((a) => ({
@@ -2826,21 +2796,22 @@
           unlocked_now: a.unlockedNow !== false
         }));
         if (assignRows.length) {
-          await sb.from("assignments").upsert(assignRows);
+          checkSbError(await sb.from("assignments").upsert(assignRows), "assignments");
         }
-        const { data: dbAssigns } = await sb.from("assignments").select("id");
+        const { data: dbAssigns, error: eAssigns } = await sb.from("assignments").select("id");
+        if (eAssigns) throw new Error(`assignments: ${eAssigns.message}`);
         if (dbAssigns) {
           const validAsIds = new Set(assignRows.map((a) => a.id));
           const toDelAs = dbAssigns.filter((r) => !validAsIds.has(r.id)).map((r) => r.id);
-          if (toDelAs.length) await sb.from("assignments").delete().in("id", toDelAs);
+          if (toDelAs.length) checkSbError(await sb.from("assignments").delete().in("id", toDelAs), "assignments");
         }
 
         await syncStudentProgressToSupabase();
 
-        if (statusEl) statusEl.textContent = "Uložené v Supabase databáze";
+        if (statusEl) statusEl.textContent = "Stav: uložené priamo v Supabase databáze";
       } catch (err) {
-        if (!silent && statusEl) {
-          statusEl.textContent = "Chyba pri ukladaní do Supabase – uložené lokálne";
+        if (statusEl) {
+          statusEl.textContent = `Chyba databázy: ${err.message}`;
         }
       }
     }
@@ -2867,6 +2838,11 @@
           sb.from("missions").select("*"),
           sb.from("assignments").select("*")
         ]);
+
+        const firstErr = [chapRes, lessonRes, qRes, vocabRes, stRes, taskRes, misRes, asRes].find((r) => r.error);
+        if (firstErr) {
+          throw new Error(firstErr.error.message);
+        }
 
         const hasAnyRemote =
           (chapRes.data && chapRes.data.length > 0) ||
@@ -2937,7 +2913,7 @@
           }));
         }
 
-        if (stRes.data && stRes.data.length) {
+        if (Array.isArray(stRes.data)) {
           appState.students = stRes.data.map((s) => ({
             id: s.id,
             name: s.name,
@@ -3000,8 +2976,8 @@
         }
         if (statusEl) statusEl.textContent = "Načítané zo Supabase databázy";
       } catch (err) {
-        if (!silent && statusEl) {
-          statusEl.textContent = "Nepodarilo sa načítať zo Supabase – používajú sa lokálne dáta";
+        if (statusEl) {
+          statusEl.textContent = `Chyba Supabase: ${err.message}`;
         }
       }
     }
