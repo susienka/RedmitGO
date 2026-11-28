@@ -2817,7 +2817,7 @@
           id: d.id,
           student_id: d.studentId,
           title: d.title,
-          url: d.url,
+          file_url: d.url,
           created_at: d.createdAt || new Date().toISOString()
         }));
 
@@ -3112,7 +3112,7 @@
               id: d.id,
               studentId: d.student_id,
               title: d.title,
-              url: d.url,
+              url: d.file_url,
               createdAt: d.created_at || ""
             }));
             writeLocalDocs(appState.studentDocuments);
@@ -4360,7 +4360,7 @@
           id: newDoc.id,
           student_id: newDoc.studentId,
           title: newDoc.title,
-          url: newDoc.url,
+          file_url: newDoc.url,
           created_at: newDoc.createdAt
         });
         if (error) throw new Error(error.message);
