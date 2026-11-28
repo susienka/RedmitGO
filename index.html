@@ -2377,8 +2377,6 @@
 
     // =========================================================================
     // === TU UPRAVUJES ULOHY A MISIE V KODE (NIE V ADMIN PANELI) ===
-    // Kazdy den v tyzdni (0 = Nedela, 1 = Pondelok, ..., 6 = Sobota) alebo podla
-    // dna v roku sa automaticky zobrazi aktualna sada zo 7 poloziek.
     // =========================================================================
     const DAILY_POOL_7_DAYS = [
       { id: "d1", title: "Precvič slovíčka v aktuálnej kapitole", target: 4, action: "vocab" },
@@ -2877,7 +2875,6 @@
           }
         }
 
-        // Clean any students/lessons referencing deleted chapters
         const validChapSet = new Set(chapRows.map((c) => c.id));
         appState.lessons.forEach((l) => {
           if (l.chapterId && !validChapSet.has(l.chapterId)) {
@@ -2915,7 +2912,6 @@
           }
         }
 
-        // Clean students/assignments referencing deleted lessons
         const validLessonSet = new Set(lessonRows.map((l) => l.id));
         appState.students.forEach((s) => {
           if (s.currentLessonId && !validLessonSet.has(s.currentLessonId)) {
@@ -2924,7 +2920,7 @@
         });
         appState.assignments = appState.assignments.filter((a) => validLessonSet.has(a.lessonId));
 
-        // 3. Questions (only for existing lessons)
+        // 3. Questions
         const questionRows = [];
         Object.keys(appState.exerciseSets).forEach((lessonId) => {
           if (!validLessonSet.has(lessonId)) return;
@@ -3011,7 +3007,7 @@
           }
         }
 
-        // 6. Assignments (only for existing students & lessons)
+        // 6. Assignments
         const validStudentIds = new Set(studentRows.map((s) => s.id));
         const assignRows = appState.assignments
           .filter((a) => validStudentIds.has(a.studentId) && validLessonSet.has(a.lessonId))
@@ -4038,7 +4034,7 @@
       el.style.display = "block";
       setTimeout(() => {
         el.style.display = "none";
-      }, 2800);
+      }, 3500);
     }
 
     function generateRandomStudentCode(inputId) {
@@ -4318,19 +4314,38 @@
       };
       appState.studentDocuments.unshift(newDoc);
       writeLocalDocs(appState.studentDocuments);
-      await syncStudentDocumentsToSupabase();
-      if (btn) btn.disabled = false;
 
-      openStudentDetail(studentId);
-      showToast("admin-toast-student-detail", `Dokument "${title}" bol uložený pre ${st.name}.`);
+      try {
+        const { error } = await sb.from("student_documents").upsert({
+          id: newDoc.id,
+          student_id: newDoc.studentId,
+          title: newDoc.title,
+          url: newDoc.url,
+          created_at: newDoc.createdAt
+        });
+        if (error) throw new Error(error.message);
+        openStudentDetail(studentId);
+        showToast("admin-toast-student-detail", `Dokument "${title}" bol uložený pre ${st.name}.`);
+      } catch (err) {
+        openStudentDetail(studentId);
+        showToast("admin-toast-student-detail", `Chyba databázy: ${err.message}`);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
     }
 
     async function deleteStudentDocument(studentId, docId) {
       appState.studentDocuments = appState.studentDocuments.filter((d) => d.id !== docId);
       writeLocalDocs(appState.studentDocuments);
-      await syncStudentDocumentsToSupabase();
-      openStudentDetail(studentId);
-      showToast("admin-toast-student-detail", "Dokument bol odstránený.");
+      try {
+        const { error } = await sb.from("student_documents").delete().eq("id", docId);
+        if (error) throw new Error(error.message);
+        openStudentDetail(studentId);
+        showToast("admin-toast-student-detail", "Dokument bol odstránený.");
+      } catch (err) {
+        openStudentDetail(studentId);
+        showToast("admin-toast-student-detail", `Chyba databázy: ${err.message}`);
+      }
     }
 
     async function assignLessonFromDetail(studentId) {
@@ -4357,21 +4372,42 @@
       const qLen = (appState.exerciseSets[lessonId] || []).length || 1;
       st.totalTasks = qLen;
       st.completedCount = 0;
-
-      // Remove completed flag for this assigned lesson so student can do it fresh
       appState.completedLessons = appState.completedLessons.filter((id) => id !== lessonId);
 
-      appState.assignments.unshift({
+      const newAssignment = {
         id: `as-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
         studentId: st.id,
         lessonId,
         note: note || "Lekcia pridelená učiteľom.",
         unlockedNow: true
-      });
+      };
+      appState.assignments.unshift(newAssignment);
 
-      await syncAllToSupabase(true);
-      openStudentDetail(studentId);
-      showToast("admin-toast-student-detail", `Lekcia "${ls ? ls.label : lessonId}" bola pridelená žiakovi ${st.name}.`);
+      try {
+        const { error: stErr } = await sb.from("students").update({
+          level: st.level,
+          current_chapter_id: st.currentChapterId || null,
+          current_lesson_id: st.currentLessonId,
+          completed_count: st.completedCount,
+          total_tasks: st.totalTasks
+        }).eq("id", st.id);
+        if (stErr) throw new Error(`students: ${stErr.message}`);
+
+        const { error: asErr } = await sb.from("assignments").upsert({
+          id: newAssignment.id,
+          student_id: newAssignment.studentId,
+          lesson_id: newAssignment.lessonId,
+          note: newAssignment.note,
+          unlocked_now: newAssignment.unlockedNow
+        });
+        if (asErr) throw new Error(`assignments: ${asErr.message}`);
+
+        openStudentDetail(studentId);
+        showToast("admin-toast-student-detail", `Lekcia "${ls ? ls.label : lessonId}" bola pridelená žiakovi ${st.name}.`);
+      } catch (err) {
+        openStudentDetail(studentId);
+        showToast("admin-toast-student-detail", `Chyba databázy: ${err.message}`);
+      }
     }
 
     async function deleteStudentProfile(studentId) {
@@ -4387,10 +4423,18 @@
       }
       appState.selectedStudentId = null;
 
-      await syncAllToSupabase(true);
-      renderLoginStudentChips();
-      openAdminTab("students");
-      showToast("admin-toast-students", `Žiak ${st.name} bol odstránený.`);
+      try {
+        const { error } = await sb.from("students").delete().eq("id", studentId);
+        if (error) throw new Error(error.message);
+        writeLocalDocs(appState.studentDocuments);
+        renderLoginStudentChips();
+        openAdminTab("students");
+        showToast("admin-toast-students", `Žiak ${st.name} bol odstránený.`);
+      } catch (err) {
+        renderLoginStudentChips();
+        openAdminTab("students");
+        showToast("admin-toast-students", `Chyba databázy: ${err.message}`);
+      }
     }
 
     function toggleStudentInfoEdit() {
@@ -4411,10 +4455,22 @@
       if (newUser) st.username = newUser;
       st.email = newEmail;
       st.note = newNote;
-      await syncAllToSupabase(true);
-      renderLoginStudentChips();
-      openStudentDetail(studentId);
-      showToast("admin-toast-student-detail", `Údaje žiaka ${st.name} boli aktualizované.`);
+
+      try {
+        const { error } = await sb.from("students").update({
+          name: st.name,
+          username: st.username,
+          email: st.email,
+          note: st.note
+        }).eq("id", st.id);
+        if (error) throw new Error(error.message);
+        renderLoginStudentChips();
+        openStudentDetail(studentId);
+        showToast("admin-toast-student-detail", `Údaje žiaka ${st.name} boli aktualizované.`);
+      } catch (err) {
+        openStudentDetail(studentId);
+        showToast("admin-toast-student-detail", `Chyba databázy: ${err.message}`);
+      }
     }
 
     async function updateStudentPassword(studentId) {
@@ -4424,10 +4480,19 @@
       const val = inp.value.trim();
       if (!val) return;
       st.code = val;
-      await syncAllToSupabase(true);
-      renderLoginStudentChips();
-      openStudentDetail(studentId);
-      showToast("admin-toast-student-detail", `Nové heslo pre ${st.name} bolo uložené.`);
+
+      try {
+        const { error } = await sb.from("students").update({
+          access_code: String(st.code)
+        }).eq("id", st.id);
+        if (error) throw new Error(error.message);
+        renderLoginStudentChips();
+        openStudentDetail(studentId);
+        showToast("admin-toast-student-detail", `Nové heslo pre ${st.name} bolo uložené.`);
+      } catch (err) {
+        openStudentDetail(studentId);
+        showToast("admin-toast-student-detail", `Chyba databázy: ${err.message}`);
+      }
     }
 
     async function cycleStudentLevel(studentId) {
@@ -4447,8 +4512,20 @@
           appState.activeLessonIdForStudent = firstLs.id;
         }
       }
-      await syncAllToSupabase(true);
-      openStudentDetail(studentId);
+
+      try {
+        const { error } = await sb.from("students").update({
+          level: st.level,
+          current_chapter_id: st.currentChapterId || null,
+          current_lesson_id: st.currentLessonId || null
+        }).eq("id", st.id);
+        if (error) throw new Error(error.message);
+        openStudentDetail(studentId);
+        showToast("admin-toast-student-detail", `Úroveň žiaka bola zmenená na ${st.level}.`);
+      } catch (err) {
+        openStudentDetail(studentId);
+        showToast("admin-toast-student-detail", `Chyba databázy: ${err.message}`);
+      }
     }
 
     document.getElementById("admin-add-student-form").addEventListener("submit", async (e) => {
