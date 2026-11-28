@@ -726,6 +726,7 @@
       font-weight: 800;
       text-decoration: none;
       word-break: break-all;
+      flex-shrink: 0;
     }
 
     .ex-top-row {
@@ -1445,7 +1446,7 @@
 
     .admin-subtabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 6px;
       background: var(--bg-warm);
       padding: 4px;
@@ -1457,8 +1458,8 @@
       border: none;
       background: transparent;
       border-radius: 9px;
-      padding: 7px 6px;
-      font-size: 11px;
+      padding: 8px 10px;
+      font-size: 12px;
       font-weight: 800;
       color: var(--muted);
       cursor: pointer;
@@ -1787,7 +1788,7 @@
 
       <div class="path-header-row">
         <span>LEKCIE V KAPITOLE</span>
-        <span id="path-completed-count">0 z 2 lekcií</span>
+        <span id="path-completed-count">0 z 0 lekcií</span>
       </div>
 
       <div id="path-snake-container" class="path-snake-wrap"></div>
@@ -1861,8 +1862,8 @@
       </div>
 
       <div class="ex-meta-line">
-        <span id="ex-lesson-label">PREDSTAV SA</span>
-        <span id="ex-step-label">1 / 10</span>
+        <span id="ex-lesson-label">LEKCIA</span>
+        <span id="ex-step-label">1 / 1</span>
       </div>
 
       <div>
@@ -1938,7 +1939,7 @@
       <button type="button" class="back-link" onclick="returnFromSubScreen()">&lsaquo; Domov</button>
       <div>
         <h1 class="screen-title">Denné úlohy</h1>
-        <p class="screen-sub">Malé kroky, ktoré sa počítajú.</p>
+        <p id="tasks-day-sub" class="screen-sub">Nová sada úloh na dnešný deň.</p>
       </div>
 
       <div class="lime-banner-card">
@@ -1953,7 +1954,7 @@
 
       <div id="daily-steps-list" style="display:flex; flex-direction:column; gap:10px;"></div>
 
-      <div style="text-align:center; font-size:12px; color:var(--muted);">Úlohy sa obnovujú každý deň.</div>
+      <div style="text-align:center; font-size:12px; color:var(--muted);">Úlohy sa každý deň obmieňajú podľa nastavenia v kóde.</div>
     </section>
 
     <!-- MISSIONS SCREEN -->
@@ -1961,13 +1962,13 @@
       <button type="button" class="back-link" onclick="returnFromSubScreen()">&lsaquo; Domov</button>
       <div>
         <h1 class="screen-title">Misie</h1>
-        <p class="screen-sub">Daj svojmu učeniu malý cieľ.</p>
+        <p id="missions-day-sub" class="screen-sub">Dnešné misie pre tvoj pokrok.</p>
       </div>
 
       <div class="lime-banner-card">
-        <div class="profile-lime-tag" style="margin-bottom:4px;">TENTO TÝŽDEŇ</div>
+        <div class="profile-lime-tag" style="margin-bottom:4px;">PREBIEHAJÚCI POSTUP</div>
         <h3>Nemčina každý deň</h3>
-        <p>Dokončuj kapitoly a lekcie podľa svojho plánu.</p>
+        <p>Dokončuj lekcie podľa svojho plánu.</p>
         <div class="bar-track">
           <div id="mission-week-bar" class="bar-fill-green" style="width:0%;"></div>
         </div>
@@ -1977,7 +1978,7 @@
         </div>
       </div>
 
-      <div class="section-heading">Aktívne misie</div>
+      <div class="section-heading">Dnešné misie</div>
 
       <div id="missions-list" style="display:flex; flex-direction:column; gap:10px;"></div>
     </section>
@@ -1992,8 +1993,8 @@
 
       <div class="profile-lime-card">
         <div class="profile-lime-tag">PRÁVE SA UČÍŠ</div>
-        <div id="profile-active-lesson-title" class="profile-lime-title">1. Pozdravy</div>
-        <div id="profile-active-chapter-sub" class="profile-lime-sub">A1 / Kapitola 1 · Prvé slová</div>
+        <div id="profile-active-lesson-title" class="profile-lime-title">Lekcia</div>
+        <div id="profile-active-chapter-sub" class="profile-lime-sub">A1 / Kapitola 1</div>
         <button type="button" class="btn-green" onclick="startCurrentUnlockedLesson()">Pokračovať v lekcii &rarr;</button>
       </div>
 
@@ -2036,7 +2037,7 @@
 
       <div class="path-header-row">
         <span id="admin-students-count">0 žiakov</span>
-        <span>Automatický zápis do Supabase</span>
+        <span>Prepojené so Supabase</span>
       </div>
 
       <div id="admin-students-list" style="display:flex; flex-direction:column; gap:10px;"></div>
@@ -2044,7 +2045,7 @@
       <button type="button" class="btn-logout" onclick="logoutToLogin()">Odhlásiť sa z adminu</button>
     </section>
 
-    <!-- ADMIN: DETAIL ŽIAKA, HESLO, PRIDELENIE, DOKUMENTY & ODSTRÁNENIE -->
+    <!-- ADMIN: DETAIL ŽIAKA -->
     <section id="screen-admin-student-detail" class="screen">
       <div class="top-status-bar">
         <button type="button" class="back-link" onclick="openAdminTab('students')">&lsaquo; Moji žiaci</button>
@@ -2106,7 +2107,7 @@
       </form>
     </section>
 
-    <!-- ADMIN: KAPITOLY, LEKCIE, SLOVNÍČKY, ÚLOHY & MISIE -->
+    <!-- ADMIN: KAPITOLY, LEKCIE & SLOVNÍČKY -->
     <section id="screen-admin-lessons" class="screen">
       <div class="top-status-bar">
         <span class="brand-wordmark">REDMIT</span>
@@ -2115,7 +2116,7 @@
 
       <div>
         <h1 class="screen-title">Obsah a štruktúra</h1>
-        <p class="screen-sub">Úrovne, kapitoly, lekcie, slovíčka s hlasom, úlohy a misie.</p>
+        <p class="screen-sub">Úrovne, kapitoly, lekcie a slovíčka s hlasom.</p>
       </div>
 
       <div id="admin-toast-lessons" class="admin-toast"></div>
@@ -2123,7 +2124,6 @@
       <div class="admin-subtabs">
         <button type="button" id="subtab-curriculum" class="admin-subtab-btn active" onclick="switchContentBuilderTab('curriculum')">Kapitoly &amp; Lekcie</button>
         <button type="button" id="subtab-vocab" class="admin-subtab-btn" onclick="switchContentBuilderTab('vocab')">Slovíčka</button>
-        <button type="button" id="subtab-goals" class="admin-subtab-btn" onclick="switchContentBuilderTab('goals')">Úlohy &amp; Misie</button>
       </div>
 
       <div id="builder-panel-curriculum" style="display:flex; flex-direction:column; gap:12px;">
@@ -2211,64 +2211,6 @@
         </div>
 
         <div id="admin-vocab-list" style="display:flex; flex-direction:column; gap:8px;"></div>
-      </div>
-
-      <div id="builder-panel-goals" style="display:none; flex-direction:column; gap:12px;">
-        <form id="admin-add-task-form" class="admin-card" style="gap:10px;">
-          <div class="admin-card-row">
-            <div id="task-form-heading" style="font-size:14px; font-weight:800;">Pridať dennú úlohu</div>
-            <button type="button" id="btn-cancel-task-edit" class="admin-mini-btn" style="display:none;" onclick="cancelEditTask()">Zrušiť úpravu</button>
-          </div>
-          <div>
-            <label class="input-label" for="nt-title">Názov dennej úlohy</label>
-            <input id="nt-title" class="input-box" type="text" placeholder="napr. Precvič 5 nových slovíčok v A2" required />
-          </div>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-            <div>
-              <label class="input-label" for="nt-target">Cieľový počet</label>
-              <input id="nt-target" class="input-box" type="number" min="1" max="100" value="5" required />
-            </div>
-            <div>
-              <label class="input-label" for="nt-action">Akcia / sekcia</label>
-              <select id="nt-action" class="input-box">
-                <option value="vocab">Slovíčka</option>
-                <option value="path">Cvičenia</option>
-                <option value="audio">Výslovnosť</option>
-              </select>
-            </div>
-          </div>
-          <button type="submit" id="btn-save-task" class="btn-green">+ Pridať dennú úlohu</button>
-        </form>
-
-        <div id="admin-tasks-list" style="display:flex; flex-direction:column; gap:8px;"></div>
-
-        <form id="admin-add-mission-form" class="admin-card" style="gap:10px;">
-          <div class="admin-card-row">
-            <div id="mission-form-heading" style="font-size:14px; font-weight:800;">Pridať misiu</div>
-            <button type="button" id="btn-cancel-mission-edit" class="admin-mini-btn" style="display:none;" onclick="cancelEditMission()">Zrušiť úpravu</button>
-          </div>
-          <div>
-            <label class="input-label" for="nm-title">Názov misie</label>
-            <input id="nm-title" class="input-box" type="text" placeholder="napr. Zvládni celú kapitolu A1 / K1" required />
-          </div>
-          <div>
-            <label class="input-label" for="nm-desc">Popis misie</label>
-            <input id="nm-desc" class="input-box" type="text" placeholder="napr. Dokonči všetky lekcie v tejto kapitole." required />
-          </div>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-            <div>
-              <label class="input-label" for="nm-max">Počet krokov</label>
-              <input id="nm-max" class="input-box" type="number" min="1" max="100" value="3" required />
-            </div>
-            <div>
-              <label class="input-label" for="nm-reward">Odmena</label>
-              <input id="nm-reward" class="input-box" type="text" value="+30 XP" required />
-            </div>
-          </div>
-          <button type="submit" id="btn-save-mission" class="btn-green">+ Pridať misiu</button>
-        </form>
-
-        <div id="admin-missions-list" style="display:flex; flex-direction:column; gap:8px;"></div>
       </div>
     </section>
 
@@ -2408,13 +2350,13 @@
         <h4>Stav Supabase databázy a audia</h4>
         <p>Zmeny sa ukladajú automaticky do Supabase. Nahrávky hlasu sú v Storage buckete <code>vocab-audio</code>.</p>
         <input id="localhost-api-url" class="input-box" type="text" value="https://vfguszznpylffhslmyfz.supabase.co" readonly />
-        <button type="button" class="btn-soft" onclick="pullFromLocalhost()">Obnoviť dáta zo Supabase</button>
+        <button type="button" class="btn-soft" onclick="pullFromSupabase(false)">Obnoviť dáta zo Supabase</button>
         <div id="localhost-status-msg" class="input-helper">Stav: pripája sa k Supabase...</div>
       </div>
 
       <div class="muted-note-card">
         <h4>Priraďovanie lekcií a dokumentov</h4>
-        <p>Lekcie aj študijné dokumenty (názov + odkaz) nastavuješ priamo pri každom žiakovi v sekcii <strong>Žiaci &rsaquo; Detail</strong>.</p>
+        <p>Lekcie aj študijné dokumenty (názov + odkaz alebo súbor) nastavuješ priamo pri každom žiakovi v sekcii <strong>Žiaci &rsaquo; Detail</strong>.</p>
       </div>
 
       <button type="button" class="btn-logout" onclick="logoutToLogin()">Odhlásiť sa z adminu</button>
@@ -2433,6 +2375,57 @@
 
     const ADMIN_CODE = "1111";
 
+    // =========================================================================
+    // === TU UPRAVUJES ULOHY A MISIE V KODE (NIE V ADMIN PANELI) ===
+    // Kazdy den v tyzdni (0 = Nedela, 1 = Pondelok, ..., 6 = Sobota) alebo podla
+    // dna v roku sa automaticky zobrazi aktualna sada zo 7 poloziek.
+    // =========================================================================
+    const DAILY_POOL_7_DAYS = [
+      { id: "d1", title: "Precvič slovíčka v aktuálnej kapitole", target: 4, action: "vocab" },
+      { id: "d2", title: "Dokonči 1 lekciu na ceste", target: 1, action: "path" },
+      { id: "d3", title: "Vypočuj si 3 hlasové nahrávky slovíčok", target: 3, action: "audio" },
+      { id: "d4", title: "Vyhľadaj a prečítaj 5 slovíčok v slovníku", target: 5, action: "vocab" },
+      { id: "d5", title: "Zvládni 1 celú lekciu bez straty všetkých srdiečok", target: 1, action: "path" },
+      { id: "d6", title: "Zopakuj výslovnosť pri 2 slovíčkach", target: 2, action: "audio" },
+      { id: "d7", title: "Urob krátky tréning slovíčok aj cvičení", target: 3, action: "vocab" }
+    ];
+
+    const MISSIONS_POOL_7_DAYS = [
+      { id: "m1", title: "Ranný štart v nemčine", desc: "Prejdi ďalšiu lekciu v tvojej kapitole.", targetCount: 1, reward: "+30 XP", action: "path" },
+      { id: "m2", title: "Majster slovnej zásoby", desc: "Prezri si slovíčka v aktuálnej kapitole.", targetCount: 5, reward: "+30 XP", action: "vocab" },
+      { id: "m3", title: "Pozorné ucho", desc: "Prehraj hlasové nahrávky slovíčok.", targetCount: 3, reward: "+30 XP", action: "audio" },
+      { id: "m4", title: "Krok za krokom", desc: "Dokonči lekciu a upevni si nové výrazy.", targetCount: 1, reward: "+30 XP", action: "path" },
+      { id: "m5", title: "Slovník bez zaváhania", desc: "Precvič si výrazy a ich príkladové vety.", targetCount: 4, reward: "+30 XP", action: "vocab" },
+      { id: "m6", title: "Víkendový rozbeh", desc: "Dokonči cvičenia na dnešný deň.", targetCount: 1, reward: "+30 XP", action: "path" },
+      { id: "m7", title: "Pripravený na ďalší týždeň", desc: "Zopakuj slovíčka a vypočuj si výslovnosť.", targetCount: 3, reward: "+30 XP", action: "audio" }
+    ];
+
+    function getDayRotationIndex(offset = 0) {
+      const now = new Date();
+      const startOfYear = new Date(now.getFullYear(), 0, 0);
+      const diffMs = now - startOfYear;
+      const dayOfYear = Math.floor(diffMs / 86400000);
+      return ((dayOfYear + offset) % 7 + 7) % 7;
+    }
+
+    function getTodaysRotatingTasks() {
+      const baseIdx = getDayRotationIndex(0);
+      const list = [];
+      for (let i = 0; i < 3; i++) {
+        list.push(DAILY_POOL_7_DAYS[(baseIdx + i) % DAILY_POOL_7_DAYS.length]);
+      }
+      return list;
+    }
+
+    function getTodaysRotatingMissions() {
+      const baseIdx = getDayRotationIndex(0);
+      const list = [];
+      for (let i = 0; i < 3; i++) {
+        list.push(MISSIONS_POOL_7_DAYS[(baseIdx + i) % MISSIONS_POOL_7_DAYS.length]);
+      }
+      return list;
+    }
+
     const DEFAULT_LEVELS = ["A1", "A2", "B1"];
 
     const DEFAULT_CHAPTERS = [
@@ -2440,7 +2433,6 @@
       { id: "chap-a1-2", level: "A1", number: 2, title: "Bežné frázy a rodina" },
       { id: "chap-a1-3", level: "A1", number: 3, title: "Predstavenie a členy" },
       { id: "chap-a2-1", level: "A2", number: 1, title: "Cestovanie a orientácia" },
-      { id: "chap-a2-2", level: "A2", number: 2, title: "V reštaurácii a nakupovanie" },
       { id: "chap-b1-1", level: "B1", number: 1, title: "Každodenné situácie a názory" }
     ];
 
@@ -2448,65 +2440,35 @@
       { level: "A1", chapterId: "chap-a1-1", article: "der", word: "Hund", sk: "pes", ex: "Der Hund bellt. (Pes breše.)", audioUrl: "" },
       { level: "A1", chapterId: "chap-a1-1", article: "die", word: "Katze", sk: "mačka", ex: "Die Katze schläft. (Mačka spí.)", audioUrl: "" },
       { level: "A1", chapterId: "chap-a1-2", article: "der", word: "Tisch", sk: "stôl", ex: "Der Tisch ist groß. (Stôl je veľký.)", audioUrl: "" },
-      { level: "A1", chapterId: "chap-a1-2", article: "die", word: "Lampe", sk: "lampa", ex: "Die Lampe ist hell. (Lampa je jasná.)", audioUrl: "" },
-      { level: "A1", chapterId: "chap-a1-3", article: "das", word: "Buch", sk: "kniha", ex: "Das Buch ist neu. (Kniha je nová.)", audioUrl: "" },
-      { level: "A1", chapterId: "chap-a1-3", article: "das", word: "Wasser", sk: "voda", ex: "Das Wasser ist kalt. (Voda je studená.)", audioUrl: "" },
-      { level: "A2", chapterId: "chap-a2-1", article: "der", word: "Bahnhof", sk: "železničná stanica", ex: "Der Bahnhof ist nah. (Stanica je blízko.)", audioUrl: "" },
-      { level: "A2", chapterId: "chap-a2-2", article: "die", word: "Rechnung", sk: "účet", ex: "Die Rechnung, bitte. (Účet, prosím.)", audioUrl: "" }
+      { level: "A1", chapterId: "chap-a1-3", article: "das", word: "Buch", sk: "kniha", ex: "Das Buch ist neu. (Kniha je nová.)", audioUrl: "" }
     ];
 
     const DEFAULT_PATH_LESSONS = [
-      { id: "lesson1", level: "A1", chapterId: "chap-a1-1", label: "Pozdravy", meta: "Lekcia 3 min", status: "published", sublessons: ["Pozdravy", "Lúčenie", "Poďakovanie"], isReview: false },
-      { id: "lesson1b", level: "A1", chapterId: "chap-a1-1", label: "Prvé slová v triede", meta: "Lekcia 3 min", status: "published", sublessons: ["Veci okolo nás"], isReview: false },
-      { id: "lesson2", level: "A1", chapterId: "chap-a1-2", label: "Základné frázy", meta: "Lekcia 3–4 min", status: "published", sublessons: ["Ako sa máš", "Bežné reakcie"], isReview: false },
-      { id: "lesson3", level: "A1", chapterId: "chap-a1-3", label: "Predstav sa", meta: "Lekcia 3–4 min", status: "published", sublessons: ["Členy", "Predstavenie"], isReview: false },
-      { id: "lesson-a2-1", level: "A2", chapterId: "chap-a2-1", label: "Cesta vlakom", meta: "Lekcia 4 min", status: "published", sublessons: ["Lístky", "Nástupište"], isReview: false },
-      { id: "lesson-a2-2", level: "A2", chapterId: "chap-a2-2", label: "Objednávanie jedla", meta: "Lekcia 4 min", status: "published", sublessons: ["Nápoje", "Platba"], isReview: false },
+      { id: "lesson1", level: "A1", chapterId: "chap-a1-1", label: "Pozdravy", meta: "Lekcia 3 min", status: "published", sublessons: ["Pozdravy", "Lúčenie"], isReview: false },
+      { id: "lesson2", level: "A1", chapterId: "chap-a1-2", label: "Základné frázy", meta: "Lekcia 3–4 min", status: "published", sublessons: ["Ako sa máš"], isReview: false },
+      { id: "lesson3", level: "A1", chapterId: "chap-a1-3", label: "Predstav sa", meta: "Lekcia 3–4 min", status: "published", sublessons: ["Členy"], isReview: false },
+      { id: "lesson-a2-1", level: "A2", chapterId: "chap-a2-1", label: "Cesta vlakom", meta: "Lekcia 4 min", status: "published", sublessons: ["Lístky"], isReview: false },
       { id: "lesson-b1-1", level: "B1", chapterId: "chap-b1-1", label: "Vyjadrenie názoru", meta: "Lekcia 5 min", status: "published", sublessons: ["Argumenty"], isReview: false }
     ];
 
     const DEFAULT_EXERCISE_SETS = {
       lesson1: [
         { type: "choice", sublesson: "Pozdravy", header: "POZDRAVY", title: "Vyber správny preklad", sub: "Ako to povieš po slovensky?", lang: "NEMČINA", source: "Guten Morgen!", topic: "Pozdravy · A1", options: ["Dobré ráno!", "Dobrý večer!", "Dovidenia!"], answer: "Dobré ráno!", tip: "Guten Morgen znamená dobré ráno." },
-        { type: "choice", sublesson: "Pozdravy", header: "POZDRAVY", title: "Vyber správny preklad", sub: "Ako to povieš po slovensky?", lang: "NEMČINA", source: "Guten Abend!", topic: "Pozdravy · A1", options: ["Dobrý deň!", "Dobrý večer!", "Dobrú noc!"], answer: "Dobrý večer!", tip: "Guten Abend znamená dobrý večer." },
-        { type: "choice", sublesson: "Lúčenie", header: "POZDRAVY", title: "Vyber správny preklad", sub: "Čo znamená tento pozdrav?", lang: "NEMČINA", source: "Gute Nacht!", topic: "Pozdravy · A1", options: ["Dobrú noc!", "Dobré ráno!", "Vitaj!"], answer: "Dobrú noc!", tip: "Gute Nacht znamená dobrú noc." },
-        { type: "sentence", sublesson: "Pozdravy", header: "POZDRAVY", title: "Zlož správnu vetu", sub: "Klikni na slová v správnom poradí", lang: "SLOVENČINA", source: "Dobré ráno!", topic: "Pozdravy · A1", words: ["Guten", "Morgen!"], answer: "Guten Morgen!", tip: "Guten Morgen!" },
-        { type: "choice", sublesson: "Poďakovanie", header: "POZDRAVY", title: "Vyber správny výraz", sub: "Ako poďakuješ po nemecky?", lang: "SLOVENČINA", source: "Ďakujem", topic: "Pozdravy · A1", options: ["Danke", "Bitte", "Hallo"], answer: "Danke", tip: "Danke = ďakujem." }
-      ],
-      lesson1b: [
-        { type: "choice", sublesson: "Veci okolo nás", header: "PRVÉ SLOVÁ", title: "Vyber správny preklad", sub: "Čo znamená der Hund?", lang: "NEMČINA", source: "der Hund", topic: "A1 · Kapitola 1", options: ["pes", "mačka", "stôl"], answer: "pes", tip: "der Hund = pes." },
-        { type: "choice", sublesson: "Veci okolo nás", header: "PRVÉ SLOVÁ", title: "Vyber správny preklad", sub: "Čo znamená die Katze?", lang: "NEMČINA", source: "die Katze", topic: "A1 · Kapitola 1", options: ["mačka", "kniha", "voda"], answer: "mačka", tip: "die Katze = mačka." }
+        { type: "sentence", sublesson: "Lúčenie", header: "POZDRAVY", title: "Zlož správnu vetu", sub: "Klikni na slová v správnom poradí", lang: "SLOVENČINA", source: "Dobré ráno!", topic: "Pozdravy · A1", words: ["Guten", "Morgen!"], answer: "Guten Morgen!", tip: "Guten Morgen!" }
       ],
       lesson2: [
-        { type: "choice", sublesson: "Ako sa máš", header: "ZÁKLADNÉ FRÁZY", title: "Vyber správny preklad", sub: "Ako to povieš po slovensky?", lang: "NEMČINA", source: "Wie geht es dir?", topic: "Frázy · A1", options: ["Ako sa máš?", "Koľko máš rokov?", "Odkiaľ si?"], answer: "Ako sa máš?", tip: "Wie geht es dir? = Ako sa máš?" },
-        { type: "choice", sublesson: "Bežné reakcie", header: "ZÁKLADNÉ FRÁZY", title: "Vyber správny preklad", sub: "Čo to znamená?", lang: "NEMČINA", source: "Entschuldigung", topic: "Frázy · A1", options: ["Prepáčte / Prepáč", "Ďakujem pekne", "Dobrý deň"], answer: "Prepáčte / Prepáč", tip: "Entschuldigung = prepáčte / prepáč." },
-        { type: "sentence", sublesson: "Ako sa máš", header: "ZÁKLADNÉ FRÁZY", title: "Zlož správnu vetu", sub: "Klikni na slová v správnom poradí", lang: "SLOVENČINA", source: "Mám sa dobre.", topic: "Frázy · A1", words: ["Mir", "geht", "es", "gut."], answer: "Mir geht es gut.", tip: "Mir geht es gut." }
+        { type: "choice", sublesson: "Ako sa máš", header: "ZÁKLADNÉ FRÁZY", title: "Vyber správny preklad", sub: "Ako to povieš po slovensky?", lang: "NEMČINA", source: "Wie geht es dir?", topic: "Frázy · A1", options: ["Ako sa máš?", "Koľko máš rokov?", "Odkiaľ si?"], answer: "Ako sa máš?", tip: "Wie geht es dir? = Ako sa máš?" }
       ],
       lesson3: [
-        { type: "choice", sublesson: "Členy", header: "PREDSTAV SA", title: "Vyber správny člen", sub: "Aký rod má podstatné meno?", lang: "NEMČINA", source: "___ Buch", topic: "Členy · A1", options: ["der", "die", "das"], answer: "das", tip: "das Buch (stredný rod)." },
-        { type: "choice", sublesson: "Predstavenie", header: "PREDSTAV SA", title: "Vyber správny preklad", sub: "Ako sa predstavíš?", lang: "NEMČINA", source: "Ich heiße...", topic: "Predstavenie · A1", options: ["Volám sa...", "Mám rád...", "Bývam v..."], answer: "Volám sa...", tip: "Ich heiße... = Volám sa..." }
+        { type: "choice", sublesson: "Členy", header: "PREDSTAV SA", title: "Vyber správny člen", sub: "Aký rod má podstatné meno?", lang: "NEMČINA", source: "___ Buch", topic: "Členy · A1", options: ["der", "die", "das"], answer: "das", tip: "das Buch (stredný rod)." }
       ],
       "lesson-a2-1": [
         { type: "choice", sublesson: "Lístky", header: "CESTOVANIE", title: "Vyber správny preklad", sub: "Čo znamená die Fahrkarte?", lang: "NEMČINA", source: "die Fahrkarte", topic: "A2 · Kapitola 1", options: ["cestovný lístok", "nástupište", "kufor"], answer: "cestovný lístok", tip: "die Fahrkarte = cestovný lístok." }
-      ],
-      "lesson-a2-2": [
-        { type: "choice", sublesson: "Nápoje", header: "REŠTAURÁCIA", title: "Vyber správny preklad", sub: "Čo znamená Ich möchte bezahlen.", lang: "NEMČINA", source: "Ich möchte bezahlen.", topic: "A2 · Kapitola 2", options: ["Chcel by som zaplatiť.", "Poprosím jedálny lístok.", "Kde je východ?"], answer: "Chcel by som zaplatiť.", tip: "bezahlen = zaplatiť." }
       ],
       "lesson-b1-1": [
         { type: "choice", sublesson: "Argumenty", header: "NÁZORY", title: "Vyber správny preklad", sub: "Čo znamená Meiner Meinung nach...", lang: "NEMČINA", source: "Meiner Meinung nach...", topic: "B1 · Kapitola 1", options: ["Podľa môjho názoru...", "Na jednej strane...", "Napriek tomu..."], answer: "Podľa môjho názoru...", tip: "Meiner Meinung nach = Podľa môjho názoru." }
       ]
     };
-
-    const DEFAULT_CUSTOM_TASKS = [
-      { id: "task-vocab", title: "Zopakuj si slovíčka", target: 5, action: "vocab" },
-      { id: "task-ex", title: "Dokonči lekciu v kapitole", target: 1, action: "path" },
-      { id: "task-audio", title: "Vypočuj si nahrávky slovíčok", target: 3, action: "audio" }
-    ];
-
-    const DEFAULT_CUSTOM_MISSIONS = [
-      { id: "mis-a1-k1", title: "A1 · Kapitola 1: Prvé slová", desc: "Dokonči lekcie v prvej kapitole úrovne A1.", targetCount: 2, reward: "+30 XP", chapterId: "chap-a1-1" },
-      { id: "mis-a1-k2", title: "A1 · Kapitola 2: Bežné frázy", desc: "Zvládni základné frázy a reakcie.", targetCount: 1, reward: "+30 XP", chapterId: "chap-a1-2" }
-    ];
 
     function dateStr(d = new Date()) {
       const y = d.getFullYear();
@@ -2537,6 +2499,7 @@
     }
 
     let docsTableSupported = true;
+    let isSyncingNow = false;
 
     function readLocalDocs() {
       try {
@@ -2582,8 +2545,6 @@
       lessons: DEFAULT_PATH_LESSONS.slice(),
       exerciseSets: JSON.parse(JSON.stringify(DEFAULT_EXERCISE_SETS)),
       vocabItems: DEFAULT_VOCAB_ITEMS.slice(),
-      customTasks: DEFAULT_CUSTOM_TASKS.slice(),
-      customMissions: DEFAULT_CUSTOM_MISSIONS.slice(),
       assignments: [],
       localhostUrl: SUPABASE_URL,
       vocabArt: "all",
@@ -2604,9 +2565,7 @@
       editingQuestionIdx: null,
       editingVocabIdx: null,
       editingVocabOldAudioUrl: "",
-      removeExistingVocabAudio: false,
-      editingTaskIdx: null,
-      editingMissionIdx: null
+      removeExistingVocabAudio: false
     };
 
     /* ================= BROWSER VOICE RECORDING ================= */
@@ -2759,7 +2718,7 @@
       activeAudioPlayer.play().catch(() => {});
     }
 
-    /* ================= SUPABASE SYNC ================= */
+    /* ================= SUPABASE SYNC (SAFE & ERROR-FREE) ================= */
     function getChaptersForLevel(level) {
       return appState.chapters
         .filter((c) => c.level === level)
@@ -2793,10 +2752,16 @@
       }
     }
 
+    function checkSbError(res, table) {
+      if (res && res.error) {
+        throw new Error(`${table}: ${res.error.message}`);
+      }
+    }
+
     async function syncStudentProgressToSupabase() {
       if (!appState.user || !appState.user.studentId) return;
       try {
-        await sb.from("student_progress").upsert({
+        const { error } = await sb.from("student_progress").upsert({
           student_id: appState.user.studentId,
           total_xp: appState.totalXp,
           daily_goal: appState.dailyGoal,
@@ -2808,12 +2773,13 @@
           exercises_completed_count: appState.exercisesCompletedCount,
           updated_at: new Date().toISOString()
         });
+        if (error) throw new Error(error.message);
 
         const st = appState.students.find((s) => s.id === appState.user.studentId);
         if (st) {
           st.level = appState.selectedLevel;
-          st.currentChapterId = appState.selectedChapterId;
-          st.currentLessonId = appState.activeLessonIdForStudent || st.currentLessonId;
+          st.currentChapterId = appState.selectedChapterId || null;
+          st.currentLessonId = appState.activeLessonIdForStudent || st.currentLessonId || null;
           st.completedCount = appState.completedLessons.length;
           await sb.from("students").update({
             level: st.level,
@@ -2828,8 +2794,8 @@
     async function loadStudentProgressFromSupabase(studentId) {
       if (!studentId) return;
       try {
-        const { data } = await sb.from("student_progress").select("*").eq("student_id", studentId).maybeSingle();
-        if (data) {
+        const { data, error } = await sb.from("student_progress").select("*").eq("student_id", studentId).maybeSingle();
+        if (!error && data) {
           appState.totalXp = Number(data.total_xp) || 0;
           appState.dailyGoal = Number(data.daily_goal) || 15;
           appState.hearts = typeof data.hearts === "number" ? data.hearts : 5;
@@ -2838,22 +2804,8 @@
           appState.vocabReviewedCount = Number(data.vocab_reviewed_count) || 0;
           appState.audioPlayedCount = Number(data.audio_played_count) || 0;
           appState.exercisesCompletedCount = Number(data.exercises_completed_count) || 0;
-        } else {
-          appState.totalXp = 0;
-          appState.hearts = 5;
-          appState.completedLessons = [];
-          appState.xpByDate = {};
-          appState.vocabReviewedCount = 0;
-          appState.audioPlayedCount = 0;
-          appState.exercisesCompletedCount = 0;
         }
       } catch (e) {}
-    }
-
-    function checkSbError(res, table) {
-      if (res && res.error) {
-        throw new Error(`${table}: ${res.error.message}`);
-      }
     }
 
     async function syncStudentDocumentsToSupabase() {
@@ -2867,25 +2819,30 @@
           url: d.url,
           created_at: d.createdAt || new Date().toISOString()
         }));
+
         if (docRows.length) {
           const { error: upErr } = await sb.from("student_documents").upsert(docRows);
           if (upErr) {
-            if (String(upErr.message || "").toLowerCase().includes("does not exist") || String(upErr.message || "").toLowerCase().includes("schema cache")) {
+            const msg = String(upErr.message || "").toLowerCase();
+            if (msg.includes("does not exist") || msg.includes("schema cache") || msg.includes("42p01")) {
               docsTableSupported = false;
               return;
             }
             throw new Error(`student_documents: ${upErr.message}`);
           }
         }
+
         const { data: dbDocs, error: selErr } = await sb.from("student_documents").select("id");
         if (selErr) {
-          if (String(selErr.message || "").toLowerCase().includes("does not exist")) {
+          const msg = String(selErr.message || "").toLowerCase();
+          if (msg.includes("does not exist") || msg.includes("schema cache") || msg.includes("42p01")) {
             docsTableSupported = false;
             return;
           }
           throw new Error(`student_documents: ${selErr.message}`);
         }
-        if (dbDocs) {
+
+        if (Array.isArray(dbDocs)) {
           const validIds = new Set(docRows.map((d) => d.id));
           const toDel = dbDocs.filter((r) => !validIds.has(r.id)).map((r) => r.id);
           if (toDel.length) {
@@ -2896,8 +2853,11 @@
     }
 
     async function syncAllToSupabase(silent = false) {
+      if (isSyncingNow) return;
+      isSyncingNow = true;
       const statusEl = document.getElementById("localhost-status-msg");
       try {
+        // 1. Chapters
         const chapRows = appState.chapters.map((c, idx) => ({
           id: c.id,
           level: c.level,
@@ -2909,15 +2869,32 @@
         }
         const { data: dbChaps, error: eChaps } = await sb.from("chapters").select("id");
         if (eChaps) throw new Error(`chapters: ${eChaps.message}`);
-        if (dbChaps) {
+        if (Array.isArray(dbChaps)) {
           const validChapIds = new Set(chapRows.map((c) => c.id));
           const toDelChaps = dbChaps.filter((r) => !validChapIds.has(r.id)).map((r) => r.id);
-          if (toDelChaps.length) checkSbError(await sb.from("chapters").delete().in("id", toDelChaps), "chapters");
+          if (toDelChaps.length) {
+            checkSbError(await sb.from("chapters").delete().in("id", toDelChaps), "chapters");
+          }
         }
 
+        // Clean any students/lessons referencing deleted chapters
+        const validChapSet = new Set(chapRows.map((c) => c.id));
+        appState.lessons.forEach((l) => {
+          if (l.chapterId && !validChapSet.has(l.chapterId)) {
+            const fallbackChap = chapRows.find((c) => c.level === l.level) || chapRows[0];
+            l.chapterId = fallbackChap ? fallbackChap.id : null;
+          }
+        });
+        appState.students.forEach((s) => {
+          if (s.currentChapterId && !validChapSet.has(s.currentChapterId)) {
+            s.currentChapterId = null;
+          }
+        });
+
+        // 2. Lessons
         const lessonRows = appState.lessons.map((l, idx) => ({
           id: l.id,
-          chapter_id: l.chapterId || null,
+          chapter_id: l.chapterId && validChapSet.has(l.chapterId) ? l.chapterId : null,
           level: l.level || "A1",
           label: l.label,
           meta: l.meta || "Lekcia 3–4 min",
@@ -2930,14 +2907,27 @@
         }
         const { data: dbLessons, error: eLessons } = await sb.from("lessons").select("id");
         if (eLessons) throw new Error(`lessons: ${eLessons.message}`);
-        if (dbLessons) {
+        if (Array.isArray(dbLessons)) {
           const validLessonIds = new Set(lessonRows.map((l) => l.id));
           const toDelLessons = dbLessons.filter((r) => !validLessonIds.has(r.id)).map((r) => r.id);
-          if (toDelLessons.length) checkSbError(await sb.from("lessons").delete().in("id", toDelLessons), "lessons");
+          if (toDelLessons.length) {
+            checkSbError(await sb.from("lessons").delete().in("id", toDelLessons), "lessons");
+          }
         }
 
+        // Clean students/assignments referencing deleted lessons
+        const validLessonSet = new Set(lessonRows.map((l) => l.id));
+        appState.students.forEach((s) => {
+          if (s.currentLessonId && !validLessonSet.has(s.currentLessonId)) {
+            s.currentLessonId = lessonRows[0] ? lessonRows[0].id : null;
+          }
+        });
+        appState.assignments = appState.assignments.filter((a) => validLessonSet.has(a.lessonId));
+
+        // 3. Questions (only for existing lessons)
         const questionRows = [];
         Object.keys(appState.exerciseSets).forEach((lessonId) => {
+          if (!validLessonSet.has(lessonId)) return;
           const qs = appState.exerciseSets[lessonId] || [];
           qs.forEach((q, idx) => {
             const qId = q.id || `${lessonId}_q_${idx}`;
@@ -2961,23 +2951,27 @@
             });
           });
         });
+
+        const { data: dbQs, error: eQs } = await sb.from("questions").select("id");
+        if (eQs) throw new Error(`questions: ${eQs.message}`);
+        if (Array.isArray(dbQs)) {
+          const validQIds = new Set(questionRows.map((q) => q.id));
+          const toDelQs = dbQs.filter((r) => !validQIds.has(r.id)).map((r) => r.id);
+          if (toDelQs.length) {
+            checkSbError(await sb.from("questions").delete().in("id", toDelQs), "questions");
+          }
+        }
         if (questionRows.length) {
           checkSbError(await sb.from("questions").upsert(questionRows), "questions");
         }
-        const { data: dbQs, error: eQs } = await sb.from("questions").select("id");
-        if (eQs) throw new Error(`questions: ${eQs.message}`);
-        if (dbQs) {
-          const validQIds = new Set(questionRows.map((q) => q.id));
-          const toDelQs = dbQs.filter((r) => !validQIds.has(r.id)).map((r) => r.id);
-          if (toDelQs.length) checkSbError(await sb.from("questions").delete().in("id", toDelQs), "questions");
-        }
 
+        // 4. Vocab items
         checkSbError(await sb.from("vocab_items").delete().neq("id", 0), "vocab_items");
         if (appState.vocabItems.length) {
           checkSbError(
             await sb.from("vocab_items").insert(
               appState.vocabItems.map((v) => ({
-                chapter_id: v.chapterId || null,
+                chapter_id: v.chapterId && validChapSet.has(v.chapterId) ? v.chapterId : null,
                 level: v.level || "A1",
                 article: v.article,
                 word: v.word,
@@ -2990,6 +2984,7 @@
           );
         }
 
+        // 5. Students
         const studentRows = appState.students.map((s) => ({
           id: s.id,
           name: s.name,
@@ -2997,8 +2992,8 @@
           email: s.email || "",
           access_code: String(s.code || ""),
           level: s.level || "A1",
-          current_chapter_id: s.currentChapterId || null,
-          current_lesson_id: s.currentLessonId || null,
+          current_chapter_id: s.currentChapterId && validChapSet.has(s.currentChapterId) ? s.currentChapterId : null,
+          current_lesson_id: s.currentLessonId && validLessonSet.has(s.currentLessonId) ? s.currentLessonId : null,
           completed_count: Number(s.completedCount) || 0,
           total_tasks: Number(s.totalTasks) || 10,
           note: s.note || ""
@@ -3008,64 +3003,36 @@
         }
         const { data: dbSts, error: eSts } = await sb.from("students").select("id");
         if (eSts) throw new Error(`students: ${eSts.message}`);
-        if (dbSts) {
+        if (Array.isArray(dbSts)) {
           const validStIds = new Set(studentRows.map((s) => s.id));
           const toDelSts = dbSts.filter((r) => !validStIds.has(r.id)).map((r) => r.id);
-          if (toDelSts.length) checkSbError(await sb.from("students").delete().in("id", toDelSts), "students");
+          if (toDelSts.length) {
+            checkSbError(await sb.from("students").delete().in("id", toDelSts), "students");
+          }
         }
 
-        const taskRows = appState.customTasks.map((t) => ({
-          id: t.id,
-          title: t.title,
-          target_value: Number(t.target) || 1,
-          action_type: t.action || "path"
-        }));
-        if (taskRows.length) {
-          checkSbError(await sb.from("daily_tasks").upsert(taskRows), "daily_tasks");
-        }
-        const { data: dbTasks, error: eTasks } = await sb.from("daily_tasks").select("id");
-        if (eTasks) throw new Error(`daily_tasks: ${eTasks.message}`);
-        if (dbTasks) {
-          const validTaskIds = new Set(taskRows.map((t) => t.id));
-          const toDelTasks = dbTasks.filter((r) => !validTaskIds.has(r.id)).map((r) => r.id);
-          if (toDelTasks.length) checkSbError(await sb.from("daily_tasks").delete().in("id", toDelTasks), "daily_tasks");
-        }
-
-        const missionRows = appState.customMissions.map((m) => ({
-          id: m.id,
-          title: m.title,
-          description: m.desc || "",
-          target_count: Number(m.targetCount) || 1,
-          reward: m.reward || "+30 XP",
-          chapter_id: m.chapterId || null
-        }));
-        if (missionRows.length) {
-          checkSbError(await sb.from("missions").upsert(missionRows), "missions");
-        }
-        const { data: dbMissions, error: eMissions } = await sb.from("missions").select("id");
-        if (eMissions) throw new Error(`missions: ${eMissions.message}`);
-        if (dbMissions) {
-          const validMisIds = new Set(missionRows.map((m) => m.id));
-          const toDelMissions = dbMissions.filter((r) => !validMisIds.has(r.id)).map((r) => r.id);
-          if (toDelMissions.length) checkSbError(await sb.from("missions").delete().in("id", toDelMissions), "missions");
-        }
-
-        const assignRows = appState.assignments.map((a) => ({
-          id: a.id,
-          student_id: a.studentId,
-          lesson_id: a.lessonId,
-          note: a.note || "",
-          unlocked_now: a.unlockedNow !== false
-        }));
-        if (assignRows.length) {
-          checkSbError(await sb.from("assignments").upsert(assignRows), "assignments");
-        }
+        // 6. Assignments (only for existing students & lessons)
+        const validStudentIds = new Set(studentRows.map((s) => s.id));
+        const assignRows = appState.assignments
+          .filter((a) => validStudentIds.has(a.studentId) && validLessonSet.has(a.lessonId))
+          .map((a) => ({
+            id: a.id,
+            student_id: a.studentId,
+            lesson_id: a.lessonId,
+            note: a.note || "",
+            unlocked_now: a.unlockedNow !== false
+          }));
         const { data: dbAssigns, error: eAssigns } = await sb.from("assignments").select("id");
         if (eAssigns) throw new Error(`assignments: ${eAssigns.message}`);
-        if (dbAssigns) {
+        if (Array.isArray(dbAssigns)) {
           const validAsIds = new Set(assignRows.map((a) => a.id));
           const toDelAs = dbAssigns.filter((r) => !validAsIds.has(r.id)).map((r) => r.id);
-          if (toDelAs.length) checkSbError(await sb.from("assignments").delete().in("id", toDelAs), "assignments");
+          if (toDelAs.length) {
+            checkSbError(await sb.from("assignments").delete().in("id", toDelAs), "assignments");
+          }
+        }
+        if (assignRows.length) {
+          checkSbError(await sb.from("assignments").upsert(assignRows), "assignments");
         }
 
         await syncStudentDocumentsToSupabase();
@@ -3076,6 +3043,8 @@
         if (statusEl) {
           statusEl.textContent = `Chyba databázy: ${err.message}`;
         }
+      } finally {
+        isSyncingNow = false;
       }
     }
 
@@ -3088,8 +3057,6 @@
           qRes,
           vocabRes,
           stRes,
-          taskRes,
-          misRes,
           asRes
         ] = await Promise.all([
           sb.from("chapters").select("*").order("number", { ascending: true }),
@@ -3097,12 +3064,10 @@
           sb.from("questions").select("*").order("sort_order", { ascending: true }),
           sb.from("vocab_items").select("*").order("id", { ascending: true }),
           sb.from("students").select("*"),
-          sb.from("daily_tasks").select("*"),
-          sb.from("missions").select("*"),
           sb.from("assignments").select("*")
         ]);
 
-        const firstErr = [chapRes, lessonRes, qRes, vocabRes, stRes, taskRes, misRes, asRes].find((r) => r.error);
+        const firstErr = [chapRes, lessonRes, qRes, vocabRes, stRes, asRes].find((r) => r.error);
         if (firstErr) {
           throw new Error(firstErr.error.message);
         }
@@ -3110,7 +3075,8 @@
         try {
           const docRes = await sb.from("student_documents").select("*").order("created_at", { ascending: false });
           if (docRes.error) {
-            if (String(docRes.error.message || "").toLowerCase().includes("does not exist")) {
+            const msg = String(docRes.error.message || "").toLowerCase();
+            if (msg.includes("does not exist") || msg.includes("schema cache") || msg.includes("42p01")) {
               docsTableSupported = false;
             }
           } else if (Array.isArray(docRes.data)) {
@@ -3126,18 +3092,16 @@
           }
         } catch (e) {}
 
-        const hasAnyRemote =
-          (chapRes.data && chapRes.data.length > 0) ||
-          (stRes.data && stRes.data.length > 0) ||
-          (lessonRes.data && lessonRes.data.length > 0);
+        const hasAnyChapters = Array.isArray(chapRes.data) && chapRes.data.length > 0;
+        const hasAnyStudents = Array.isArray(stRes.data) && stRes.data.length > 0;
 
-        if (!hasAnyRemote) {
+        if (!hasAnyChapters && !hasAnyStudents && (!lessonRes.data || lessonRes.data.length === 0)) {
           await syncAllToSupabase(true);
           if (statusEl) statusEl.textContent = "Stav: Supabase inicializovaná";
           return;
         }
 
-        if (chapRes.data && chapRes.data.length) {
+        if (Array.isArray(chapRes.data)) {
           appState.chapters = chapRes.data.map((c) => ({
             id: c.id,
             level: c.level,
@@ -3147,7 +3111,7 @@
           appState.levels = Array.from(new Set([...DEFAULT_LEVELS, ...appState.chapters.map((c) => c.level)]));
         }
 
-        if (lessonRes.data && lessonRes.data.length) {
+        if (Array.isArray(lessonRes.data)) {
           appState.lessons = lessonRes.data.map((l) => ({
             id: l.id,
             level: l.level,
@@ -3160,7 +3124,7 @@
           }));
         }
 
-        if (qRes.data) {
+        if (Array.isArray(qRes.data)) {
           const grouped = {};
           qRes.data.forEach((q) => {
             if (!grouped[q.lesson_id]) grouped[q.lesson_id] = [];
@@ -3184,7 +3148,7 @@
           appState.exerciseSets = grouped;
         }
 
-        if (vocabRes.data && vocabRes.data.length) {
+        if (Array.isArray(vocabRes.data)) {
           appState.vocabItems = vocabRes.data.map((v) => ({
             level: v.level || "A1",
             chapterId: v.chapter_id,
@@ -3212,27 +3176,7 @@
           }));
         }
 
-        if (taskRes.data && taskRes.data.length) {
-          appState.customTasks = taskRes.data.map((t) => ({
-            id: t.id,
-            title: t.title,
-            target: Number(t.target_value) || 1,
-            action: t.action_type || "path"
-          }));
-        }
-
-        if (misRes.data && misRes.data.length) {
-          appState.customMissions = misRes.data.map((m) => ({
-            id: m.id,
-            title: m.title,
-            desc: m.description || "",
-            targetCount: Number(m.target_count) || 1,
-            reward: m.reward || "+30 XP",
-            chapterId: m.chapter_id || null
-          }));
-        }
-
-        if (asRes.data) {
+        if (Array.isArray(asRes.data)) {
           appState.assignments = asRes.data.map((a) => ({
             id: a.id,
             studentId: a.student_id,
@@ -3251,7 +3195,6 @@
           renderAdminStudents();
           renderAdminCurriculum();
           if (appState.builderTab === "vocab") renderAdminVocabList();
-          if (appState.builderTab === "goals") renderAdminTasksAndMissions();
         } else if (appState.user) {
           refreshCommon();
           renderPathScreen();
@@ -3264,10 +3207,6 @@
           statusEl.textContent = `Chyba Supabase: ${err.message}`;
         }
       }
-    }
-
-    async function pullFromLocalhost() {
-      await pullFromSupabase(false);
     }
 
     function getTodayXp() {
@@ -3283,26 +3222,30 @@
 
     function getCurrentLessonObj() {
       const chap = ensureSelectedChapterForLevel(appState.selectedLevel);
-      const list = chap ? getLessonsInChapter(chap.id).filter((l) => l.status !== "draft") : appState.lessons.filter((l) => !l.isReview && l.status !== "draft");
-      if (!list.length) return appState.lessons[0];
+      const allPub = appState.lessons.filter((l) => !l.isReview && l.status !== "draft");
+      const list = chap ? getLessonsInChapter(chap.id).filter((l) => l.status !== "draft") : allPub;
 
       if (appState.activeLessonIdForStudent) {
-        const pinned = list.find((l) => l.id === appState.activeLessonIdForStudent);
-        if (pinned && !appState.completedLessons.includes(pinned.id)) {
-          return pinned;
-        }
+        const pinned = allPub.find((l) => l.id === appState.activeLessonIdForStudent);
+        if (pinned) return pinned;
       }
 
-      for (const l of list) {
-        if (!appState.completedLessons.includes(l.id)) {
-          appState.activeLessonIdForStudent = l.id;
-          return l;
+      if (list.length) {
+        for (const l of list) {
+          if (!appState.completedLessons.includes(l.id)) {
+            appState.activeLessonIdForStudent = l.id;
+            return l;
+          }
         }
+        return list[list.length - 1];
       }
-      return list[list.length - 1];
+      return allPub[0] || null;
     }
 
     function isLessonAllowedForStudent(lessonId) {
+      if (appState.activeLessonIdForStudent && appState.activeLessonIdForStudent === lessonId) {
+        return true;
+      }
       const cur = getCurrentLessonObj();
       return Boolean(cur && cur.id === lessonId);
     }
@@ -3519,14 +3462,18 @@
         appState.selectedLevel = matchedStudent.level;
       }
       const assignedLesson = appState.lessons.find((l) => l.id === matchedStudent.currentLessonId);
-      if (assignedLesson && assignedLesson.chapterId) {
-        appState.selectedChapterId = assignedLesson.chapterId;
+      if (assignedLesson) {
         appState.activeLessonIdForStudent = assignedLesson.id;
+        if (assignedLesson.level) appState.selectedLevel = assignedLesson.level;
+        if (assignedLesson.chapterId) appState.selectedChapterId = assignedLesson.chapterId;
       } else if (matchedStudent.currentChapterId) {
         appState.selectedChapterId = matchedStudent.currentChapterId;
+        appState.activeLessonIdForStudent = null;
       } else {
+        appState.activeLessonIdForStudent = null;
         ensureSelectedChapterForLevel(appState.selectedLevel);
       }
+
       document.getElementById("welcome-bold-text").textContent = `Vitaj, ${matchedStudent.name}!`;
       activateScreen("screen-welcome", null);
     });
@@ -3538,6 +3485,7 @@
     function logoutToLogin() {
       appState.user = null;
       appState.isAdmin = false;
+      appState.activeLessonIdForStudent = null;
       document.getElementById("login-name").value = "";
       document.getElementById("login-code").value = "";
       document.getElementById("login-error").style.display = "none";
@@ -3642,7 +3590,12 @@
 
     function startCurrentUnlockedLesson() {
       const cur = getCurrentLessonObj();
-      if (cur) launchLesson(cur.id);
+      if (cur) {
+        if (cur.level) appState.selectedLevel = cur.level;
+        if (cur.chapterId) appState.selectedChapterId = cur.chapterId;
+        appState.activeLessonIdForStudent = cur.id;
+        launchLesson(cur.id);
+      }
     }
 
     function pickVocabArt(art, btn) {
@@ -3963,13 +3916,17 @@
       const todayXp = getTodayXp();
       const pct = Math.min(100, Math.round((todayXp / appState.dailyGoal) * 100));
       const rem = Math.max(0, appState.dailyGoal - todayXp);
+      const dayNamesSk = ["Nedeľa", "Pondelok", "Utorok", "Streda", "Štvrtok", "Piatok", "Sobota"];
+      const dayLabel = dayNamesSk[new Date().getDay()];
 
+      document.getElementById("tasks-day-sub").textContent = `Dnešný deň: ${dayLabel} · automatická denná rotácia.`;
       document.getElementById("tasks-banner-title").textContent = `Dnes už máš ${todayXp} z ${appState.dailyGoal} XP`;
       document.getElementById("tasks-banner-sub").textContent =
         rem === 0 ? "Denný cieľ na dnes je splnený." : `Ešte ${rem} XP a máš splnený denný cieľ.`;
       document.getElementById("tasks-banner-bar").style.width = `${pct}%`;
 
-      document.getElementById("daily-steps-list").innerHTML = appState.customTasks
+      const todaysTasks = getTodaysRotatingTasks();
+      document.getElementById("daily-steps-list").innerHTML = todaysTasks
         .map((t) => {
           const target = Math.max(1, Number(t.target) || 1);
           const cur = Math.min(target, getTaskCurrentValue(t.action));
@@ -3998,43 +3955,31 @@
       const doneCount = regularLessons.filter((l) => appState.completedLessons.includes(l.id)).length;
       const totalCount = regularLessons.length;
       const pct = totalCount ? Math.round((doneCount / totalCount) * 100) : 0;
+      const dayNamesSk = ["Nedeľa", "Pondelok", "Utorok", "Streda", "Štvrtok", "Piatok", "Sobota"];
 
+      document.getElementById("missions-day-sub").textContent = `Dnešné misie (${dayNamesSk[new Date().getDay()]}) sa každý deň obmieňajú.`;
       document.getElementById("mission-week-bar").style.width = `${pct}%`;
       document.getElementById("mission-week-progress").textContent = `${doneCount} / ${totalCount} lekcií`;
 
-      document.getElementById("missions-list").innerHTML = appState.customMissions
+      const todaysMissions = getTodaysRotatingMissions();
+      document.getElementById("missions-list").innerHTML = todaysMissions
         .map((m) => {
           const targetMax = Math.max(1, Number(m.targetCount) || 1);
-          let cur = 0;
-          let targetLessonId = null;
-
-          if (m.chapterId) {
-            const chapLessons = getLessonsInChapter(m.chapterId);
-            cur = chapLessons.filter((l) => appState.completedLessons.includes(l.id)).length;
-            const nextL = chapLessons.find((l) => !appState.completedLessons.includes(l.id)) || chapLessons[0];
-            if (nextL && isLessonAllowedForStudent(nextL.id)) targetLessonId = nextL.id;
-          } else {
-            cur = Math.min(targetMax, doneCount);
-          }
-
-          const clampedCur = Math.min(targetMax, cur);
-          const w = Math.round((clampedCur / targetMax) * 100);
+          const cur = Math.min(targetMax, getTaskCurrentValue(m.action || "path"));
+          const w = Math.round((cur / targetMax) * 100);
+          const goTab = m.action === "vocab" || m.action === "audio" ? "vocab" : "path";
           return `
             <div class="mission-card">
               <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
                 <span class="mission-title">${m.title}</span>
-                ${
-                  targetLessonId
-                    ? `<button type="button" class="art-pill pill-all" onclick="launchLesson('${targetLessonId}')">Spustiť</button>`
-                    : `<button type="button" class="art-pill pill-muted" onclick="openTab('path')">Aktuálna cesta</button>`
-                }
+                <button type="button" class="art-pill pill-all" onclick="openTab('${goTab}')">Spustiť</button>
               </div>
               <div class="mission-desc">${m.desc}</div>
               <div class="bar-track">
                 <div class="bar-fill-green" style="width:${w}%;"></div>
               </div>
               <div class="mission-foot">
-                <span>${clampedCur} / ${targetMax}</span>
+                <span>${cur} / ${targetMax}</span>
                 <span style="color:var(--green);">${m.reward || "+30 XP"}</span>
               </div>
             </div>
@@ -4045,16 +3990,16 @@
 
     function renderProfileScreen() {
       const name = appState.user ? appState.user.displayName : "Katarína";
-      const lvl = appState.selectedLevel || "A1";
       const curObj = getCurrentLessonObj();
+      const lvl = (curObj && curObj.level) || appState.selectedLevel || "A1";
       const chap = appState.chapters.find((c) => c.id === (curObj ? curObj.chapterId : appState.selectedChapterId));
       const chapList = getChaptersForLevel(lvl);
       const chapNum = chap ? (chap.number || (chapList.findIndex((x) => x.id === chap.id) + 1)) : 1;
 
       document.getElementById("profile-display-name").textContent = name;
       document.getElementById("profile-role-sub").textContent = `Žiačka online hodín · Nemčina ${lvl}`;
-      document.getElementById("profile-active-lesson-title").textContent = curObj ? curObj.label : "1. Pozdravy";
-      document.getElementById("profile-active-chapter-sub").textContent = `${lvl} / Kapitola ${chapNum} · ${chap ? chap.title : ""}`;
+      document.getElementById("profile-active-lesson-title").textContent = curObj ? curObj.label : "Žiadna lekcia";
+      document.getElementById("profile-active-chapter-sub").textContent = `${lvl} / Kapitola ${chapNum}${chap ? ` · ${chap.title}` : ""}`;
 
       const docsWrap = document.getElementById("student-profile-docs-wrap");
       if (docsWrap) {
@@ -4093,7 +4038,7 @@
       el.style.display = "block";
       setTimeout(() => {
         el.style.display = "none";
-      }, 2600);
+      }, 2800);
     }
 
     function generateRandomStudentCode(inputId) {
@@ -4137,7 +4082,7 @@
       lsSel.innerHTML = pool
         .map((l) => {
           const ch = appState.chapters.find((c) => c.id === l.chapterId);
-          return `<option value="${l.id}">${lvl} · ${ch ? ch.title : "Kapitola"} – ${l.label}</option>`;
+          return `<option value="${l.id}">${l.level || lvl} · ${ch ? ch.title : "Kapitola"} – ${l.label}</option>`;
         })
         .join("");
     }
@@ -4150,7 +4095,7 @@
         renderAdminStudents();
       } else if (tab === "lessons") {
         activateScreen("screen-admin-lessons", "admin");
-        switchContentBuilderTab(appState.builderTab || "curriculum");
+        switchContentBuilderTab(appState.builderTab === "vocab" ? "vocab" : "curriculum");
       } else if (tab === "system") {
         activateScreen("screen-admin-system", "admin");
       }
@@ -4168,24 +4113,20 @@
     }
 
     function switchContentBuilderTab(tabName) {
-      appState.builderTab = tabName;
-      document.getElementById("subtab-curriculum").classList.toggle("active", tabName === "curriculum");
-      document.getElementById("subtab-vocab").classList.toggle("active", tabName === "vocab");
-      document.getElementById("subtab-goals").classList.toggle("active", tabName === "goals");
+      appState.builderTab = tabName === "vocab" ? "vocab" : "curriculum";
+      document.getElementById("subtab-curriculum").classList.toggle("active", appState.builderTab === "curriculum");
+      document.getElementById("subtab-vocab").classList.toggle("active", appState.builderTab === "vocab");
 
-      document.getElementById("builder-panel-curriculum").style.display = tabName === "curriculum" ? "flex" : "none";
-      document.getElementById("builder-panel-vocab").style.display = tabName === "vocab" ? "flex" : "none";
-      document.getElementById("builder-panel-goals").style.display = tabName === "goals" ? "flex" : "none";
+      document.getElementById("builder-panel-curriculum").style.display = appState.builderTab === "curriculum" ? "flex" : "none";
+      document.getElementById("builder-panel-vocab").style.display = appState.builderTab === "vocab" ? "flex" : "none";
 
-      if (tabName === "curriculum") {
+      if (appState.builderTab === "curriculum") {
         renderAdminCurriculum();
-      } else if (tabName === "vocab") {
+      } else if (appState.builderTab === "vocab") {
         populateLevelSelect("nv-level", appState.adminLevel || "A1");
         populateChapterSelect("nv-level", "nv-chapter", appState.selectedChapterId);
         updateRecorderUi();
         renderAdminVocabList();
-      } else if (tabName === "goals") {
-        renderAdminTasksAndMissions();
       }
     }
 
@@ -4225,7 +4166,6 @@
         ? filtered
             .map((st) => {
               const lessonObj = appState.lessons.find((l) => l.id === st.currentLessonId);
-              const pct = st.totalTasks ? Math.min(100, Math.round((st.completedCount / st.totalTasks) * 100)) : 0;
               const docsCnt = appState.studentDocuments.filter((d) => d.studentId === st.id).length;
               return `
                 <div class="admin-card">
@@ -4236,9 +4176,6 @@
                       <div style="font-size:12px; font-weight:700; color:var(--text); margin-top:2px;">Heslo / kód: <span style="color:var(--green);">${st.code || "—"}</span></div>
                     </div>
                     <button type="button" class="admin-link-btn" onclick="openStudentDetail('${st.id}')">Detail &rsaquo;</button>
-                  </div>
-                  <div style="font-size:12px; font-weight:800; color:var(--green);">
-                    ${st.completedCount} / ${st.totalTasks} úloh · ${pct} %
                   </div>
                 </div>
               `;
@@ -4253,21 +4190,16 @@
       if (!st) return;
 
       let liveXp = 0;
-      let liveCompletedCount = st.completedCount || 0;
       try {
         const { data: prog } = await sb.from("student_progress").select("*").eq("student_id", st.id).maybeSingle();
         if (prog) {
           liveXp = Number(prog.total_xp) || 0;
-          if (Array.isArray(prog.completed_lessons)) {
-            liveCompletedCount = Math.max(liveCompletedCount, prog.completed_lessons.length);
-            st.completedCount = liveCompletedCount;
-          }
         }
       } catch (e) {}
 
-      const curLesson = appState.lessons.find((l) => l.id === st.currentLessonId) || appState.lessons[0];
-      const pct = st.totalTasks ? Math.min(100, Math.round((st.completedCount / st.totalTasks) * 100)) : 0;
       const stDocs = appState.studentDocuments.filter((d) => d.studentId === st.id);
+      const stAssigns = appState.assignments.filter((a) => a.studentId === st.id);
+      const latestAssign = stAssigns[0] || null;
 
       const lessonOptionsHtml = appState.lessons
         .filter((l) => !l.isReview)
@@ -4326,11 +4258,11 @@
           <div style="font-size:12px; font-weight:800; color:var(--muted); text-transform:uppercase;">Prideliť lekciu žiakovi</div>
           <div>
             <label class="input-label" for="detail-assign-lesson">Lekcia</label>
-            <select id="detail-assign-lesson" class="input-box">${lessonOptionsHtml}</select>
+            <select id="detail-assign-lesson" class="input-box">${lessonOptionsHtml || `<option value="">Žiadne lekcie</option>`}</select>
           </div>
           <div>
             <label class="input-label" for="detail-assign-note">Osobné pokyny</label>
-            <input id="detail-assign-note" class="input-box" type="text" placeholder="napr. Dokonči obe podlekcie pred ďalšou hodinou" />
+            <input id="detail-assign-note" class="input-box" type="text" value="${latestAssign ? (latestAssign.note || "") : ""}" placeholder="napr. Dokonči obe podlekcie pred ďalšou hodinou" />
           </div>
           <button type="button" class="btn-green" onclick="assignLessonFromDetail('${st.id}')">Prideliť lekciu žiakovi</button>
         </div>
@@ -4345,25 +4277,9 @@
             <label class="input-label" for="detail-doc-url">Odkaz / link na dokument</label>
             <input id="detail-doc-url" class="input-box" type="url" placeholder="https://..." />
           </div>
-          <button type="button" class="btn-green" onclick="addStudentDocument('${st.id}')">+ Pridať dokument žiakovi</button>
+          <button type="button" id="btn-add-student-doc" class="btn-green" onclick="addStudentDocument('${st.id}')">+ Pridať dokument žiakovi</button>
           <div style="display:flex; flex-direction:column; gap:8px; margin-top:4px;">
             ${docsListHtml}
-          </div>
-        </div>
-
-        <div class="admin-card">
-          <div style="font-size:12px; font-weight:800; color:var(--muted); text-transform:uppercase;">Aktuálna lekcia</div>
-          <div class="admin-card-row">
-            <div>
-              <div style="font-size:16px; font-weight:800;">${curLesson ? curLesson.label : "—"}</div>
-              <div style="font-size:12px; color:var(--muted);">${st.completedCount} / ${st.totalTasks} úloh hotových</div>
-            </div>
-            <span style="font-size:13px; font-weight:800; color:var(--green);">${pct} % hotové</span>
-          </div>
-          <div class="bar-track"><div class="bar-fill-green" style="width:${pct}%;"></div></div>
-          <div style="display:flex; gap:8px; margin-top:4px;">
-            <button type="button" class="btn-soft" onclick="advanceStudentTask('${st.id}')">+1 splnená úloha</button>
-            <button type="button" class="btn-soft" onclick="advanceStudentLesson('${st.id}')">Posunúť lekciu &rarr;</button>
           </div>
         </div>
 
@@ -4378,10 +4294,11 @@
       activateScreen("screen-admin-student-detail", "admin");
     }
 
-    function addStudentDocument(studentId) {
+    async function addStudentDocument(studentId) {
       const st = appState.students.find((s) => s.id === studentId);
       const titleInp = document.getElementById("detail-doc-title");
       const urlInp = document.getElementById("detail-doc-url");
+      const btn = document.getElementById("btn-add-student-doc");
       if (!st || !titleInp || !urlInp) return;
 
       const title = titleInp.value.trim();
@@ -4391,30 +4308,41 @@
         return;
       }
 
-      appState.studentDocuments.unshift({
+      if (btn) btn.disabled = true;
+      const newDoc = {
         id: `doc-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
         studentId: st.id,
         title,
         url,
         createdAt: new Date().toISOString()
-      });
-
+      };
+      appState.studentDocuments.unshift(newDoc);
       writeLocalDocs(appState.studentDocuments);
-      syncStudentDocumentsToSupabase();
+      await syncStudentDocumentsToSupabase();
+      if (btn) btn.disabled = false;
+
       openStudentDetail(studentId);
-      showToast("admin-toast-student-detail", `Dokument "${title}" bol pridaný pre ${st.name}.`);
+      showToast("admin-toast-student-detail", `Dokument "${title}" bol uložený pre ${st.name}.`);
     }
 
-    function deleteStudentDocument(studentId, docId) {
+    async function deleteStudentDocument(studentId, docId) {
       appState.studentDocuments = appState.studentDocuments.filter((d) => d.id !== docId);
       writeLocalDocs(appState.studentDocuments);
-      syncStudentDocumentsToSupabase();
+      await syncStudentDocumentsToSupabase();
       openStudentDetail(studentId);
       showToast("admin-toast-student-detail", "Dokument bol odstránený.");
     }
 
-    function applyStudentAssignment(st, lessonId, note) {
+    async function assignLessonFromDetail(studentId) {
+      const st = appState.students.find((s) => s.id === studentId);
+      const lsSel = document.getElementById("detail-assign-lesson");
+      const noteInp = document.getElementById("detail-assign-note");
+      if (!st || !lsSel || !lsSel.value) return;
+
+      const lessonId = lsSel.value;
       const ls = appState.lessons.find((l) => l.id === lessonId);
+      const note = noteInp ? noteInp.value.trim() : "";
+
       st.currentLessonId = lessonId;
       if (ls && ls.level) {
         st.level = ls.level;
@@ -4426,36 +4354,27 @@
       }
       appState.activeLessonIdForStudent = lessonId;
 
-      const qLen = (appState.exerciseSets[lessonId] || []).length || 10;
+      const qLen = (appState.exerciseSets[lessonId] || []).length || 1;
       st.totalTasks = qLen;
       st.completedCount = 0;
 
+      // Remove completed flag for this assigned lesson so student can do it fresh
+      appState.completedLessons = appState.completedLessons.filter((id) => id !== lessonId);
+
       appState.assignments.unshift({
-        id: `as-${Date.now()}`,
+        id: `as-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
         studentId: st.id,
         lessonId,
-        note: note || "Lekcia pridelená a nastavená učiteľom.",
+        note: note || "Lekcia pridelená učiteľom.",
         unlockedNow: true
       });
-    }
 
-    function assignLessonFromDetail(studentId) {
-      const st = appState.students.find((s) => s.id === studentId);
-      const lsSel = document.getElementById("detail-assign-lesson");
-      const noteInp = document.getElementById("detail-assign-note");
-      if (!st || !lsSel) return;
-
-      const lessonId = lsSel.value;
-      const ls = appState.lessons.find((l) => l.id === lessonId);
-      const note = noteInp ? noteInp.value.trim() : "";
-
-      applyStudentAssignment(st, lessonId, note);
-      saveAppState(true);
+      await syncAllToSupabase(true);
       openStudentDetail(studentId);
-      showToast("admin-toast-student-detail", `Lekcia ${ls ? ls.label : ""} bola pridelená žiakovi ${st.name}.`);
+      showToast("admin-toast-student-detail", `Lekcia "${ls ? ls.label : lessonId}" bola pridelená žiakovi ${st.name}.`);
     }
 
-    function deleteStudentProfile(studentId) {
+    async function deleteStudentProfile(studentId) {
       const st = appState.students.find((s) => s.id === studentId);
       if (!st) return;
       if (!confirm(`Naozaj chceš odstrániť žiaka ${st.name}?`)) return;
@@ -4463,12 +4382,12 @@
       appState.students = appState.students.filter((s) => s.id !== studentId);
       appState.assignments = appState.assignments.filter((a) => a.studentId !== studentId);
       appState.studentDocuments = appState.studentDocuments.filter((d) => d.studentId !== studentId);
-      if (appState.user && appState.user.username === st.username) {
+      if (appState.user && appState.user.studentId === studentId) {
         appState.user = null;
       }
       appState.selectedStudentId = null;
 
-      saveAppState(true);
+      await syncAllToSupabase(true);
       renderLoginStudentChips();
       openAdminTab("students");
       showToast("admin-toast-students", `Žiak ${st.name} bol odstránený.`);
@@ -4480,7 +4399,7 @@
       f.style.display = f.style.display === "none" ? "flex" : "none";
     }
 
-    function updateStudentProfileInfo(studentId) {
+    async function updateStudentProfileInfo(studentId) {
       const st = appState.students.find((s) => s.id === studentId);
       if (!st) return;
       const newName = document.getElementById("detail-st-name-input").value.trim();
@@ -4492,52 +4411,26 @@
       if (newUser) st.username = newUser;
       st.email = newEmail;
       st.note = newNote;
-      saveAppState(true);
+      await syncAllToSupabase(true);
       renderLoginStudentChips();
       openStudentDetail(studentId);
       showToast("admin-toast-student-detail", `Údaje žiaka ${st.name} boli aktualizované.`);
     }
 
-    function updateStudentPassword(studentId) {
+    async function updateStudentPassword(studentId) {
       const st = appState.students.find((s) => s.id === studentId);
       const inp = document.getElementById("detail-st-code-input");
       if (!st || !inp) return;
       const val = inp.value.trim();
       if (!val) return;
       st.code = val;
-      saveAppState(true);
+      await syncAllToSupabase(true);
       renderLoginStudentChips();
       openStudentDetail(studentId);
       showToast("admin-toast-student-detail", `Nové heslo pre ${st.name} bolo uložené.`);
     }
 
-    function advanceStudentTask(studentId) {
-      const st = appState.students.find((s) => s.id === studentId);
-      if (!st) return;
-      st.completedCount = Math.min(st.totalTasks || 10, (st.completedCount || 0) + 1);
-      saveAppState(true);
-      openStudentDetail(studentId);
-    }
-
-    function advanceStudentLesson(studentId) {
-      const st = appState.students.find((s) => s.id === studentId);
-      if (!st) return;
-      const idx = appState.lessons.findIndex((l) => l.id === st.currentLessonId);
-      if (idx >= 0 && idx + 1 < appState.lessons.length) {
-        const nextLs = appState.lessons[idx + 1];
-        st.currentLessonId = nextLs.id;
-        st.currentChapterId = nextLs.chapterId || st.currentChapterId;
-        st.level = nextLs.level || st.level;
-        appState.selectedLevel = st.level;
-        appState.selectedChapterId = st.currentChapterId;
-        appState.activeLessonIdForStudent = nextLs.id;
-        st.completedCount = 0;
-      }
-      saveAppState(true);
-      openStudentDetail(studentId);
-    }
-
-    function cycleStudentLevel(studentId) {
+    async function cycleStudentLevel(studentId) {
       const st = appState.students.find((s) => s.id === studentId);
       if (!st) return;
       const curIdx = appState.levels.indexOf(st.level);
@@ -4554,30 +4447,31 @@
           appState.activeLessonIdForStudent = firstLs.id;
         }
       }
-      saveAppState(true);
+      await syncAllToSupabase(true);
       openStudentDetail(studentId);
     }
 
-    document.getElementById("admin-add-student-form").addEventListener("submit", (e) => {
+    document.getElementById("admin-add-student-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const name = document.getElementById("new-st-name").value.trim();
       const email = document.getElementById("new-st-email").value.trim();
       const code = document.getElementById("new-st-code").value.trim() || "2222";
       const level = document.getElementById("new-st-level").value;
-      const lessonId = document.getElementById("new-st-lesson").value || "lesson1";
+      const lessonId = document.getElementById("new-st-lesson").value || null;
       const note = document.getElementById("new-st-note").value.trim();
       if (!name) return;
 
       const ls = appState.lessons.find((l) => l.id === lessonId);
-      const qLen = (appState.exerciseSets[lessonId] || []).length || 10;
+      const qLen = lessonId ? ((appState.exerciseSets[lessonId] || []).length || 1) : 1;
       const baseUser = name
         .toLowerCase()
         .normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "")
         .split(/\s+/)[0] || "ziak";
 
+      const newId = `st-${Date.now()}`;
       appState.students.unshift({
-        id: `st-${Date.now()}`,
+        id: newId,
         name,
         username: baseUser,
         code,
@@ -4589,7 +4483,7 @@
         totalTasks: qLen,
         note
       });
-      saveAppState(true);
+      await syncAllToSupabase(true);
       renderLoginStudentChips();
       e.target.reset();
       document.getElementById("new-st-code").value = "2222";
@@ -4655,11 +4549,17 @@
     function deleteChapter(chapterId) {
       const ch = appState.chapters.find((c) => c.id === chapterId);
       if (!ch) return;
+      const lessonsToRemove = appState.lessons.filter((l) => l.chapterId === chapterId).map((l) => l.id);
+      appState.lessons = appState.lessons.filter((l) => l.chapterId !== chapterId);
+      lessonsToRemove.forEach((lid) => delete appState.exerciseSets[lid]);
       appState.chapters = appState.chapters.filter((c) => c.id !== chapterId);
       const list = getChaptersForLevel(ch.level);
       list.forEach((item, i) => {
         item.number = i + 1;
       });
+      if (appState.selectedChapterId === chapterId) {
+        appState.selectedChapterId = list[0] ? list[0].id : null;
+      }
       saveAppState(true);
       renderAdminCurriculum();
     }
@@ -4830,7 +4730,7 @@
       f.style.display = f.style.display === "none" ? "flex" : "none";
     }
 
-    function saveEditorLessonMeta() {
+    async function saveEditorLessonMeta() {
       const l = appState.lessons.find((x) => x.id === appState.editingLessonId);
       if (!l) return;
       const newLabel = document.getElementById("edit-lesson-label-input").value.trim();
@@ -4838,20 +4738,30 @@
       l.meta = document.getElementById("edit-lesson-time-input").value.trim() || "Lekcia 3–4 min";
       l.status = document.getElementById("edit-lesson-status-select").value;
       document.getElementById("editor-meta-form").style.display = "none";
-      saveAppState(true);
+      await syncAllToSupabase(true);
       renderLessonEditor();
       showToast("admin-toast-editor", "Hlavička lekcie uložená.");
     }
 
-    function deleteCurrentLesson() {
+    async function deleteCurrentLesson() {
       const l = appState.lessons.find((x) => x.id === appState.editingLessonId);
       if (!l) return;
       if (!confirm(`Naozaj chceš zmazať celú lekciu "${l.label}" aj s jej otázkami?`)) return;
-      appState.lessons = appState.lessons.filter((x) => x.id !== l.id);
-      delete appState.exerciseSets[l.id];
-      appState.assignments = appState.assignments.filter((a) => a.lessonId !== l.id);
+      const delId = l.id;
+      appState.lessons = appState.lessons.filter((x) => x.id !== delId);
+      delete appState.exerciseSets[delId];
+      appState.assignments = appState.assignments.filter((a) => a.lessonId !== delId);
+      appState.completedLessons = appState.completedLessons.filter((id) => id !== delId);
+      if (appState.activeLessonIdForStudent === delId) {
+        appState.activeLessonIdForStudent = null;
+      }
+      appState.students.forEach((s) => {
+        if (s.currentLessonId === delId) {
+          s.currentLessonId = appState.lessons[0] ? appState.lessons[0].id : null;
+        }
+      });
       appState.editingLessonId = null;
-      saveAppState(true);
+      await syncAllToSupabase(true);
       openAdminTab("lessons");
       showToast("admin-toast-lessons", `Lekcia "${l.label}" bola zmazaná.`);
     }
@@ -4960,7 +4870,7 @@
       document.getElementById("q-sentence-fields").style.display = t === "sentence" ? "flex" : "none";
     }
 
-    document.getElementById("admin-question-form").addEventListener("submit", (e) => {
+    document.getElementById("admin-question-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const l = appState.lessons.find((x) => x.id === appState.editingLessonId);
       if (!l) return;
@@ -5017,7 +4927,7 @@
       }
 
       appState.editingQuestionIdx = null;
-      saveAppState(true);
+      await syncAllToSupabase(true);
       openAdminSub("screen-admin-lesson-editor");
       showToast("admin-toast-editor", isEditing ? "Zmeny v otázke boli uložené." : "Nová otázka bola pridaná.");
     });
@@ -5161,152 +5071,6 @@
       appState.vocabItems.splice(idx, 1);
       renderAdminVocabList();
       await syncAllToSupabase(true);
-    }
-
-    function renderAdminTasksAndMissions() {
-      document.getElementById("admin-tasks-list").innerHTML = appState.customTasks
-        .map(
-          (t, idx) => `
-          <div class="admin-card" style="padding:10px 14px;">
-            <div class="admin-card-row">
-              <div>
-                <div style="font-size:14px; font-weight:800;">${t.title}</div>
-                <div style="font-size:11px; color:var(--muted);">Cieľ: ${t.target} · Typ: ${t.action}</div>
-              </div>
-              <div style="display:flex; gap:6px;">
-                <button type="button" class="admin-mini-btn" onclick="startEditTask(${idx})">Upraviť</button>
-                <button type="button" class="admin-mini-btn" style="color:var(--danger);" onclick="deleteCustomTask(${idx})">Zmazať</button>
-              </div>
-            </div>
-          </div>
-        `
-        )
-        .join("");
-
-      document.getElementById("admin-missions-list").innerHTML = appState.customMissions
-        .map(
-          (m, idx) => `
-          <div class="admin-card" style="padding:10px 14px;">
-            <div class="admin-card-row">
-              <div>
-                <div style="font-size:14px; font-weight:800;">${m.title}</div>
-                <div style="font-size:11px; color:var(--muted);">${m.desc} · ${m.reward}</div>
-              </div>
-              <div style="display:flex; gap:6px;">
-                <button type="button" class="admin-mini-btn" onclick="startEditMission(${idx})">Upraviť</button>
-                <button type="button" class="admin-mini-btn" style="color:var(--danger);" onclick="deleteCustomMission(${idx})">Zmazať</button>
-              </div>
-            </div>
-          </div>
-        `
-        )
-        .join("");
-    }
-
-    function startEditTask(idx) {
-      const t = appState.customTasks[idx];
-      if (!t) return;
-      appState.editingTaskIdx = idx;
-      document.getElementById("nt-title").value = t.title;
-      document.getElementById("nt-target").value = t.target;
-      document.getElementById("nt-action").value = t.action;
-      document.getElementById("task-form-heading").textContent = "Upraviť dennú úlohu";
-      document.getElementById("btn-save-task").textContent = "Uložiť úpravu úlohy";
-      document.getElementById("btn-cancel-task-edit").style.display = "inline-flex";
-    }
-
-    function cancelEditTask() {
-      appState.editingTaskIdx = null;
-      document.getElementById("admin-add-task-form").reset();
-      document.getElementById("nt-target").value = "5";
-      document.getElementById("task-form-heading").textContent = "Pridať dennú úlohu";
-      document.getElementById("btn-save-task").textContent = "+ Pridať dennú úlohu";
-      document.getElementById("btn-cancel-task-edit").style.display = "none";
-    }
-
-    document.getElementById("admin-add-task-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const title = document.getElementById("nt-title").value.trim();
-      const target = Math.max(1, Number(document.getElementById("nt-target").value) || 1);
-      const action = document.getElementById("nt-action").value;
-      if (!title) return;
-
-      const isEditing = appState.editingTaskIdx !== null && Boolean(appState.customTasks[appState.editingTaskIdx]);
-      if (isEditing) {
-        const existing = appState.customTasks[appState.editingTaskIdx];
-        appState.customTasks[appState.editingTaskIdx] = { ...existing, title, target, action };
-      } else {
-        appState.customTasks.push({ id: `task-${Date.now()}`, title, target, action });
-      }
-      cancelEditTask();
-      saveAppState(true);
-      renderAdminTasksAndMissions();
-      showToast("admin-toast-lessons", isEditing ? "Denná úloha bola upravená." : "Denná úloha bola pridaná.");
-    });
-
-    function deleteCustomTask(idx) {
-      if (appState.editingTaskIdx === idx) cancelEditTask();
-      appState.customTasks.splice(idx, 1);
-      saveAppState(true);
-      renderAdminTasksAndMissions();
-    }
-
-    function startEditMission(idx) {
-      const m = appState.customMissions[idx];
-      if (!m) return;
-      appState.editingMissionIdx = idx;
-      document.getElementById("nm-title").value = m.title;
-      document.getElementById("nm-desc").value = m.desc;
-      document.getElementById("nm-max").value = m.targetCount;
-      document.getElementById("nm-reward").value = m.reward;
-      document.getElementById("mission-form-heading").textContent = "Upraviť misiu";
-      document.getElementById("btn-save-mission").textContent = "Uložiť úpravu misie";
-      document.getElementById("btn-cancel-mission-edit").style.display = "inline-flex";
-    }
-
-    function cancelEditMission() {
-      appState.editingMissionIdx = null;
-      document.getElementById("admin-add-mission-form").reset();
-      document.getElementById("nm-max").value = "3";
-      document.getElementById("nm-reward").value = "+30 XP";
-      document.getElementById("mission-form-heading").textContent = "Pridať misiu";
-      document.getElementById("btn-save-mission").textContent = "+ Pridať misiu";
-      document.getElementById("btn-cancel-mission-edit").style.display = "none";
-    }
-
-    document.getElementById("admin-add-mission-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const title = document.getElementById("nm-title").value.trim();
-      const desc = document.getElementById("nm-desc").value.trim();
-      const targetCount = Math.max(1, Number(document.getElementById("nm-max").value) || 1);
-      const reward = document.getElementById("nm-reward").value.trim() || "+30 XP";
-      if (!title || !desc) return;
-
-      const isEditing = appState.editingMissionIdx !== null && Boolean(appState.customMissions[appState.editingMissionIdx]);
-      if (isEditing) {
-        const existing = appState.customMissions[appState.editingMissionIdx];
-        appState.customMissions[appState.editingMissionIdx] = { ...existing, title, desc, targetCount, reward };
-      } else {
-        appState.customMissions.push({
-          id: `mis-${Date.now()}`,
-          title,
-          desc,
-          targetCount,
-          reward,
-          chapterId: appState.selectedChapterId || null
-        });
-      }
-      cancelEditMission();
-      saveAppState(true);
-      renderAdminTasksAndMissions();
-      showToast("admin-toast-lessons", isEditing ? "Misia bola upravená." : "Misia bola pridaná.");
-    });
-
-    function deleteCustomMission(idx) {
-      if (appState.editingMissionIdx === idx) cancelEditMission();
-      appState.customMissions.splice(idx, 1);
-      saveAppState(true);
-      renderAdminTasksAndMissions();
     }
 
     renderLoginStudentChips();
