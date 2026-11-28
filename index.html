@@ -713,6 +713,21 @@
       border-radius: 999px;
     }
 
+    .doc-link-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--green-soft);
+      color: var(--green);
+      border: 1px solid rgba(54, 104, 58, 0.25);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      text-decoration: none;
+      word-break: break-all;
+    }
+
     .ex-top-row {
       display: flex;
       align-items: center;
@@ -1982,6 +1997,8 @@
         <button type="button" class="btn-green" onclick="startCurrentUnlockedLesson()">Pokračovať v lekcii &rarr;</button>
       </div>
 
+      <div id="student-profile-docs-wrap" style="display:none; flex-direction:column; gap:8px;"></div>
+
       <div class="info-white-card">
         <h4>Tvoj učiteľ</h4>
         <p>Otázka k lekcii? Ozvi sa svojmu učiteľovi.</p>
@@ -2006,7 +2023,7 @@
 
       <div>
         <h1 class="screen-title">Moji žiaci</h1>
-        <p class="screen-sub">Správa žiakov, hesiel a prihlasovacích údajov.</p>
+        <p class="screen-sub">Správa žiakov, hesiel, lekcií a dokumentov.</p>
       </div>
 
       <div id="admin-kpi-students" class="admin-kpi-strip"></div>
@@ -2027,7 +2044,7 @@
       <button type="button" class="btn-logout" onclick="logoutToLogin()">Odhlásiť sa z adminu</button>
     </section>
 
-    <!-- ADMIN: DETAIL ŽIAKA, HESLO, PRIDELENIE & ODSTRÁNENIE -->
+    <!-- ADMIN: DETAIL ŽIAKA, HESLO, PRIDELENIE, DOKUMENTY & ODSTRÁNENIE -->
     <section id="screen-admin-student-detail" class="screen">
       <div class="top-status-bar">
         <button type="button" class="back-link" onclick="openAdminTab('students')">&lsaquo; Moji žiaci</button>
@@ -2036,7 +2053,7 @@
 
       <div>
         <h1 class="screen-title-sm">Detail žiaka</h1>
-        <p class="screen-sub">Heslo pre prihlásenie, pridelenie lekcie, postup a správa profilu.</p>
+        <p class="screen-sub">Heslo, pridelenie lekcie, dokumenty a správa profilu.</p>
       </div>
 
       <div id="admin-toast-student-detail" class="admin-toast"></div>
@@ -2182,7 +2199,10 @@
             <audio id="voice-preview-player" controls style="display:none; width:100%; height:34px;"></audio>
           </div>
 
-          <button type="submit" id="btn-save-vocab" class="btn-green">+ Pridať slovíčko</button>
+          <div style="display:flex; gap:8px;">
+            <button type="submit" id="btn-save-vocab" class="btn-green">+ Pridať slovíčko</button>
+            <button type="button" id="btn-cancel-vocab-edit" class="btn-soft" style="display:none; width:auto; white-space:nowrap;" onclick="cancelEditVocab()">Zrušiť</button>
+          </div>
         </form>
 
         <div class="path-header-row">
@@ -2195,7 +2215,10 @@
 
       <div id="builder-panel-goals" style="display:none; flex-direction:column; gap:12px;">
         <form id="admin-add-task-form" class="admin-card" style="gap:10px;">
-          <div style="font-size:14px; font-weight:800;">Pridať dennú úlohu</div>
+          <div class="admin-card-row">
+            <div id="task-form-heading" style="font-size:14px; font-weight:800;">Pridať dennú úlohu</div>
+            <button type="button" id="btn-cancel-task-edit" class="admin-mini-btn" style="display:none;" onclick="cancelEditTask()">Zrušiť úpravu</button>
+          </div>
           <div>
             <label class="input-label" for="nt-title">Názov dennej úlohy</label>
             <input id="nt-title" class="input-box" type="text" placeholder="napr. Precvič 5 nových slovíčok v A2" required />
@@ -2214,13 +2237,16 @@
               </select>
             </div>
           </div>
-          <button type="submit" class="btn-green">+ Pridať dennú úlohu</button>
+          <button type="submit" id="btn-save-task" class="btn-green">+ Pridať dennú úlohu</button>
         </form>
 
         <div id="admin-tasks-list" style="display:flex; flex-direction:column; gap:8px;"></div>
 
         <form id="admin-add-mission-form" class="admin-card" style="gap:10px;">
-          <div style="font-size:14px; font-weight:800;">Pridať misiu</div>
+          <div class="admin-card-row">
+            <div id="mission-form-heading" style="font-size:14px; font-weight:800;">Pridať misiu</div>
+            <button type="button" id="btn-cancel-mission-edit" class="admin-mini-btn" style="display:none;" onclick="cancelEditMission()">Zrušiť úpravu</button>
+          </div>
           <div>
             <label class="input-label" for="nm-title">Názov misie</label>
             <input id="nm-title" class="input-box" type="text" placeholder="napr. Zvládni celú kapitolu A1 / K1" required />
@@ -2239,7 +2265,7 @@
               <input id="nm-reward" class="input-box" type="text" value="+30 XP" required />
             </div>
           </div>
-          <button type="submit" class="btn-green">+ Pridať misiu</button>
+          <button type="submit" id="btn-save-mission" class="btn-green">+ Pridať misiu</button>
         </form>
 
         <div id="admin-missions-list" style="display:flex; flex-direction:column; gap:8px;"></div>
@@ -2276,12 +2302,17 @@
             <option value="draft">Koncept</option>
           </select>
           <button type="button" class="btn-green" onclick="saveEditorLessonMeta()">Uložiť hlavičku lekcie</button>
+          <button type="button" class="btn-danger-soft" onclick="deleteCurrentLesson()">Zmazať celú lekciu</button>
         </div>
       </div>
 
       <div class="admin-card-row">
         <span class="section-heading" style="margin:0;">Podlekcie</span>
-        <button type="button" class="admin-link-btn" onclick="addNewSublesson()">+ Pridať podlekciu</button>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button type="button" class="admin-mini-btn" onclick="renameCurrentSublesson()">Premenovať</button>
+          <button type="button" class="admin-mini-btn" style="color:var(--danger);" onclick="deleteCurrentSublesson()">Zmazať</button>
+          <button type="button" class="admin-link-btn" onclick="addNewSublesson()">+ Podlekcia</button>
+        </div>
       </div>
 
       <div id="editor-sublessons-pills" class="article-pills" style="justify-content:flex-start;"></div>
@@ -2304,7 +2335,7 @@
       </div>
 
       <div>
-        <h1 class="screen-title-sm">Nová otázka</h1>
+        <h1 id="qform-main-title" class="screen-title-sm">Nová otázka</h1>
         <p id="qform-sub-label" class="screen-sub">Pridaj otázku alebo cvičenie do lekcie.</p>
       </div>
 
@@ -2355,42 +2386,23 @@
           <input id="q-tip" class="input-box" type="text" placeholder="napr. Wie heißt du? = Ako sa voláš?" />
         </div>
 
-        <button type="submit" class="btn-green">Uložiť otázku</button>
+        <button type="submit" id="qform-submit-btn" class="btn-green">Uložiť otázku</button>
       </form>
     </section>
 
-    <!-- ADMIN: PRIDELENIA & STAV DATABÁZY -->
-    <section id="screen-admin-assignments" class="screen">
+    <!-- ADMIN: SYSTÉM & DATABÁZA -->
+    <section id="screen-admin-system" class="screen">
       <div class="top-status-bar">
         <span class="brand-wordmark">REDMIT</span>
         <span class="admin-pill-badge">ADMIN</span>
       </div>
 
       <div>
-        <h1 class="screen-title">Prideliť lekciu</h1>
-        <p class="screen-sub">Priraď lekciu žiakovi. Všetky zmeny sa ukladajú automaticky.</p>
+        <h1 class="screen-title">Systém</h1>
+        <p class="screen-sub">Stav Supabase databázy, hlasových nahrávok a synchronizácia.</p>
       </div>
 
-      <div id="admin-toast-assign" class="admin-toast"></div>
-
-      <form id="admin-assign-form" class="admin-card" style="gap:12px;">
-        <div>
-          <label class="input-label" for="assign-student">Žiak</label>
-          <select id="assign-student" class="input-box"></select>
-        </div>
-        <div>
-          <label class="input-label" for="assign-lesson">Lekcia</label>
-          <select id="assign-lesson" class="input-box"></select>
-        </div>
-        <div>
-          <label class="input-label" for="assign-note">Osobné pokyny</label>
-          <input id="assign-note" class="input-box" type="text" placeholder="napr. Dokonči obe podlekcie pred ďalšou hodinou" />
-        </div>
-        <button type="submit" class="btn-green">Prideliť lekciu žiakovi</button>
-      </form>
-
-      <div class="section-heading">Aktívne pridelenia</div>
-      <div id="admin-assignments-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+      <div id="admin-toast-system" class="admin-toast"></div>
 
       <div class="info-white-card" style="display:flex; flex-direction:column; gap:8px;">
         <h4>Stav Supabase databázy a audia</h4>
@@ -2399,6 +2411,13 @@
         <button type="button" class="btn-soft" onclick="pullFromLocalhost()">Obnoviť dáta zo Supabase</button>
         <div id="localhost-status-msg" class="input-helper">Stav: pripája sa k Supabase...</div>
       </div>
+
+      <div class="muted-note-card">
+        <h4>Priraďovanie lekcií a dokumentov</h4>
+        <p>Lekcie aj študijné dokumenty (názov + odkaz) nastavuješ priamo pri každom žiakovi v sekcii <strong>Žiaci &rsaquo; Detail</strong>.</p>
+      </div>
+
+      <button type="button" class="btn-logout" onclick="logoutToLogin()">Odhlásiť sa z adminu</button>
     </section>
 
     <!-- BOTTOM NAV -->
@@ -2409,6 +2428,7 @@
     const SUPABASE_URL = "https://vfguszznpylffhslmyfz.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_0eCKpnJR8oOa1jbTHFb35w_qGDvBf9b";
     const AUDIO_BUCKET = "vocab-audio";
+    const DOCS_STORAGE_KEY = "redmit_student_docs_v1";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const ADMIN_CODE = "1111";
@@ -2516,6 +2536,31 @@
       return n;
     }
 
+    let docsTableSupported = true;
+
+    function readLocalDocs() {
+      try {
+        const raw = localStorage.getItem(DOCS_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function writeLocalDocs(list) {
+      try {
+        localStorage.setItem(DOCS_STORAGE_KEY, JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    function normalizeUrl(rawUrl) {
+      const u = String(rawUrl || "").trim();
+      if (!u) return "";
+      if (/^https?:\/\//i.test(u)) return u;
+      return `https://${u}`;
+    }
+
     const appState = {
       isAdmin: false,
       user: null,
@@ -2533,6 +2578,7 @@
       selectedChapterId: "chap-a1-1",
       activeLessonIdForStudent: null,
       students: [],
+      studentDocuments: readLocalDocs(),
       lessons: DEFAULT_PATH_LESSONS.slice(),
       exerciseSets: JSON.parse(JSON.stringify(DEFAULT_EXERCISE_SETS)),
       vocabItems: DEFAULT_VOCAB_ITEMS.slice(),
@@ -2554,7 +2600,13 @@
       adminLevel: "A1",
       selectedStudentId: null,
       editingLessonId: null,
-      editingSublesson: null
+      editingSublesson: null,
+      editingQuestionIdx: null,
+      editingVocabIdx: null,
+      editingVocabOldAudioUrl: "",
+      removeExistingVocabAudio: false,
+      editingTaskIdx: null,
+      editingMissionIdx: null
     };
 
     /* ================= BROWSER VOICE RECORDING ================= */
@@ -2584,6 +2636,12 @@
         statusEl.textContent = `Pripravené (${Math.max(1, Math.round(pendingAudioBlob.size / 1024))} kB)`;
         clearBtn.style.display = "inline-flex";
         player.src = pendingAudioPreviewUrl;
+        player.style.display = "block";
+      } else if (appState.editingVocabIdx !== null && appState.editingVocabOldAudioUrl && !appState.removeExistingVocabAudio) {
+        lbl.textContent = "↻ Nahradiť pôvodný hlas";
+        statusEl.textContent = "Ponechaný pôvodný hlas";
+        clearBtn.style.display = "inline-flex";
+        player.src = appState.editingVocabOldAudioUrl;
         player.style.display = "block";
       } else {
         lbl.textContent = "● Nahrať hlas cez mikrofón";
@@ -2642,6 +2700,9 @@
         pendingAudioPreviewUrl = null;
       }
       pendingAudioBlob = null;
+      if (appState.editingVocabIdx !== null && appState.editingVocabOldAudioUrl) {
+        appState.removeExistingVocabAudio = true;
+      }
       updateRecorderUi();
     }
 
@@ -2726,6 +2787,7 @@
     }
 
     function saveAppState(pushRemote = true) {
+      writeLocalDocs(appState.studentDocuments);
       if (pushRemote) {
         syncAllToSupabase(true);
       }
@@ -2792,6 +2854,45 @@
       if (res && res.error) {
         throw new Error(`${table}: ${res.error.message}`);
       }
+    }
+
+    async function syncStudentDocumentsToSupabase() {
+      writeLocalDocs(appState.studentDocuments);
+      if (!docsTableSupported) return;
+      try {
+        const docRows = appState.studentDocuments.map((d) => ({
+          id: d.id,
+          student_id: d.studentId,
+          title: d.title,
+          url: d.url,
+          created_at: d.createdAt || new Date().toISOString()
+        }));
+        if (docRows.length) {
+          const { error: upErr } = await sb.from("student_documents").upsert(docRows);
+          if (upErr) {
+            if (String(upErr.message || "").toLowerCase().includes("does not exist") || String(upErr.message || "").toLowerCase().includes("schema cache")) {
+              docsTableSupported = false;
+              return;
+            }
+            throw new Error(`student_documents: ${upErr.message}`);
+          }
+        }
+        const { data: dbDocs, error: selErr } = await sb.from("student_documents").select("id");
+        if (selErr) {
+          if (String(selErr.message || "").toLowerCase().includes("does not exist")) {
+            docsTableSupported = false;
+            return;
+          }
+          throw new Error(`student_documents: ${selErr.message}`);
+        }
+        if (dbDocs) {
+          const validIds = new Set(docRows.map((d) => d.id));
+          const toDel = dbDocs.filter((r) => !validIds.has(r.id)).map((r) => r.id);
+          if (toDel.length) {
+            await sb.from("student_documents").delete().in("id", toDel);
+          }
+        }
+      } catch (e) {}
     }
 
     async function syncAllToSupabase(silent = false) {
@@ -2967,6 +3068,7 @@
           if (toDelAs.length) checkSbError(await sb.from("assignments").delete().in("id", toDelAs), "assignments");
         }
 
+        await syncStudentDocumentsToSupabase();
         await syncStudentProgressToSupabase();
 
         if (statusEl) statusEl.textContent = "Stav: automaticky uložené v Supabase";
@@ -3004,6 +3106,25 @@
         if (firstErr) {
           throw new Error(firstErr.error.message);
         }
+
+        try {
+          const docRes = await sb.from("student_documents").select("*").order("created_at", { ascending: false });
+          if (docRes.error) {
+            if (String(docRes.error.message || "").toLowerCase().includes("does not exist")) {
+              docsTableSupported = false;
+            }
+          } else if (Array.isArray(docRes.data)) {
+            docsTableSupported = true;
+            appState.studentDocuments = docRes.data.map((d) => ({
+              id: d.id,
+              studentId: d.student_id,
+              title: d.title,
+              url: d.url,
+              createdAt: d.created_at || ""
+            }));
+            writeLocalDocs(appState.studentDocuments);
+          }
+        } catch (e) {}
 
         const hasAnyRemote =
           (chapRes.data && chapRes.data.length > 0) ||
@@ -3055,6 +3176,7 @@
               topic: q.topic || "",
               options: Array.isArray(q.options) ? q.options : [],
               words: Array.isArray(q.words) ? q.words : [],
+              correct_answer: q.correct_answer || "",
               answer: q.correct_answer || "",
               tip: q.tip || ""
             });
@@ -3128,13 +3250,13 @@
         if (appState.isAdmin) {
           renderAdminStudents();
           renderAdminCurriculum();
-          renderAdminAssignments();
           if (appState.builderTab === "vocab") renderAdminVocabList();
           if (appState.builderTab === "goals") renderAdminTasksAndMissions();
         } else if (appState.user) {
           refreshCommon();
           renderPathScreen();
           renderVocabCards();
+          renderProfileScreen();
         }
         if (statusEl) statusEl.textContent = "Stav: prepojené a aktuálne";
       } catch (err) {
@@ -3233,11 +3355,11 @@
             </span>
             <span>Obsah</span>
           </button>
-          <button type="button" class="b-nav-btn ${appState.adminTab === "assignments" ? "active" : ""}" onclick="openAdminTab('assignments')">
+          <button type="button" class="b-nav-btn ${appState.adminTab === "system" ? "active" : ""}" onclick="openAdminTab('system')">
             <span class="b-nav-icon-wrap">
-              <svg class="svg-ic" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              <svg class="svg-ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
             </span>
-            <span>Pridelenia</span>
+            <span>Systém</span>
           </button>
         `;
       } else {
@@ -3933,6 +4055,34 @@
       document.getElementById("profile-role-sub").textContent = `Žiačka online hodín · Nemčina ${lvl}`;
       document.getElementById("profile-active-lesson-title").textContent = curObj ? curObj.label : "1. Pozdravy";
       document.getElementById("profile-active-chapter-sub").textContent = `${lvl} / Kapitola ${chapNum} · ${chap ? chap.title : ""}`;
+
+      const docsWrap = document.getElementById("student-profile-docs-wrap");
+      if (docsWrap) {
+        const myDocs = appState.user && appState.user.studentId
+          ? appState.studentDocuments.filter((d) => d.studentId === appState.user.studentId)
+          : [];
+        if (myDocs.length) {
+          docsWrap.style.display = "flex";
+          docsWrap.innerHTML = `
+            <div class="info-white-card" style="display:flex; flex-direction:column; gap:8px;">
+              <h4>Tvoje dokumenty od učiteľa</h4>
+              ${myDocs
+                .map(
+                  (d) => `
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding-top:4px;">
+                    <span style="font-size:13px; font-weight:700;">${d.title}</span>
+                    <a class="doc-link-chip" href="${d.url}" target="_blank" rel="noopener noreferrer">Otvoriť &rarr;</a>
+                  </div>
+                `
+                )
+                .join("")}
+            </div>
+          `;
+        } else {
+          docsWrap.style.display = "none";
+          docsWrap.innerHTML = "";
+        }
+      }
     }
 
     /* ================= ADMIN FUNCTIONS ================= */
@@ -4001,9 +4151,8 @@
       } else if (tab === "lessons") {
         activateScreen("screen-admin-lessons", "admin");
         switchContentBuilderTab(appState.builderTab || "curriculum");
-      } else if (tab === "assignments") {
-        activateScreen("screen-admin-assignments", "admin");
-        renderAdminAssignments();
+      } else if (tab === "system") {
+        activateScreen("screen-admin-system", "admin");
       }
     }
 
@@ -4050,8 +4199,8 @@
             <div class="admin-kpi-lbl">Žiaci</div>
           </div>
           <div class="admin-kpi-box">
-            <div class="admin-kpi-val">${appState.lessons.filter((l) => !l.isReview).length}</div>
-            <div class="admin-kpi-lbl">Lekcie</div>
+            <div class="admin-kpi-val">${appState.studentDocuments.length}</div>
+            <div class="admin-kpi-lbl">Dokumenty</div>
           </div>
           <div class="admin-kpi-box">
             <div class="admin-kpi-val">${voicedCount}</div>
@@ -4077,12 +4226,13 @@
             .map((st) => {
               const lessonObj = appState.lessons.find((l) => l.id === st.currentLessonId);
               const pct = st.totalTasks ? Math.min(100, Math.round((st.completedCount / st.totalTasks) * 100)) : 0;
+              const docsCnt = appState.studentDocuments.filter((d) => d.studentId === st.id).length;
               return `
                 <div class="admin-card">
                   <div class="admin-card-row">
                     <div>
                       <div style="font-size:15px; font-weight:800;">${st.name}</div>
-                      <div style="font-size:12px; color:var(--muted);">${st.level} · ${lessonObj ? lessonObj.label : "Zatiaľ bez lekcie"}</div>
+                      <div style="font-size:12px; color:var(--muted);">${st.level} · ${lessonObj ? lessonObj.label : "Zatiaľ bez lekcie"} · ${docsCnt} dok.</div>
                       <div style="font-size:12px; font-weight:700; color:var(--text); margin-top:2px;">Heslo / kód: <span style="color:var(--green);">${st.code || "—"}</span></div>
                     </div>
                     <button type="button" class="admin-link-btn" onclick="openStudentDetail('${st.id}')">Detail &rsaquo;</button>
@@ -4117,7 +4267,7 @@
 
       const curLesson = appState.lessons.find((l) => l.id === st.currentLessonId) || appState.lessons[0];
       const pct = st.totalTasks ? Math.min(100, Math.round((st.completedCount / st.totalTasks) * 100)) : 0;
-      const stAssignments = appState.assignments.filter((a) => a.studentId === st.id);
+      const stDocs = appState.studentDocuments.filter((d) => d.studentId === st.id);
 
       const lessonOptionsHtml = appState.lessons
         .filter((l) => !l.isReview)
@@ -4128,11 +4278,39 @@
         })
         .join("");
 
+      const docsListHtml = stDocs.length
+        ? stDocs
+            .map(
+              (d) => `
+              <div style="background:var(--bg-warm); border:1px solid var(--border); border-radius:12px; padding:10px 12px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <div style="min-width:0;">
+                  <div style="font-size:13px; font-weight:800; color:var(--text);">${d.title}</div>
+                  <a class="teacher-link" style="margin:2px 0 0; font-size:12px; word-break:break-all;" href="${d.url}" target="_blank" rel="noopener noreferrer">${d.url}</a>
+                </div>
+                <button type="button" class="admin-mini-btn" style="color:var(--danger); flex-shrink:0;" onclick="deleteStudentDocument('${st.id}', '${d.id}')">Zmazať</button>
+              </div>
+            `
+            )
+            .join("")
+        : `<div style="font-size:12px; color:var(--muted);">Zatiaľ tu nie je pridaný žiadny dokument pre tohto žiaka.</div>`;
+
       document.getElementById("admin-student-detail-body").innerHTML = `
         <div class="profile-lime-card" style="padding:16px;">
-          <div style="font-size:20px; font-weight:900;">${st.name}</div>
-          <div style="font-size:12px; color:#3E4A20; font-weight:600;">${st.email || "Bez e-mailu"} · Používateľ: ${st.username} · ${liveXp} XP</div>
+          <div class="admin-card-row">
+            <div>
+              <div style="font-size:20px; font-weight:900;">${st.name}</div>
+              <div style="font-size:12px; color:#3E4A20; font-weight:600;">${st.email || "Bez e-mailu"} · Používateľ: ${st.username} · ${liveXp} XP</div>
+            </div>
+            <button type="button" class="admin-mini-btn" onclick="toggleStudentInfoEdit()">Upraviť údaje</button>
+          </div>
           <div style="margin-top:8px;"><span class="level-pill" style="background:#FFFFFF;">${st.level}</span></div>
+          <div id="detail-st-info-form" style="display:none; margin-top:10px; flex-direction:column; gap:8px;">
+            <input id="detail-st-name-input" class="input-box" type="text" value="${st.name}" placeholder="Meno a priezvisko" />
+            <input id="detail-st-user-input" class="input-box" type="text" value="${st.username}" placeholder="Používateľské meno" />
+            <input id="detail-st-email-input" class="input-box" type="email" value="${st.email || ""}" placeholder="E-mail žiaka" />
+            <input id="detail-st-note-input" class="input-box" type="text" value="${st.note || ""}" placeholder="Poznámka / plán" />
+            <button type="button" class="btn-green" onclick="updateStudentProfileInfo('${st.id}')">Uložiť údaje žiaka</button>
+          </div>
         </div>
 
         <div class="admin-card">
@@ -4155,21 +4333,22 @@
             <input id="detail-assign-note" class="input-box" type="text" placeholder="napr. Dokonči obe podlekcie pred ďalšou hodinou" />
           </div>
           <button type="button" class="btn-green" onclick="assignLessonFromDetail('${st.id}')">Prideliť lekciu žiakovi</button>
-          ${
-            stAssignments.length
-              ? stAssignments
-                  .map((a) => {
-                    const ls = appState.lessons.find((l) => l.id === a.lessonId);
-                    return `
-                      <div style="background:var(--bg-warm); border-radius:12px; padding:10px 12px;">
-                        <div style="font-size:13px; font-weight:800;">${st.name} &rarr; ${ls ? ls.label : "Lekcia"}</div>
-                        <div style="font-size:11px; color:var(--muted);">${a.note || "Lekcia pridelená a odomknutá."}</div>
-                      </div>
-                    `;
-                  })
-                  .join("")
-              : ""
-          }
+        </div>
+
+        <div class="admin-card" style="gap:10px;">
+          <div style="font-size:12px; font-weight:800; color:var(--muted); text-transform:uppercase;">Dokumenty žiaka (${stDocs.length})</div>
+          <div>
+            <label class="input-label" for="detail-doc-title">Čo je to za dokument</label>
+            <input id="detail-doc-title" class="input-box" type="text" placeholder="napr. Pracovný list – časy a členy" />
+          </div>
+          <div>
+            <label class="input-label" for="detail-doc-url">Odkaz / link na dokument</label>
+            <input id="detail-doc-url" class="input-box" type="url" placeholder="https://..." />
+          </div>
+          <button type="button" class="btn-green" onclick="addStudentDocument('${st.id}')">+ Pridať dokument žiakovi</button>
+          <div style="display:flex; flex-direction:column; gap:8px; margin-top:4px;">
+            ${docsListHtml}
+          </div>
         </div>
 
         <div class="admin-card">
@@ -4197,6 +4376,41 @@
       `;
 
       activateScreen("screen-admin-student-detail", "admin");
+    }
+
+    function addStudentDocument(studentId) {
+      const st = appState.students.find((s) => s.id === studentId);
+      const titleInp = document.getElementById("detail-doc-title");
+      const urlInp = document.getElementById("detail-doc-url");
+      if (!st || !titleInp || !urlInp) return;
+
+      const title = titleInp.value.trim();
+      const url = normalizeUrl(urlInp.value);
+      if (!title || !url) {
+        showToast("admin-toast-student-detail", "Zadaj názov dokumentu aj odkaz.");
+        return;
+      }
+
+      appState.studentDocuments.unshift({
+        id: `doc-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+        studentId: st.id,
+        title,
+        url,
+        createdAt: new Date().toISOString()
+      });
+
+      writeLocalDocs(appState.studentDocuments);
+      syncStudentDocumentsToSupabase();
+      openStudentDetail(studentId);
+      showToast("admin-toast-student-detail", `Dokument "${title}" bol pridaný pre ${st.name}.`);
+    }
+
+    function deleteStudentDocument(studentId, docId) {
+      appState.studentDocuments = appState.studentDocuments.filter((d) => d.id !== docId);
+      writeLocalDocs(appState.studentDocuments);
+      syncStudentDocumentsToSupabase();
+      openStudentDetail(studentId);
+      showToast("admin-toast-student-detail", "Dokument bol odstránený.");
     }
 
     function applyStudentAssignment(st, lessonId, note) {
@@ -4248,6 +4462,7 @@
 
       appState.students = appState.students.filter((s) => s.id !== studentId);
       appState.assignments = appState.assignments.filter((a) => a.studentId !== studentId);
+      appState.studentDocuments = appState.studentDocuments.filter((d) => d.studentId !== studentId);
       if (appState.user && appState.user.username === st.username) {
         appState.user = null;
       }
@@ -4257,6 +4472,30 @@
       renderLoginStudentChips();
       openAdminTab("students");
       showToast("admin-toast-students", `Žiak ${st.name} bol odstránený.`);
+    }
+
+    function toggleStudentInfoEdit() {
+      const f = document.getElementById("detail-st-info-form");
+      if (!f) return;
+      f.style.display = f.style.display === "none" ? "flex" : "none";
+    }
+
+    function updateStudentProfileInfo(studentId) {
+      const st = appState.students.find((s) => s.id === studentId);
+      if (!st) return;
+      const newName = document.getElementById("detail-st-name-input").value.trim();
+      const newUser = document.getElementById("detail-st-user-input").value.trim();
+      const newEmail = document.getElementById("detail-st-email-input").value.trim();
+      const newNote = document.getElementById("detail-st-note-input").value.trim();
+      if (!newName) return;
+      st.name = newName;
+      if (newUser) st.username = newUser;
+      st.email = newEmail;
+      st.note = newNote;
+      saveAppState(true);
+      renderLoginStudentChips();
+      openStudentDetail(studentId);
+      showToast("admin-toast-student-detail", `Údaje žiaka ${st.name} boli aktualizované.`);
     }
 
     function updateStudentPassword(studentId) {
@@ -4572,7 +4811,8 @@
                         <div style="font-size:11px; color:var(--muted);">${q.type === "choice" ? "Výber odpovede" : "Zloženie vety"} · Odpoveď: ${q.answer}</div>
                       </div>
                     </div>
-                    <div style="display:flex; gap:4px; align-items:center;">
+                    <div style="display:flex; gap:4px; align-items:center; flex-wrap:wrap; justify-content:flex-end;">
+                      <button type="button" class="admin-mini-btn" onclick="openQuestionForm(${globalIdx})">Upraviť</button>
                       <button type="button" class="admin-mini-btn" onclick="moveQuestion(${globalIdx}, -1)">&uarr;</button>
                       <button type="button" class="admin-mini-btn" onclick="moveQuestion(${globalIdx}, 1)">&darr;</button>
                       <button type="button" class="admin-mini-btn" style="color:var(--danger);" onclick="deleteQuestion(${globalIdx})">&times;</button>
@@ -4603,6 +4843,19 @@
       showToast("admin-toast-editor", "Hlavička lekcie uložená.");
     }
 
+    function deleteCurrentLesson() {
+      const l = appState.lessons.find((x) => x.id === appState.editingLessonId);
+      if (!l) return;
+      if (!confirm(`Naozaj chceš zmazať celú lekciu "${l.label}" aj s jej otázkami?`)) return;
+      appState.lessons = appState.lessons.filter((x) => x.id !== l.id);
+      delete appState.exerciseSets[l.id];
+      appState.assignments = appState.assignments.filter((a) => a.lessonId !== l.id);
+      appState.editingLessonId = null;
+      saveAppState(true);
+      openAdminTab("lessons");
+      showToast("admin-toast-lessons", `Lekcia "${l.label}" bola zmazaná.`);
+    }
+
     function addNewSublesson() {
       const name = prompt("Názov novej podlekcie:");
       if (!name || !name.trim()) return;
@@ -4613,6 +4866,44 @@
       appState.editingSublesson = name.trim();
       saveAppState(true);
       renderLessonEditor();
+    }
+
+    function renameCurrentSublesson() {
+      const l = appState.lessons.find((x) => x.id === appState.editingLessonId);
+      if (!l || !appState.editingSublesson) return;
+      const oldName = appState.editingSublesson;
+      const updated = prompt("Nový názov podlekcie:", oldName);
+      if (!updated || !updated.trim() || updated.trim() === oldName) return;
+      const newName = updated.trim();
+      l.sublessons = (l.sublessons || ["Základy"]).map((s) => (s === oldName ? newName : s));
+      (appState.exerciseSets[l.id] || []).forEach((q) => {
+        if ((q.sublesson || l.sublessons[0]) === oldName) q.sublesson = newName;
+      });
+      appState.editingSublesson = newName;
+      saveAppState(true);
+      renderLessonEditor();
+      showToast("admin-toast-editor", `Podlekcia bola premenovaná na "${newName}".`);
+    }
+
+    function deleteCurrentSublesson() {
+      const l = appState.lessons.find((x) => x.id === appState.editingLessonId);
+      if (!l || !appState.editingSublesson) return;
+      const subs = l.sublessons || ["Základy"];
+      if (subs.length <= 1) {
+        showToast("admin-toast-editor", "Lekcia musí mať aspoň jednu podlekciu.");
+        return;
+      }
+      const targetSub = appState.editingSublesson;
+      if (!confirm(`Zmazať podlekciu "${targetSub}"? Úlohy sa presunú do prvej podlekcie.`)) return;
+      l.sublessons = subs.filter((s) => s !== targetSub);
+      const fallbackSub = l.sublessons[0];
+      (appState.exerciseSets[l.id] || []).forEach((q) => {
+        if (q.sublesson === targetSub) q.sublesson = fallbackSub;
+      });
+      appState.editingSublesson = fallbackSub;
+      saveAppState(true);
+      renderLessonEditor();
+      showToast("admin-toast-editor", `Podlekcia "${targetSub}" bola zmazaná.`);
     }
 
     function selectEditorSublesson(sub) {
@@ -4638,10 +4929,27 @@
       renderLessonEditor();
     }
 
-    function openQuestionForm() {
+    function openQuestionForm(editIdx = null) {
       const l = appState.lessons.find((x) => x.id === appState.editingLessonId);
+      const list = l ? (appState.exerciseSets[l.id] || []) : [];
+      const existing = typeof editIdx === "number" && list[editIdx] ? list[editIdx] : null;
+      appState.editingQuestionIdx = existing ? editIdx : null;
+
+      document.getElementById("qform-main-title").textContent = existing ? "Upraviť otázku" : "Nová otázka";
+      document.getElementById("qform-submit-btn").textContent = existing ? "Uložiť zmeny otázky" : "Uložiť otázku";
       document.getElementById("qform-sub-label").textContent = `${l ? l.label : ""} · Podlekcia: ${appState.editingSublesson || "Základy"}`;
+
       document.getElementById("admin-question-form").reset();
+      if (existing) {
+        document.getElementById("q-type").value = existing.type || "choice";
+        document.getElementById("q-lang").value = existing.lang || "NEMČINA";
+        document.getElementById("q-source").value = existing.source || "";
+        document.getElementById("q-title").value = existing.title || "Vyber správny preklad";
+        document.getElementById("q-options").value = Array.isArray(existing.options) ? existing.options.join("; ") : "";
+        document.getElementById("q-words").value = Array.isArray(existing.words) ? existing.words.join(", ") : "";
+        document.getElementById("q-answer").value = existing.answer || "";
+        document.getElementById("q-tip").value = existing.tip || "";
+      }
       toggleQuestionTypeFields();
       activateScreen("screen-admin-question-form", "admin");
     }
@@ -4665,10 +4973,17 @@
 
       if (!source || !answer) return;
 
-      const newQ = {
-        id: `q_${Date.now()}`,
+      if (!Array.isArray(appState.exerciseSets[l.id])) {
+        appState.exerciseSets[l.id] = [];
+      }
+      const list = appState.exerciseSets[l.id];
+      const isEditing = appState.editingQuestionIdx !== null && Boolean(list[appState.editingQuestionIdx]);
+      const prevQ = isEditing ? list[appState.editingQuestionIdx] : null;
+
+      const updatedQ = {
+        id: prevQ && prevQ.id ? prevQ.id : `q_${Date.now()}`,
         type,
-        sublesson: appState.editingSublesson || (l.sublessons && l.sublessons[0]) || "Základy",
+        sublesson: (prevQ && prevQ.sublesson) || appState.editingSublesson || (l.sublessons && l.sublessons[0]) || "Základy",
         header: l.label.toUpperCase(),
         title,
         sub: type === "choice" ? "Ako to povieš?" : "Klikni na slová v správnom poradí",
@@ -4682,24 +4997,29 @@
       if (type === "choice") {
         const rawOpts = document.getElementById("q-options").value.trim();
         const opts = rawOpts
-          ? rawOpts.split(/[;|]/).map((s) => s.trim()).filter(Boolean)
+          ? rawOpts.split(/[;,|]/).map((s) => s.trim()).filter(Boolean)
           : [answer, "Alternatíva 1", "Alternatíva 2"];
         if (!opts.includes(answer)) opts.unshift(answer);
-        newQ.options = opts;
+        updatedQ.options = opts;
+        updatedQ.words = [];
       } else {
         const rawWords = document.getElementById("q-words").value.trim();
-        newQ.words = rawWords
+        updatedQ.words = rawWords
           ? rawWords.split(/[,\s]+/).map((s) => s.trim()).filter(Boolean)
           : answer.split(/\s+/);
+        updatedQ.options = [];
       }
 
-      if (!Array.isArray(appState.exerciseSets[l.id])) {
-        appState.exerciseSets[l.id] = [];
+      if (isEditing) {
+        list[appState.editingQuestionIdx] = updatedQ;
+      } else {
+        list.push(updatedQ);
       }
-      appState.exerciseSets[l.id].push(newQ);
+
+      appState.editingQuestionIdx = null;
       saveAppState(true);
       openAdminSub("screen-admin-lesson-editor");
-      showToast("admin-toast-editor", "Nová otázka bola pridaná.");
+      showToast("admin-toast-editor", isEditing ? "Zmeny v otázke boli uložené." : "Nová otázka bola pridaná.");
     });
 
     function renderAdminVocabList() {
@@ -4735,6 +5055,7 @@
                         </button>`
                       : ""
                   }
+                  <button type="button" class="admin-mini-btn" onclick="startEditVocab(${idx})">Upraviť</button>
                   <button type="button" class="admin-mini-btn" style="color:var(--danger);" onclick="deleteVocabItem(${idx})">Zmazať</button>
                 </div>
               </div>
@@ -4742,6 +5063,43 @@
           `;
         })
         .join("");
+    }
+
+    function startEditVocab(idx) {
+      const item = appState.vocabItems[idx];
+      if (!item) return;
+      appState.editingVocabIdx = idx;
+      appState.editingVocabOldAudioUrl = item.audioUrl || "";
+      appState.removeExistingVocabAudio = false;
+      if (pendingAudioPreviewUrl) {
+        URL.revokeObjectURL(pendingAudioPreviewUrl);
+        pendingAudioPreviewUrl = null;
+      }
+      pendingAudioBlob = null;
+
+      populateLevelSelect("nv-level", item.level || "A1");
+      populateChapterSelect("nv-level", "nv-chapter", item.chapterId || "");
+      document.getElementById("nv-art").value = item.article || "der";
+      document.getElementById("nv-word").value = item.word || "";
+      document.getElementById("nv-sk").value = item.sk || "";
+      document.getElementById("nv-ex").value = item.ex || "";
+
+      document.getElementById("btn-save-vocab").textContent = "Uložiť úpravu slovíčka";
+      document.getElementById("btn-cancel-vocab-edit").style.display = "inline-flex";
+      updateRecorderUi();
+      document.getElementById("admin-add-vocab-form").scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function cancelEditVocab() {
+      appState.editingVocabIdx = null;
+      appState.editingVocabOldAudioUrl = "";
+      appState.removeExistingVocabAudio = false;
+      clearPendingVoice();
+      document.getElementById("nv-word").value = "";
+      document.getElementById("nv-sk").value = "";
+      document.getElementById("nv-ex").value = "";
+      document.getElementById("btn-save-vocab").textContent = "+ Pridať slovíčko";
+      document.getElementById("btn-cancel-vocab-edit").style.display = "none";
     }
 
     document.getElementById("admin-add-vocab-form").addEventListener("submit", async (e) => {
@@ -4755,23 +5113,37 @@
       const ex = document.getElementById("nv-ex").value.trim() || `${article} ${word} (${sk})`;
       if (!word || !sk) return;
 
+      const isEditing = appState.editingVocabIdx !== null && Boolean(appState.vocabItems[appState.editingVocabIdx]);
+
       if (saveBtn) saveBtn.disabled = true;
       try {
-        let audioUrl = "";
+        let audioUrl = isEditing && !appState.removeExistingVocabAudio ? appState.editingVocabOldAudioUrl : "";
+
         if (pendingAudioBlob) {
+          if (isEditing && appState.editingVocabOldAudioUrl) {
+            await removeVoiceFileIfOwned(appState.editingVocabOldAudioUrl);
+          }
           audioUrl = await uploadVoiceBlobToSupabase(pendingAudioBlob, `${article}-${word}`);
+        } else if (isEditing && appState.removeExistingVocabAudio && appState.editingVocabOldAudioUrl) {
+          await removeVoiceFileIfOwned(appState.editingVocabOldAudioUrl);
+          audioUrl = "";
         }
 
-        appState.vocabItems.unshift({ level, chapterId, article, word, sk, ex, audioUrl });
-        clearPendingVoice();
-        document.getElementById("nv-word").value = "";
-        document.getElementById("nv-sk").value = "";
-        document.getElementById("nv-ex").value = "";
+        if (isEditing) {
+          appState.vocabItems[appState.editingVocabIdx] = { level, chapterId, article, word, sk, ex, audioUrl };
+        } else {
+          appState.vocabItems.unshift({ level, chapterId, article, word, sk, ex, audioUrl });
+        }
+
+        cancelEditVocab();
         populateLevelSelect("nv-level", level);
         populateChapterSelect("nv-level", "nv-chapter", chapterId);
         renderAdminVocabList();
         await syncAllToSupabase(true);
-        showToast("admin-toast-lessons", audioUrl ? "Slovíčko aj vlastný hlas boli uložené." : "Slovíčko bolo uložené (bez hlasu).");
+        showToast(
+          "admin-toast-lessons",
+          isEditing ? "Slovíčko bolo upravené." : (audioUrl ? "Slovíčko aj vlastný hlas boli uložené." : "Slovíčko bolo uložené (bez hlasu).")
+        );
       } catch (err) {
         showToast("admin-toast-lessons", `Chyba pri ukladaní: ${err.message}`);
       } finally {
@@ -4782,6 +5154,7 @@
     async function deleteVocabItem(idx) {
       const item = appState.vocabItems[idx];
       if (!item) return;
+      if (appState.editingVocabIdx === idx) cancelEditVocab();
       if (item.audioUrl) {
         await removeVoiceFileIfOwned(item.audioUrl);
       }
@@ -4800,7 +5173,10 @@
                 <div style="font-size:14px; font-weight:800;">${t.title}</div>
                 <div style="font-size:11px; color:var(--muted);">Cieľ: ${t.target} · Typ: ${t.action}</div>
               </div>
-              <button type="button" class="admin-mini-btn" style="color:var(--danger);" onclick="deleteCustomTask(${idx})">Zmazať</button>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="admin-mini-btn" onclick="startEditTask(${idx})">Upraviť</button>
+                <button type="button" class="admin-mini-btn" style="color:var(--danger);" onclick="deleteCustomTask(${idx})">Zmazať</button>
+              </div>
             </div>
           </div>
         `
@@ -4816,12 +5192,36 @@
                 <div style="font-size:14px; font-weight:800;">${m.title}</div>
                 <div style="font-size:11px; color:var(--muted);">${m.desc} · ${m.reward}</div>
               </div>
-              <button type="button" class="admin-mini-btn" style="color:var(--danger);" onclick="deleteCustomMission(${idx})">Zmazať</button>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="admin-mini-btn" onclick="startEditMission(${idx})">Upraviť</button>
+                <button type="button" class="admin-mini-btn" style="color:var(--danger);" onclick="deleteCustomMission(${idx})">Zmazať</button>
+              </div>
             </div>
           </div>
         `
         )
         .join("");
+    }
+
+    function startEditTask(idx) {
+      const t = appState.customTasks[idx];
+      if (!t) return;
+      appState.editingTaskIdx = idx;
+      document.getElementById("nt-title").value = t.title;
+      document.getElementById("nt-target").value = t.target;
+      document.getElementById("nt-action").value = t.action;
+      document.getElementById("task-form-heading").textContent = "Upraviť dennú úlohu";
+      document.getElementById("btn-save-task").textContent = "Uložiť úpravu úlohy";
+      document.getElementById("btn-cancel-task-edit").style.display = "inline-flex";
+    }
+
+    function cancelEditTask() {
+      appState.editingTaskIdx = null;
+      document.getElementById("admin-add-task-form").reset();
+      document.getElementById("nt-target").value = "5";
+      document.getElementById("task-form-heading").textContent = "Pridať dennú úlohu";
+      document.getElementById("btn-save-task").textContent = "+ Pridať dennú úlohu";
+      document.getElementById("btn-cancel-task-edit").style.display = "none";
     }
 
     document.getElementById("admin-add-task-form").addEventListener("submit", (e) => {
@@ -4830,18 +5230,48 @@
       const target = Math.max(1, Number(document.getElementById("nt-target").value) || 1);
       const action = document.getElementById("nt-action").value;
       if (!title) return;
-      appState.customTasks.push({ id: `task-${Date.now()}`, title, target, action });
+
+      const isEditing = appState.editingTaskIdx !== null && Boolean(appState.customTasks[appState.editingTaskIdx]);
+      if (isEditing) {
+        const existing = appState.customTasks[appState.editingTaskIdx];
+        appState.customTasks[appState.editingTaskIdx] = { ...existing, title, target, action };
+      } else {
+        appState.customTasks.push({ id: `task-${Date.now()}`, title, target, action });
+      }
+      cancelEditTask();
       saveAppState(true);
-      e.target.reset();
-      document.getElementById("nt-target").value = "5";
       renderAdminTasksAndMissions();
-      showToast("admin-toast-lessons", "Denná úloha bola pridaná.");
+      showToast("admin-toast-lessons", isEditing ? "Denná úloha bola upravená." : "Denná úloha bola pridaná.");
     });
 
     function deleteCustomTask(idx) {
+      if (appState.editingTaskIdx === idx) cancelEditTask();
       appState.customTasks.splice(idx, 1);
       saveAppState(true);
       renderAdminTasksAndMissions();
+    }
+
+    function startEditMission(idx) {
+      const m = appState.customMissions[idx];
+      if (!m) return;
+      appState.editingMissionIdx = idx;
+      document.getElementById("nm-title").value = m.title;
+      document.getElementById("nm-desc").value = m.desc;
+      document.getElementById("nm-max").value = m.targetCount;
+      document.getElementById("nm-reward").value = m.reward;
+      document.getElementById("mission-form-heading").textContent = "Upraviť misiu";
+      document.getElementById("btn-save-mission").textContent = "Uložiť úpravu misie";
+      document.getElementById("btn-cancel-mission-edit").style.display = "inline-flex";
+    }
+
+    function cancelEditMission() {
+      appState.editingMissionIdx = null;
+      document.getElementById("admin-add-mission-form").reset();
+      document.getElementById("nm-max").value = "3";
+      document.getElementById("nm-reward").value = "+30 XP";
+      document.getElementById("mission-form-heading").textContent = "Pridať misiu";
+      document.getElementById("btn-save-mission").textContent = "+ Pridať misiu";
+      document.getElementById("btn-cancel-mission-edit").style.display = "none";
     }
 
     document.getElementById("admin-add-mission-form").addEventListener("submit", (e) => {
@@ -4851,75 +5281,33 @@
       const targetCount = Math.max(1, Number(document.getElementById("nm-max").value) || 1);
       const reward = document.getElementById("nm-reward").value.trim() || "+30 XP";
       if (!title || !desc) return;
-      appState.customMissions.push({
-        id: `mis-${Date.now()}`,
-        title,
-        desc,
-        targetCount,
-        reward,
-        chapterId: appState.selectedChapterId || null
-      });
+
+      const isEditing = appState.editingMissionIdx !== null && Boolean(appState.customMissions[appState.editingMissionIdx]);
+      if (isEditing) {
+        const existing = appState.customMissions[appState.editingMissionIdx];
+        appState.customMissions[appState.editingMissionIdx] = { ...existing, title, desc, targetCount, reward };
+      } else {
+        appState.customMissions.push({
+          id: `mis-${Date.now()}`,
+          title,
+          desc,
+          targetCount,
+          reward,
+          chapterId: appState.selectedChapterId || null
+        });
+      }
+      cancelEditMission();
       saveAppState(true);
-      e.target.reset();
-      document.getElementById("nm-max").value = "3";
-      document.getElementById("nm-reward").value = "+30 XP";
       renderAdminTasksAndMissions();
-      showToast("admin-toast-lessons", "Misia bola pridaná.");
+      showToast("admin-toast-lessons", isEditing ? "Misia bola upravená." : "Misia bola pridaná.");
     });
 
     function deleteCustomMission(idx) {
+      if (appState.editingMissionIdx === idx) cancelEditMission();
       appState.customMissions.splice(idx, 1);
       saveAppState(true);
       renderAdminTasksAndMissions();
     }
-
-    function renderAdminAssignments() {
-      const stSel = document.getElementById("assign-student");
-      const lsSel = document.getElementById("assign-lesson");
-      document.getElementById("localhost-api-url").value = SUPABASE_URL;
-
-      stSel.innerHTML = appState.students
-        .map((s) => `<option value="${s.id}">${s.name} (${s.level})</option>`)
-        .join("");
-
-      lsSel.innerHTML = appState.lessons
-        .filter((l) => !l.isReview)
-        .map((l) => {
-          const ch = appState.chapters.find((c) => c.id === l.chapterId);
-          return `<option value="${l.id}">${l.level || "A1"}${ch ? ` · Kap. ${ch.number}` : ""} – ${l.label}</option>`;
-        })
-        .join("");
-
-      document.getElementById("admin-assignments-list").innerHTML = appState.assignments
-        .map((a) => {
-          const st = appState.students.find((s) => s.id === a.studentId);
-          const ls = appState.lessons.find((l) => l.id === a.lessonId);
-          return `
-            <div class="admin-card" style="padding:10px 14px;">
-              <div style="font-size:14px; font-weight:800;">${st ? st.name : "Žiak"} &rarr; ${ls ? ls.label : "Lekcia"}</div>
-              <div style="font-size:12px; color:var(--muted);">${a.note || "Odomknuté pre žiaka"}</div>
-            </div>
-          `;
-        })
-        .join("");
-    }
-
-    document.getElementById("admin-assign-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const studentId = document.getElementById("assign-student").value;
-      const lessonId = document.getElementById("assign-lesson").value;
-      const note = document.getElementById("assign-note").value.trim();
-
-      const st = appState.students.find((s) => s.id === studentId);
-      if (st) {
-        applyStudentAssignment(st, lessonId, note);
-      }
-
-      saveAppState(true);
-      document.getElementById("assign-note").value = "";
-      renderAdminAssignments();
-      showToast("admin-toast-assign", "Lekcia bola pridelená žiakovi.");
-    });
 
     renderLoginStudentChips();
 
