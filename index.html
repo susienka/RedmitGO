@@ -2667,6 +2667,7 @@
     }
 
     async function uploadVoiceBlobToSupabase(blob, wordText) {
+      if (!sb) throw new Error("Supabase klient nie je inicializovaný.");
       const ext = blob.type.includes("mp4") || blob.type.includes("aac") ? "m4a" : blob.type.includes("ogg") ? "ogg" : "webm";
       const safeSlug = String(wordText || "word")
         .toLowerCase()
@@ -2698,6 +2699,7 @@
     }
 
     async function removeVoiceFileIfOwned(url) {
+      if (!sb) return;
       const p = extractStoragePathFromUrl(url);
       if (!p) return;
       try {
@@ -2760,7 +2762,7 @@
     }
 
     async function syncStudentProgressToSupabase() {
-      if (!appState.user || !appState.user.studentId) return;
+      if (!sb || !appState.user || !appState.user.studentId) return;
       try {
         const { error } = await sb.from("student_progress").upsert({
           student_id: appState.user.studentId,
@@ -2793,7 +2795,7 @@
     }
 
     async function loadStudentProgressFromSupabase(studentId) {
-      if (!studentId) return;
+      if (!sb || !studentId) return;
       try {
         const { data, error } = await sb.from("student_progress").select("*").eq("student_id", studentId).maybeSingle();
         if (!error && data) {
@@ -2811,7 +2813,7 @@
 
     async function syncStudentDocumentsToSupabase() {
       writeLocalDocs(appState.studentDocuments);
-      if (!docsTableSupported) return;
+      if (!sb || !docsTableSupported) return false;
       try {
         const docRows = appState.studentDocuments.map((d) => ({
           id: d.id,
@@ -2828,12 +2830,12 @@
             if (msg.includes("does not exist") || msg.includes("schema cache") || msg.includes("42p01")) {
               docsTableSupported = false;
               supabaseWarning = "Dokumenty sú uložené lokálne; tabuľka student_documents nie je dostupná.";
-              return;
+              return false;
             }
-            if (msg.includes("permission denied") || msg.includes("42501")) {
+            if (msg.includes("permission denied") || msg.includes("42501") || msg.includes("row-level security")) {
               docsTableSupported = false;
-              supabaseWarning = "Dokumenty sú uložené lokálne; pre anonymné použitie chýba prístup k student_documents.";
-              return;
+              supabaseWarning = "Dokumenty sú uložené lokálne; pre anon kľúč chýba politika na student_documents.";
+              return false;
             }
             throw new Error(`student_documents: ${upErr.message}`);
           }
@@ -2841,17 +2843,6 @@
 
         const { data: dbDocs, error: selErr } = await sb.from("student_documents").select("id");
         if (selErr) {
-          const msg = String(selErr.message || "").toLowerCase();
-          if (msg.includes("does not exist") || msg.includes("schema cache") || msg.includes("42p01")) {
-            docsTableSupported = false;
-            supabaseWarning = "Dokumenty sú uložené lokálne; tabuľka student_documents nie je dostupná.";
-            return;
-          }
-          if (msg.includes("permission denied") || msg.includes("42501")) {
-            docsTableSupported = false;
-            supabaseWarning = "Dokumenty sú uložené lokálne; pre anonymné použitie chýba prístup k student_documents.";
-            return;
-          }
           throw new Error(`student_documents: ${selErr.message}`);
         }
 
@@ -2862,12 +2853,16 @@
             await sb.from("student_documents").delete().in("id", toDel);
           }
         }
+        supabaseWarning = "";
+        return true;
       } catch (e) {
         const msg = String(e.message || "").toLowerCase();
-        if (msg.includes("permission denied") || msg.includes("42501")) {
+        if (msg.includes("permission denied") || msg.includes("42501") || msg.includes("row-level security")) {
           docsTableSupported = false;
-          supabaseWarning = "Dokumenty sú uložené lokálne; pre anonymné použitie chýba prístup k student_documents.";
+          supabaseWarning = "Dokumenty sú uložené lokálne; pre anon kľúč chýba politika na student_documents.";
+          return false;
         }
+        throw e;
       }
     }
 
@@ -2877,6 +2872,7 @@
       const statusEl = document.getElementById("localhost-status-msg");
       try {
         if (!sb) throw new Error("Supabase knižnica sa nepodarilo načítať.");
+
         // 1. Chapters
         const chapRows = appState.chapters.map((c, idx) => ({
           id: c.id,
@@ -2983,8 +2979,15 @@
           checkSbError(await sb.from("questions").upsert(questionRows), "questions");
         }
 
-        // 4. Vocab items
-        checkSbError(await sb.from("vocab_items").delete().neq("id", 0), "vocab_items");
+        // 4. Vocab items (bezpečné prepísanie)
+        const { data: existingVocab, error: eVocSel } = await sb.from("vocab_items").select("id");
+        if (eVocSel) throw new Error(`vocab_items: ${eVocSel.message}`);
+        if (Array.isArray(existingVocab) && existingVocab.length) {
+          const idsToRemove = existingVocab.map((r) => r.id).filter((v) => v !== null && v !== undefined);
+          if (idsToRemove.length) {
+            checkSbError(await sb.from("vocab_items").delete().in("id", idsToRemove), "vocab_items");
+          }
+        }
         if (appState.vocabItems.length) {
           checkSbError(
             await sb.from("vocab_items").insert(
@@ -3102,12 +3105,13 @@
             if (msg.includes("does not exist") || msg.includes("schema cache") || msg.includes("42p01")) {
               docsTableSupported = false;
               supabaseWarning = "Dokumenty sú uložené lokálne; tabuľka student_documents nie je dostupná.";
-            } else if (msg.includes("permission denied") || msg.includes("42501")) {
+            } else if (msg.includes("permission denied") || msg.includes("42501") || msg.includes("row-level security")) {
               docsTableSupported = false;
-              supabaseWarning = "Dokumenty sú uložené lokálne; pre anonymné použitie chýba prístup k student_documents.";
+              supabaseWarning = "Dokumenty sú uložené lokálne; pre anon kľúč chýba politika na student_documents.";
             }
           } else if (Array.isArray(docRes.data)) {
             docsTableSupported = true;
+            supabaseWarning = "";
             appState.studentDocuments = docRes.data.map((d) => ({
               id: d.id,
               studentId: d.student_id,
@@ -4226,12 +4230,14 @@
       if (!st) return;
 
       let liveXp = 0;
-      try {
-        const { data: prog } = await sb.from("student_progress").select("*").eq("student_id", st.id).maybeSingle();
-        if (prog) {
-          liveXp = Number(prog.total_xp) || 0;
-        }
-      } catch (e) {}
+      if (sb) {
+        try {
+          const { data: prog } = await sb.from("student_progress").select("*").eq("student_id", st.id).maybeSingle();
+          if (prog) {
+            liveXp = Number(prog.total_xp) || 0;
+          }
+        } catch (e) {}
+      }
 
       const stDocs = appState.studentDocuments.filter((d) => d.studentId === st.id);
       const stAssigns = appState.assignments.filter((a) => a.studentId === st.id);
@@ -4356,19 +4362,17 @@
       writeLocalDocs(appState.studentDocuments);
 
       try {
-        const { error } = await sb.from("student_documents").upsert({
-          id: newDoc.id,
-          student_id: newDoc.studentId,
-          title: newDoc.title,
-          url: newDoc.url,
-          created_at: newDoc.createdAt
-        });
-        if (error) throw new Error(error.message);
+        const synced = await syncStudentDocumentsToSupabase();
         openStudentDetail(studentId);
-        showToast("admin-toast-student-detail", `Dokument "${title}" bol uložený pre ${st.name}.`);
+        showToast(
+          "admin-toast-student-detail",
+          synced
+            ? `Dokument "${title}" bol uložený do Supabase pre ${st.name}.`
+            : `Dokument "${title}" bol uložený lokálne pre ${st.name}.`
+        );
       } catch (err) {
         openStudentDetail(studentId);
-        showToast("admin-toast-student-detail", `Chyba databázy: ${err.message}`);
+        showToast("admin-toast-student-detail", `Dokument uložený lokálne; chyba Supabase: ${err.message}`);
       } finally {
         if (btn) btn.disabled = false;
       }
@@ -4378,13 +4382,15 @@
       appState.studentDocuments = appState.studentDocuments.filter((d) => d.id !== docId);
       writeLocalDocs(appState.studentDocuments);
       try {
-        const { error } = await sb.from("student_documents").delete().eq("id", docId);
-        if (error) throw new Error(error.message);
+        if (sb && docsTableSupported) {
+          const { error } = await sb.from("student_documents").delete().eq("id", docId);
+          if (error) throw new Error(error.message);
+        }
         openStudentDetail(studentId);
         showToast("admin-toast-student-detail", "Dokument bol odstránený.");
       } catch (err) {
         openStudentDetail(studentId);
-        showToast("admin-toast-student-detail", `Chyba databázy: ${err.message}`);
+        showToast("admin-toast-student-detail", `Odstránené lokálne; chyba Supabase: ${err.message}`);
       }
     }
 
@@ -4424,23 +4430,25 @@
       appState.assignments.unshift(newAssignment);
 
       try {
-        const { error: stErr } = await sb.from("students").update({
-          level: st.level,
-          current_chapter_id: st.currentChapterId || null,
-          current_lesson_id: st.currentLessonId,
-          completed_count: st.completedCount,
-          total_tasks: st.totalTasks
-        }).eq("id", st.id);
-        if (stErr) throw new Error(`students: ${stErr.message}`);
+        if (sb) {
+          const { error: stErr } = await sb.from("students").update({
+            level: st.level,
+            current_chapter_id: st.currentChapterId || null,
+            current_lesson_id: st.currentLessonId,
+            completed_count: st.completedCount,
+            total_tasks: st.totalTasks
+          }).eq("id", st.id);
+          if (stErr) throw new Error(`students: ${stErr.message}`);
 
-        const { error: asErr } = await sb.from("assignments").upsert({
-          id: newAssignment.id,
-          student_id: newAssignment.studentId,
-          lesson_id: newAssignment.lessonId,
-          note: newAssignment.note,
-          unlocked_now: newAssignment.unlockedNow
-        });
-        if (asErr) throw new Error(`assignments: ${asErr.message}`);
+          const { error: asErr } = await sb.from("assignments").upsert({
+            id: newAssignment.id,
+            student_id: newAssignment.studentId,
+            lesson_id: newAssignment.lessonId,
+            note: newAssignment.note,
+            unlocked_now: newAssignment.unlockedNow
+          });
+          if (asErr) throw new Error(`assignments: ${asErr.message}`);
+        }
 
         openStudentDetail(studentId);
         showToast("admin-toast-student-detail", `Lekcia "${ls ? ls.label : lessonId}" bola pridelená žiakovi ${st.name}.`);
@@ -4464,8 +4472,10 @@
       appState.selectedStudentId = null;
 
       try {
-        const { error } = await sb.from("students").delete().eq("id", studentId);
-        if (error) throw new Error(error.message);
+        if (sb) {
+          const { error } = await sb.from("students").delete().eq("id", studentId);
+          if (error) throw new Error(error.message);
+        }
         writeLocalDocs(appState.studentDocuments);
         renderLoginStudentChips();
         openAdminTab("students");
@@ -4497,13 +4507,15 @@
       st.note = newNote;
 
       try {
-        const { error } = await sb.from("students").update({
-          name: st.name,
-          username: st.username,
-          email: st.email,
-          note: st.note
-        }).eq("id", st.id);
-        if (error) throw new Error(error.message);
+        if (sb) {
+          const { error } = await sb.from("students").update({
+            name: st.name,
+            username: st.username,
+            email: st.email,
+            note: st.note
+          }).eq("id", st.id);
+          if (error) throw new Error(error.message);
+        }
         renderLoginStudentChips();
         openStudentDetail(studentId);
         showToast("admin-toast-student-detail", `Údaje žiaka ${st.name} boli aktualizované.`);
@@ -4522,10 +4534,12 @@
       st.code = val;
 
       try {
-        const { error } = await sb.from("students").update({
-          access_code: String(st.code)
-        }).eq("id", st.id);
-        if (error) throw new Error(error.message);
+        if (sb) {
+          const { error } = await sb.from("students").update({
+            access_code: String(st.code)
+          }).eq("id", st.id);
+          if (error) throw new Error(error.message);
+        }
         renderLoginStudentChips();
         openStudentDetail(studentId);
         showToast("admin-toast-student-detail", `Nové heslo pre ${st.name} bolo uložené.`);
@@ -4554,12 +4568,14 @@
       }
 
       try {
-        const { error } = await sb.from("students").update({
-          level: st.level,
-          current_chapter_id: st.currentChapterId || null,
-          current_lesson_id: st.currentLessonId || null
-        }).eq("id", st.id);
-        if (error) throw new Error(error.message);
+        if (sb) {
+          const { error } = await sb.from("students").update({
+            level: st.level,
+            current_chapter_id: st.currentChapterId || null,
+            current_lesson_id: st.currentLessonId || null
+          }).eq("id", st.id);
+          if (error) throw new Error(error.message);
+        }
         openStudentDetail(studentId);
         showToast("admin-toast-student-detail", `Úroveň žiaka bola zmenená na ${st.level}.`);
       } catch (err) {
