@@ -3284,6 +3284,8 @@
       <div id="profile-level-reward-wrap"></div>
 
       <div id="student-profile-docs-wrap" style="display:none; flex-direction:column; gap:8px;"></div>
+      <div id="profile-subscription-wrap"></div>
+      <div id="profile-password-wrap"></div>
 
       <div class="info-white-card">
         <h4>Tvoj učiteľ</h4>
@@ -3299,6 +3301,31 @@
 
       <button type="button" class="btn-soft" onclick="openInstallGuide()">Návod: pridať RedmitGO na plochu</button>
       <button type="button" class="btn-logout" onclick="logoutToLogin()">Odhlásiť sa</button>
+    </section>
+
+    <section id="screen-password-recovery" class="screen no-nav">
+      <div class="login-brand">
+        <div>
+          <div class="login-brand-head">Zmena hesla</div>
+          <div class="login-brand-sub">Najprv overíme tvoj e-mail.</div>
+        </div>
+      </div>
+      <div class="login-panel">
+        <h3 class="login-panel-title">Nastav nové heslo</h3>
+        <p class="input-helper">Odkaz na zmenu hesla bol overený. Zadaj nové heslo.</p>
+        <form id="password-recovery-form" class="login-form" onsubmit="submitPasswordRecovery(event)">
+          <div>
+            <label class="input-label" for="recovery-new-password">Nové heslo</label>
+            <input id="recovery-new-password" class="input-box" type="password" autocomplete="new-password" minlength="6" required />
+          </div>
+          <div>
+            <label class="input-label" for="recovery-confirm-password">Potvrď nové heslo</label>
+            <input id="recovery-confirm-password" class="input-box" type="password" autocomplete="new-password" minlength="6" required />
+          </div>
+          <div id="password-recovery-message" class="auth-message" role="status" aria-live="polite" hidden></div>
+          <button type="submit" class="btn-green">Uložiť nové heslo</button>
+        </form>
+      </div>
     </section>
 
     <!-- ADMIN: MOJI ŽIACI -->
@@ -3713,7 +3740,15 @@
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
 
-    const ADMIN_CODE = "1111";
+    let passwordRecoveryVerified = false;
+    if (sb) {
+      sb.auth.onAuthStateChange((event) => {
+        if (event === "PASSWORD_RECOVERY") {
+          passwordRecoveryVerified = true;
+          activateScreen("screen-password-recovery", null);
+        }
+      });
+    }
 
     // =========================================================================
     // === TU UPRAVUJES ULOHY A MISIE V KODE (NIE V ADMIN PANELI) ===
@@ -3947,6 +3982,7 @@
 
     const appState = {
       isAdmin: false,
+      adminAuthUserId: null,
       user: null,
       totalXp: 0,
       levelRewardSeen: false,
@@ -5289,6 +5325,7 @@
       else appState.students.push(student);
 
       appState.isAdmin = false;
+      appState.adminAuthUserId = null;
       appState.user = {
         studentId: student.id,
         username: student.username,
@@ -5320,6 +5357,47 @@
       activateScreen("screen-welcome", null);
     }
 
+    function completeAdminLogin(authUser) {
+      appState.user = null;
+      appState.isAdmin = true;
+      appState.adminAuthUserId = authUser.id;
+      openAdminTab("students");
+    }
+
+    async function completeAuthenticatedLogin(authUser) {
+      let adminCheckError = null;
+      try {
+        const { data: adminEntry, error: adminError } = await sb
+          .from("admin_users")
+          .select("auth_user_id")
+          .eq("auth_user_id", authUser.id)
+          .eq("is_active", true)
+          .maybeSingle();
+        if (adminError) throw new Error(adminError.message);
+        if (adminEntry) {
+          completeAdminLogin(authUser);
+          return;
+        }
+      } catch (error) {
+        adminCheckError = error;
+      }
+
+      const { data: profile, error: profileError } = await sb
+        .from("students")
+        .select("*")
+        .eq("auth_user_id", authUser.id)
+        .maybeSingle();
+      if (profileError) throw new Error(`Profil sa nepodarilo načítať: ${profileError.message}`);
+      if (!profile) {
+        if (adminCheckError) {
+          throw new Error(`Admin oprávnenie sa nepodarilo overiť: ${adminCheckError.message}. Skontroluj tabuľku public.admin_users.`);
+        }
+        throw new Error("K účtu sa nenašiel profil ani aktívne admin oprávnenie.");
+      }
+
+      await completeStudentLogin(profile);
+    }
+
     document.getElementById("email-login-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       persistRememberedLoginEmail();
@@ -5335,15 +5413,7 @@
         if (error) throw new Error(error.message);
         if (!data.user) throw new Error("Účet sa nepodarilo načítať. Skús to znova.");
 
-        const { data: profile, error: profileError } = await sb
-          .from("students")
-          .select("*")
-          .eq("auth_user_id", data.user.id)
-          .maybeSingle();
-        if (profileError) throw new Error(`Profil sa nepodarilo načítať: ${profileError.message}`);
-        if (!profile) throw new Error("K účtu sa nenašiel profil. Skús kontaktovať učiteľa.");
-
-        await completeStudentLogin(profile);
+        await completeAuthenticatedLogin(data.user);
       } catch (error) {
         setAuthMessage("email-login-message", getEmailLoginErrorMessage(error), "error");
       }
@@ -5397,13 +5467,6 @@
       const codeVal = document.getElementById("login-code").value.trim();
       const err = document.getElementById("login-error");
 
-      if (codeVal === ADMIN_CODE) {
-        err.style.display = "none";
-        appState.isAdmin = true;
-        openAdminTab("students");
-        return;
-      }
-
       const lower = nameVal.toLowerCase();
       if (lower === "katarina" || lower === "katarína") {
         err.style.display = "none";
@@ -5441,19 +5504,13 @@
 
     async function restoreRegisteredSession() {
       if (!sb) return;
+      if (passwordRecoveryVerified) return;
       try {
         const { data, error } = await sb.auth.getSession();
         if (error) throw new Error(error.message);
         if (!data.session?.user) return;
 
-        const { data: profile, error: profileError } = await sb
-          .from("students")
-          .select("*")
-          .eq("auth_user_id", data.session.user.id)
-          .maybeSingle();
-        if (profileError) throw new Error(profileError.message);
-        if (!profile) throw new Error("Prihlásenému účtu chýba profil v tabuľke students.");
-        await completeStudentLogin(profile);
+        await completeAuthenticatedLogin(data.session.user);
       } catch (error) {
         setAuthMessage("email-login-message", `Reláciu sa nepodarilo obnoviť: ${error.message}`, "error");
       }
@@ -5476,6 +5533,7 @@
       }
       appState.user = null;
       appState.isAdmin = false;
+      appState.adminAuthUserId = null;
       appState.activeLessonIdForStudent = null;
       document.getElementById("login-name").value = "";
       document.getElementById("login-code").value = "";
@@ -6143,6 +6201,145 @@
         .join("");
     }
 
+    function renderProfileSubscription() {
+      const user = appState.user;
+      const isTeacherStudent = user && user.accountType === "teacher_student";
+      const isFullAccess = hasFullAccess(user);
+      const planLabel = isTeacherStudent
+        ? "Žiak učiteľa – v cene hodín"
+        : isFullAccess
+          ? "Plný prístup – 6,99 €/mes."
+          : "A1 Free";
+      const activationDisabled = isTeacherStudent || isFullAccess;
+      const managementDisabled = isTeacherStudent || !isFullAccess;
+
+      document.getElementById("profile-subscription-wrap").innerHTML = `
+        <div class="info-white-card" style="display:flex; flex-direction:column; gap:9px;">
+          <h4>Správa predplatného</h4>
+          <p style="margin:0;"><strong>Aktuálny plán:</strong> ${planLabel}</p>
+          <p style="margin:0;">Stripe sa dopojí neskôr. Zatiaľ sa neúčtujú reálne platby ani nemení plán.</p>
+          <button type="button" class="plan-change-btn" onclick="showSubscriptionPlaceholder('activate')" ${activationDisabled ? "disabled" : ""}>Aktivovať Plný prístup</button>
+          <button type="button" class="btn-soft" style="width:100%;" onclick="showSubscriptionPlaceholder('manage')" ${managementDisabled ? "disabled" : ""}>Spravovať predplatné</button>
+          <button type="button" class="btn-soft" style="width:100%;" onclick="showSubscriptionPlaceholder('cancel')" ${managementDisabled ? "disabled" : ""}>Zrušiť predplatné</button>
+          <div id="profile-subscription-message" class="auth-message" role="status" aria-live="polite" hidden></div>
+        </div>
+      `;
+    }
+
+    function showSubscriptionPlaceholder(action) {
+      const actionLabel = {
+        activate: "aktivácia",
+        manage: "správa",
+        cancel: "zrušenie"
+      }[action];
+      if (!actionLabel) return;
+      setAuthMessage(
+        "profile-subscription-message",
+        `Po dopojení Stripe bude dostupná ${actionLabel} predplatného. Zatiaľ sa nevykonala žiadna platba ani zmena.`,
+        "info"
+      );
+    }
+
+    function renderProfilePasswordCard() {
+      const wrap = document.getElementById("profile-password-wrap");
+      if (!appState.user || appState.user.accountType === "teacher_student") {
+        wrap.innerHTML = "";
+        return;
+      }
+
+      const email = escapeHtml(appState.user.email || "");
+      wrap.innerHTML = `
+        <div class="info-white-card" style="display:flex; flex-direction:column; gap:9px;">
+          <h4>Zmena hesla</h4>
+          <p style="margin:0;">Na e-mail ${email || "priradený k účtu"} pošleme overovací odkaz. Nové heslo nastavíš po jeho otvorení.</p>
+          <button id="profile-password-reset-button" type="button" class="btn-soft" onclick="sendPasswordResetEmail()">Odoslať overovací odkaz</button>
+          <div id="profile-password-message" class="auth-message" role="status" aria-live="polite" hidden></div>
+        </div>
+      `;
+    }
+
+    async function sendPasswordResetEmail() {
+      const button = document.getElementById("profile-password-reset-button");
+      if (!button || !appState.user || appState.user.accountType === "teacher_student") return;
+      if (!sb) {
+        setAuthMessage("profile-password-message", "Zmena hesla momentálne nie je dostupná. Skús to neskôr.", "error");
+        return;
+      }
+      button.disabled = true;
+      try {
+        const { data, error: userError } = await sb.auth.getUser();
+        if (userError) throw new Error(userError.message);
+        if (!data.user || data.user.id !== appState.user.authUserId) {
+          throw new Error("Prihlásený účet sa nepodarilo overiť. Odhlás sa a prihlás znova.");
+        }
+        if (!data.user.email) throw new Error("K účtu nie je priradený e-mail.");
+
+        const redirectUrl = new URL(window.location.href);
+        redirectUrl.search = "";
+        redirectUrl.hash = "";
+        const { error } = await sb.auth.resetPasswordForEmail(data.user.email, {
+          redirectTo: redirectUrl.toString()
+        });
+        if (error) throw new Error(error.message);
+        setAuthMessage(
+          "profile-password-message",
+          `Overovací odkaz bol odoslaný na ${data.user.email}. Otvor ho v tomto zariadení a nastav si nové heslo.`,
+          "success"
+        );
+      } catch (error) {
+        setAuthMessage("profile-password-message", `Odkaz na zmenu hesla sa nepodarilo odoslať: ${error.message}`, "error");
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    async function submitPasswordRecovery(event) {
+      event.preventDefault();
+      const password = document.getElementById("recovery-new-password").value;
+      const confirmation = document.getElementById("recovery-confirm-password").value;
+      if (password !== confirmation) {
+        setAuthMessage("password-recovery-message", "Zadané heslá sa nezhodujú.", "error");
+        return;
+      }
+      if (!sb) {
+        setAuthMessage("password-recovery-message", "Zmena hesla momentálne nie je dostupná. Skús to neskôr.", "error");
+        return;
+      }
+      if (!passwordRecoveryVerified) {
+        setAuthMessage("password-recovery-message", "Najprv otvor overovací odkaz, ktorý ti prišiel e-mailom.", "error");
+        return;
+      }
+
+      let passwordChanged = false;
+      try {
+        const { data: sessionData, error: sessionError } = await sb.auth.getSession();
+        if (sessionError) throw new Error(sessionError.message);
+        if (!sessionData.session?.user) throw new Error("Overovací odkaz už nie je platný. Požiadaj o nový.");
+
+        const { error: updateError } = await sb.auth.updateUser({ password });
+        if (updateError) throw new Error(updateError.message);
+        passwordChanged = true;
+        passwordRecoveryVerified = false;
+
+        const { data: profile, error: profileError } = await sb
+          .from("students")
+          .select("*")
+          .eq("auth_user_id", sessionData.session.user.id)
+          .maybeSingle();
+        if (profileError) throw new Error(`Heslo sa zmenilo, ale profil sa nepodarilo načítať: ${profileError.message}`);
+        if (!profile) throw new Error("Heslo sa zmenilo, ale k účtu sa nenašiel profil v tabuľke students.");
+
+        await completeStudentLogin(profile);
+        openTab("profile");
+        setAuthMessage("profile-password-message", "Heslo bolo úspešne zmenené.", "success");
+      } catch (error) {
+        const message = passwordChanged
+          ? `Heslo bolo zmenené, ale prihlásenie do aplikácie sa nepodarilo dokončiť: ${error.message}`
+          : `Heslo sa nepodarilo zmeniť: ${error.message}`;
+        setAuthMessage("password-recovery-message", message, passwordChanged ? "success" : "error");
+      }
+    }
+
     function renderProfileScreen() {
       const name = appState.user ? appState.user.displayName : "Katarína";
       const curObj = getCurrentLessonObj();
@@ -6160,6 +6357,8 @@
       document.getElementById("profile-active-chapter-sub").textContent = `${lvl} / Kapitola ${chapNum}${chap ? ` · ${chap.title}` : ""}`;
       renderXpLevelCard("profile");
       document.getElementById("profile-level-reward-wrap").innerHTML = getLevelRewardCardHtml();
+      renderProfileSubscription();
+      renderProfilePasswordCard();
 
       const docsWrap = document.getElementById("student-profile-docs-wrap");
       if (docsWrap) {
