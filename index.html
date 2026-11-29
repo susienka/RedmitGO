@@ -1535,6 +1535,33 @@
       color: var(--ok);
     }
 
+    .remember-credentials {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.4;
+      cursor: pointer;
+    }
+
+    .remember-credentials input {
+      width: 17px;
+      height: 17px;
+      flex: 0 0 auto;
+      margin: 1px 0 0;
+      accent-color: var(--green);
+    }
+
+    .remember-credentials small {
+      display: block;
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 500;
+    }
+
     .login-form {
       display: flex;
       flex-direction: column;
@@ -2377,6 +2404,10 @@
             <label class="input-label" for="auth-login-password">Heslo</label>
             <input id="auth-login-password" class="input-box" type="password" placeholder="Zadaj heslo" autocomplete="current-password" required />
           </div>
+          <label class="remember-credentials" for="remember-login">
+            <input id="remember-login" type="checkbox" checked />
+            <span>Zapamätať si prihlasovacie údaje<small>Zapamätá sa iba e-mail; heslo neukladáme.</small></span>
+          </label>
           <div id="email-login-message" class="auth-message" role="status" aria-live="polite" hidden></div>
           <button type="submit" class="btn-green">Prihlásiť sa &rarr;</button>
         </form>
@@ -3182,6 +3213,7 @@
     const SUPABASE_ANON_KEY = "sb_publishable_0eCKpnJR8oOa1jbTHFb35w_qGDvBf9b";
     const AUDIO_BUCKET = "vocab-audio";
     const DOCS_STORAGE_KEY = "redmit_student_docs_v1";
+    const REMEMBERED_LOGIN_EMAIL_KEY = "redmitgo_remembered_login_email_v1";
     const sb = window.supabase
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
@@ -4456,6 +4488,48 @@
       element.hidden = false;
     }
 
+    function getEmailLoginErrorMessage(error) {
+      const errorMessage = String(error.message || error);
+      const normalizedError = errorMessage.toLowerCase().replace(/[_-]+/g, " ");
+      const confirmationRequired =
+        normalizedError.includes("email not confirmed") ||
+        normalizedError.includes("email not verified") ||
+        normalizedError.includes("email confirmation required");
+      return confirmationRequired
+        ? "Tento e-mail ešte nie je potvrdený. Otvor potvrdzovací odkaz z e-mailu a potom sa prihlás."
+        : `Prihlásenie sa nepodarilo: ${errorMessage}`;
+    }
+
+    function persistRememberedLoginEmail() {
+      const emailInput = document.getElementById("auth-login-email");
+      const rememberCheckbox = document.getElementById("remember-login");
+      try {
+        if (!rememberCheckbox.checked || !emailInput.value.trim()) {
+          localStorage.removeItem(REMEMBERED_LOGIN_EMAIL_KEY);
+          return true;
+        }
+        localStorage.setItem(REMEMBERED_LOGIN_EMAIL_KEY, emailInput.value.trim());
+        return true;
+      } catch (error) {
+        setAuthMessage("email-login-message", "E-mail sa nepodarilo uložiť v tomto prehliadači.", "error");
+        return false;
+      }
+    }
+
+    function initializeRememberedLoginEmail() {
+      const emailInput = document.getElementById("auth-login-email");
+      const rememberCheckbox = document.getElementById("remember-login");
+      try {
+        emailInput.value = localStorage.getItem(REMEMBERED_LOGIN_EMAIL_KEY) || "";
+      } catch (error) {
+        setAuthMessage("email-login-message", "Uložený e-mail sa nepodarilo načítať z tohto prehliadača.", "error");
+      }
+      rememberCheckbox.addEventListener("change", persistRememberedLoginEmail);
+      emailInput.addEventListener("change", persistRememberedLoginEmail);
+    }
+
+    initializeRememberedLoginEmail();
+
     async function completeStudentLogin(row) {
       const student = normalizeStudentRow(row);
       const existingIndex = appState.students.findIndex((item) => item.id === student.id);
@@ -4496,6 +4570,7 @@
 
     document.getElementById("email-login-form").addEventListener("submit", async (e) => {
       e.preventDefault();
+      persistRememberedLoginEmail();
       if (!sb) {
         setAuthMessage("email-login-message", "Prihlásenie momentálne nie je dostupné. Skús to neskôr.", "error");
         return;
@@ -4518,7 +4593,7 @@
 
         await completeStudentLogin(profile);
       } catch (error) {
-        setAuthMessage("email-login-message", `Prihlásenie sa nepodarilo: ${error.message}`, "error");
+        setAuthMessage("email-login-message", getEmailLoginErrorMessage(error), "error");
       }
     });
 
@@ -4652,7 +4727,9 @@
       document.getElementById("login-name").value = "";
       document.getElementById("login-code").value = "";
       document.getElementById("login-error").style.display = "none";
-      document.getElementById("auth-login-email").value = "";
+      if (!document.getElementById("remember-login").checked) {
+        document.getElementById("auth-login-email").value = "";
+      }
       document.getElementById("auth-login-password").value = "";
       setAuthMode("login");
       activateScreen("screen-login", null);
