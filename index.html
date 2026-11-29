@@ -106,6 +106,10 @@
       color: var(--text);
     }
 
+    #exercise-empty-state[hidden] {
+      display: none;
+    }
+
     .preparing-state h3,
     .preparing-state p {
       margin: 0;
@@ -918,6 +922,33 @@
       color: var(--muted);
       line-height: 1.3;
       margin-top: 2px;
+    }
+
+    .vocab-practice-btn {
+      margin-top: 8px;
+      padding: 7px 9px;
+      border: 1px solid rgba(54, 104, 58, 0.18);
+      border-radius: 10px;
+      background: #FFFFFF;
+      color: var(--green-dark);
+      font: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .vocab-practice-btn:disabled {
+      border-color: #D7E4C5;
+      background: #EDF5E0;
+      color: var(--green);
+      cursor: default;
+    }
+
+    .vocab-practice-status {
+      margin: 8px 0 0;
+      color: var(--danger);
+      font-size: 12px;
+      line-height: 1.4;
     }
 
     .voice-recorder-box {
@@ -2265,6 +2296,18 @@
       margin-bottom: 10px;
     }
 
+    #editor-questions-list,
+    #bulk-question-list {
+      max-height: 360px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding-right: 4px;
+    }
+
+    #bulk-question-list {
+      max-height: 420px;
+    }
+
     .bulk-question-row {
       display: flex;
       flex-direction: column;
@@ -2998,6 +3041,7 @@
         <button type="button" class="art-pill pill-das" data-art="das" onclick="pickVocabArt('das', this)">das</button>
       </div>
 
+      <p id="vocab-practice-status" class="vocab-practice-status" role="status" aria-live="polite" hidden></p>
       <div id="vocab-cards-container" class="vocab-cards-grid"></div>
     </section>
 
@@ -3712,6 +3756,86 @@
       return `${y}-${m}-${day}`;
     }
 
+    function normalizeMissionProgress(value) {
+      if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+      const entries = Object.entries(value)
+        .filter(([day, state]) =>
+          /^\d{4}-\d{2}-\d{2}$/.test(day) &&
+          state &&
+          typeof state === "object" &&
+          !Array.isArray(state)
+        )
+        .sort(([a], [b]) => a.localeCompare(b))
+        .slice(-30);
+      return Object.fromEntries(entries.map(([day, state]) => [
+        day,
+        {
+          vocabItemKeys: Array.isArray(state.vocabItemKeys)
+            ? [...new Set(state.vocabItemKeys.filter((key) => typeof key === "string"))]
+            : [],
+          claimedMissionIds: Array.isArray(state.claimedMissionIds)
+            ? [...new Set(state.claimedMissionIds.filter((id) => typeof id === "string"))]
+            : []
+        }
+      ]));
+    }
+
+    function mergeMissionProgress(primary, secondary) {
+      const merged = normalizeMissionProgress(primary);
+      Object.entries(normalizeMissionProgress(secondary)).forEach(([day, state]) => {
+        const current = merged[day] || { vocabItemKeys: [], claimedMissionIds: [] };
+        merged[day] = {
+          vocabItemKeys: [...new Set([...current.vocabItemKeys, ...state.vocabItemKeys])],
+          claimedMissionIds: [...new Set([...current.claimedMissionIds, ...state.claimedMissionIds])]
+        };
+      });
+      return normalizeMissionProgress(merged);
+    }
+
+    function getMissionProgressStorageKey() {
+      const studentId = appState.user && appState.user.studentId
+        ? appState.user.studentId
+        : "guest";
+      return `redmitgo-mission-progress-${studentId}`;
+    }
+
+    function readLocalMissionProgress() {
+      try {
+        const stored = JSON.parse(localStorage.getItem(getMissionProgressStorageKey()) || "{}");
+        return normalizeMissionProgress(stored);
+      } catch (error) {
+        console.warn("Miestny pokrok misií sa nepodarilo načítať.", error);
+        return {};
+      }
+    }
+
+    function writeLocalMissionProgress() {
+      appState.missionProgress = normalizeMissionProgress(appState.missionProgress);
+      try {
+        localStorage.setItem(getMissionProgressStorageKey(), JSON.stringify(appState.missionProgress));
+        return true;
+      } catch (error) {
+        console.warn("Miestny pokrok misií sa nepodarilo uložiť.", error);
+        return false;
+      }
+    }
+
+    function getTodayMissionProgress() {
+      const today = dateStr();
+      if (!appState.missionProgress[today]) {
+        appState.missionProgress[today] = { vocabItemKeys: [], claimedMissionIds: [] };
+      }
+      return appState.missionProgress[today];
+    }
+
+    function getTodayVocabPracticeCount() {
+      return getTodayMissionProgress().vocabItemKeys.length;
+    }
+
+    function isMissionClaimedToday(missionId) {
+      return getTodayMissionProgress().claimedMissionIds.includes(missionId);
+    }
+
     function weekMonday(d = new Date()) {
       const c = new Date(d.getFullYear(), d.getMonth(), d.getDate());
       const wd = c.getDay();
@@ -3775,6 +3899,7 @@
       vocabReviewedCount: 0,
       audioPlayedCount: 0,
       exercisesCompletedCount: 0,
+      missionProgress: {},
       levels: DEFAULT_LEVELS.slice(),
       chapters: DEFAULT_CHAPTERS.slice(),
       selectedLevel: "A1",
@@ -4039,14 +4164,37 @@
       }
     }
 
+    function toSupabaseQuestionRow(lessonId, question, sortOrder) {
+      const questionId = question.id || `${lessonId}_q_${sortOrder}`;
+      question.id = questionId;
+      return {
+        id: questionId,
+        lesson_id: lessonId,
+        sublesson: question.sublesson || "Základy",
+        q_type: question.type || "choice",
+        header: question.header || "",
+        title: question.title || "Vyber správny preklad",
+        subtitle: question.sub || "",
+        lang: question.lang || "NEMČINA",
+        source_text: question.source || "",
+        topic: question.topic || "",
+        options: Array.isArray(question.options) ? question.options : [],
+        words: Array.isArray(question.words) ? question.words : [],
+        correct_answer: question.answer || "",
+        tip: question.tip || "",
+        sort_order: sortOrder
+      };
+    }
+
     async function syncStudentProgressToSupabase() {
-      if (!appState.user || !appState.user.studentId) return;
+      if (!sb || !appState.user || !appState.user.studentId) return false;
       try {
         const { error } = await sb.from("student_progress").upsert({
           student_id: appState.user.studentId,
           total_xp: appState.totalXp,
           level_reward_seen: appState.levelRewardSeen,
           level_reward_claimed: appState.levelRewardClaimed,
+          mission_progress: appState.missionProgress,
           daily_goal: appState.dailyGoal,
           hearts: appState.hearts,
           completed_lessons: appState.completedLessons,
@@ -4071,14 +4219,23 @@
             completed_count: st.completedCount
           }).eq("id", st.id);
         }
-      } catch (e) {}
+        return true;
+      } catch (error) {
+        console.error("Pokrok používateľa sa nepodarilo uložiť do Supabase.", error);
+        return false;
+      }
     }
 
     async function loadStudentProgressFromSupabase(studentId) {
       if (!studentId) return;
+      appState.missionProgress = readLocalMissionProgress();
+      let shouldSyncMissionProgress = false;
       try {
         const { data, error } = await sb.from("student_progress").select("*").eq("student_id", studentId).maybeSingle();
-        if (!error && data) {
+        if (error) throw new Error(error.message);
+        if (data) {
+          const remoteMissionProgress = normalizeMissionProgress(data.mission_progress);
+          const localMissionProgress = appState.missionProgress;
           appState.totalXp = Number(data.total_xp) || 0;
           appState.levelRewardSeen = data.level_reward_seen === true;
           appState.levelRewardClaimed = data.level_reward_claimed === true;
@@ -4086,14 +4243,31 @@
           appState.hearts = typeof data.hearts === "number" ? data.hearts : 5;
           appState.completedLessons = Array.isArray(data.completed_lessons) ? data.completed_lessons : [];
           appState.xpByDate = data.xp_by_date && typeof data.xp_by_date === "object" ? data.xp_by_date : {};
+          Object.entries(localMissionProgress).forEach(([day, localState]) => {
+            const remoteClaims = remoteMissionProgress[day]?.claimedMissionIds || [];
+            localState.claimedMissionIds.forEach((missionId) => {
+              if (missionId === "m5" && !remoteClaims.includes(missionId)) {
+                appState.totalXp += 30;
+                appState.xpByDate[day] = (Number(appState.xpByDate[day]) || 0) + 30;
+              }
+            });
+          });
+          appState.missionProgress = mergeMissionProgress(remoteMissionProgress, localMissionProgress);
+          shouldSyncMissionProgress =
+            JSON.stringify(appState.missionProgress) !== JSON.stringify(remoteMissionProgress);
           appState.vocabReviewedCount = Number(data.vocab_reviewed_count) || 0;
           appState.audioPlayedCount = Number(data.audio_played_count) || 0;
           appState.exercisesCompletedCount = Number(data.exercises_completed_count) || 0;
+        } else {
+          shouldSyncMissionProgress = Object.keys(appState.missionProgress).length > 0;
         }
         readLocalLevelRewardState();
       } catch (e) {
         readLocalLevelRewardState();
+        appState.missionProgress = mergeMissionProgress(appState.missionProgress, readLocalMissionProgress());
       }
+      writeLocalMissionProgress();
+      if (shouldSyncMissionProgress) await syncStudentProgressToSupabase();
     }
 
     async function syncStudentDocumentsToSupabase() {
@@ -4235,25 +4409,7 @@
           if (!validLessonSet.has(lessonId)) return;
           const qs = appState.exerciseSets[lessonId] || [];
           qs.forEach((q, idx) => {
-            const qId = q.id || `${lessonId}_q_${idx}`;
-            q.id = qId;
-            questionRows.push({
-              id: qId,
-              lesson_id: lessonId,
-              sublesson: q.sublesson || "Základy",
-              q_type: q.type || "choice",
-              header: q.header || "",
-              title: q.title || "Vyber správny preklad",
-              subtitle: q.sub || "",
-              lang: q.lang || "NEMČINA",
-              source_text: q.source || "",
-              topic: q.topic || "",
-              options: Array.isArray(q.options) ? q.options : [],
-              words: Array.isArray(q.words) ? q.words : [],
-              correct_answer: q.answer || "",
-              tip: q.tip || "",
-              sort_order: idx
-            });
+            questionRows.push(toSupabaseQuestionRow(lessonId, q, idx));
           });
         });
 
@@ -4649,10 +4805,14 @@
       syncStudentProgressToSupabase();
     }
 
-    function awardXp(pts) {
+    function addXpToProgress(pts) {
       const k = dateStr(new Date());
       appState.totalXp += pts;
       appState.xpByDate[k] = (Number(appState.xpByDate[k]) || 0) + pts;
+    }
+
+    function awardXp(pts) {
+      addXpToProgress(pts);
       syncStudentProgressToSupabase();
       checkLevelRewardCelebration();
       if (document.getElementById("screen-progress").classList.contains("active")) renderProgressScreen();
@@ -5373,7 +5533,10 @@
 
       const container = document.getElementById("path-snake-container");
       if (!visibleLessons.length) {
-        container.innerHTML = `<div class="preparing-state" role="status"><h3>Táto kapitola sa pripravuje</h3><p>Táto lekcia sa práve pripravuje – po dokončení sa tu zobrazí.</p></div>`;
+        const chapterLessons = appState.lessons.filter((lesson) => lesson.chapterId === activeChap.id);
+        container.innerHTML = chapterLessons.length
+          ? `<div class="preparing-state" role="status"><h3>Táto kapitola zatiaľ nemá publikované lekcie</h3><p>Skontroluj to neskôr alebo si vyber inú kapitolu.</p></div>`
+          : `<div class="preparing-state" role="status"><h3>Táto kapitola sa pripravuje</h3><p>Táto lekcia sa práve pripravuje – po dokončení sa tu zobrazí.</p></div>`;
         return;
       }
 
@@ -5432,11 +5595,76 @@
       }
     }
 
+    function showExerciseEmptyState(lessonExists) {
+      document.getElementById("exercise-content").hidden = true;
+      const emptyState = document.getElementById("exercise-empty-state");
+      emptyState.querySelector("h3").textContent = lessonExists
+        ? "Cvičenia zatiaľ nie sú pridané"
+        : "Táto lekcia sa pripravuje";
+      emptyState.querySelector("p").textContent = lessonExists
+        ? "Táto lekcia je vytvorená, ale zatiaľ neobsahuje otázky."
+        : "Táto lekcia sa práve pripravuje – po dokončení sa tu zobrazí.";
+      emptyState.hidden = false;
+    }
+
     function pickVocabArt(art, btn) {
       appState.vocabArt = art;
       document.querySelectorAll("#screen-vocab .art-pill").forEach((p) => p.classList.remove("active-filter"));
       btn.classList.add("active-filter");
       renderVocabCards();
+    }
+
+    function getVocabPracticeKey(item) {
+      return [
+        item.id || "",
+        item.level || appState.selectedLevel,
+        item.chapterId || "",
+        item.article || "",
+        item.word || "",
+        item.sk || "",
+        item.ex || ""
+      ].join("|");
+    }
+
+    async function markVocabPracticed(itemKey) {
+      if (!itemKey) return;
+      const progress = getTodayMissionProgress();
+      if (progress.vocabItemKeys.includes(itemKey)) return;
+
+      progress.vocabItemKeys.push(itemKey);
+      appState.vocabReviewedCount += 1;
+      const vocabMission = getTodaysRotatingMissions().find((mission) => mission.id === "m5");
+      const missionCompleted = Boolean(
+        vocabMission &&
+        progress.vocabItemKeys.length >= vocabMission.targetCount &&
+        !progress.claimedMissionIds.includes(vocabMission.id)
+      );
+      if (missionCompleted) {
+        progress.claimedMissionIds.push(vocabMission.id);
+        addXpToProgress(30);
+      }
+
+      const localSaved = writeLocalMissionProgress();
+      if (missionCompleted) checkLevelRewardCelebration();
+      const remoteSaved = await syncStudentProgressToSupabase();
+      const status = document.getElementById("vocab-practice-status");
+      if (status) {
+        if (!remoteSaved && !localSaved) {
+          status.textContent = "Pokrok sa nepodarilo uložiť. Skontroluj pripojenie a skús to znova.";
+          status.hidden = false;
+        } else if (!remoteSaved) {
+          status.textContent = "Pokrok je uložený v tomto zariadení; synchronizácia so serverom sa nepodarila.";
+          status.hidden = false;
+        } else {
+          status.textContent = missionCompleted
+            ? "Misia „Slovník bez zaváhania“ splnená! Získavaš +30 XP."
+            : "";
+          status.hidden = !missionCompleted;
+        }
+      }
+      renderVocabCards();
+      if (document.getElementById("screen-missions").classList.contains("active")) renderMissionsScreen();
+      if (document.getElementById("screen-tasks").classList.contains("active")) renderTasksScreen();
     }
 
     function renderVocabCards() {
@@ -5473,6 +5701,8 @@
             .map((v) => {
               const hasVoice = Boolean(v.audioUrl && v.audioUrl.trim());
               const safeUrl = hasVoice ? String(v.audioUrl).replace(/'/g, "\\'") : "";
+              const practiceKey = getVocabPracticeKey(v);
+              const isPracticed = getTodayMissionProgress().vocabItemKeys.includes(practiceKey);
               const speakerBtn = hasVoice
                 ? `<button type="button" class="v-speaker" aria-label="Prehrať hlasovú nahrávku" onclick="playRecordedAudio('${safeUrl}')">
                     <svg class="svg-ic" style="width:14px; height:14px;" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
@@ -5486,11 +5716,18 @@
                   </div>
                   <div class="v-tr">${v.sk}</div>
                   <div class="v-ex">${v.ex}</div>
+                  <button type="button" class="vocab-practice-btn" data-practice-vocab="${escapeHtml(practiceKey)}" ${isPracticed ? "disabled" : ""}>
+                    ${isPracticed ? "Precvičené ✓" : "Precvičil/a som"}
+                  </button>
                 </div>
               `;
             })
             .join("")
         : `<div class="preparing-state" role="status" style="grid-column:1 / -1;"><h3>Slovník sa pripravuje</h3><p>Slovíčka pre túto úroveň sa tu zobrazia po dokončení.</p></div>`;
+
+      document.querySelectorAll("#vocab-cards-container [data-practice-vocab]").forEach((button) => {
+        button.addEventListener("click", () => markVocabPracticed(button.dataset.practiceVocab));
+      });
     }
 
     function launchLesson(lessonId) {
@@ -5509,8 +5746,7 @@
       appState.isChecked = false;
       appState.failedOutOfHearts = false;
       if (!appState.activeQuestions.length) {
-        document.getElementById("exercise-content").hidden = true;
-        document.getElementById("exercise-empty-state").hidden = false;
+        showExerciseEmptyState(Boolean(lesson));
         refreshCommon();
         activateScreen("screen-exercise", null);
         return;
@@ -5530,8 +5766,7 @@
       const q = appState.activeQuestions[appState.qIdx];
       const total = appState.activeQuestions.length;
       if (!q || !total) {
-        document.getElementById("exercise-content").hidden = true;
-        document.getElementById("exercise-empty-state").hidden = false;
+        showExerciseEmptyState(appState.lessons.some((lesson) => lesson.id === appState.activeLessonId));
         activateScreen("screen-exercise", null);
         return;
       }
@@ -5767,7 +6002,7 @@
 
     function getTaskCurrentValue(action) {
       const todayXp = getTodayXp();
-      if (action === "vocab") return appState.vocabReviewedCount;
+      if (action === "vocab") return getTodayVocabPracticeCount();
       if (action === "audio") return appState.audioPlayedCount;
       return appState.exercisesCompletedCount + (todayXp >= 10 ? 1 : 0);
     }
@@ -5828,6 +6063,7 @@
           const cur = Math.min(targetMax, getTaskCurrentValue(m.action || "path"));
           const w = Math.round((cur / targetMax) * 100);
           const goTab = m.action === "vocab" || m.action === "audio" ? "vocab" : "path";
+          const rewardClaimed = m.id === "m5" && isMissionClaimedToday(m.id);
           return `
             <div class="mission-card">
               <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
@@ -5840,7 +6076,7 @@
               </div>
               <div class="mission-foot">
                 <span>${cur} / ${targetMax}</span>
-                <span style="color:var(--green);">${m.reward || "+30 XP"}</span>
+                <span style="color:var(--green);">${rewardClaimed ? "Splnené · XP získané" : m.reward || "+30 XP"}</span>
               </div>
             </div>
           `;
@@ -6891,6 +7127,7 @@
       const container = document.getElementById("bulk-question-list");
       const row = document.createElement("div");
       row.className = "bulk-question-row";
+      row.dataset.questionId = `q_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
       row.innerHTML = `
         <div class="bulk-question-row-head">
           <span class="bulk-question-row-title"></span>
@@ -6983,7 +7220,7 @@
         }
 
         const question = {
-          id: `q_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`,
+          id: row.dataset.questionId,
           type,
           sublesson: appState.editingSublesson || (lesson.sublessons && lesson.sublessons[0]) || "Základy",
           header: lesson.label.toUpperCase(),
@@ -7022,17 +7259,34 @@
         questions.push(question);
       }
 
+      if (!sb) {
+        showToast("admin-toast-editor", "Otázky sa nepodarilo uložiť: Supabase nie je dostupné.");
+        return;
+      }
+      const existingQuestions = Array.isArray(appState.exerciseSets[lesson.id])
+        ? appState.exerciseSets[lesson.id]
+        : [];
+      const questionRows = questions.map((question, index) =>
+        toSupabaseQuestionRow(lesson.id, question, existingQuestions.length + index)
+      );
+      isSyncingNow = true;
+      try {
+        const { error } = await sb.from("questions").upsert(questionRows);
+        if (error) throw new Error(error.message);
+      } catch (error) {
+        showToast("admin-toast-editor", `Otázky sa nepodarilo uložiť: ${error.message}`);
+        return;
+      } finally {
+        isSyncingNow = false;
+      }
+
       if (!Array.isArray(appState.exerciseSets[lesson.id])) appState.exerciseSets[lesson.id] = [];
       appState.exerciseSets[lesson.id].push(...questions);
-      await syncAllToSupabase(true);
-      const status = document.getElementById("localhost-status-msg").textContent;
       document.getElementById("bulk-question-list").innerHTML = "";
       document.getElementById("bulk-question-panel").open = false;
       renderLessonEditor();
-      if (status.startsWith("Chyba databázy:")) {
-        showToast("admin-toast-editor", `Otázky sú pridané, ale synchronizácia zlyhala: ${status.replace("Chyba databázy:", "").trim()}`);
-        return;
-      }
+      const statusEl = document.getElementById("localhost-status-msg");
+      if (statusEl) statusEl.textContent = "Stav: otázky uložené v Supabase";
       showToast("admin-toast-editor", `Pridaných ${questions.length} otázok do lekcie.`);
     }
 
