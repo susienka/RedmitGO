@@ -4,7 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#36683A" />
-  <title>REDMIT – Nemčina</title>
+  <meta name="apple-mobile-web-app-title" content="RedmitGO" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>RedmitGO – Nemčina</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -1645,6 +1647,106 @@
       stroke-linecap: round;
       stroke-linejoin: round;
     }
+
+    .install-carousel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+
+    .install-carousel[hidden],
+    .install-carousel-controls[hidden],
+    .install-carousel-complete[hidden] {
+      display: none;
+    }
+
+    .install-carousel-image {
+      display: block;
+      width: 100%;
+      height: min(58vh, 560px);
+      object-fit: contain;
+      border-radius: 12px;
+      background: var(--bg-warm);
+    }
+
+    .install-carousel-controls {
+      display: flex;
+      gap: 12px;
+    }
+
+    .install-carousel-btn {
+      width: 42px;
+      height: 42px;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      background: var(--green-soft);
+      color: var(--green-dark);
+      font-size: 24px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .install-carousel-caption {
+      margin: 0;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .install-carousel-complete {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .install-carousel-complete p {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .install-carousel-complete-actions {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .install-platform-options {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .install-platform-btn {
+      padding: 10px 8px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #FFFFFF;
+      color: var(--text);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .install-platform-btn:last-child {
+      grid-column: 1 / -1;
+    }
+
+    .install-platform-btn.active {
+      border-color: var(--green);
+      background: var(--green-soft);
+      color: var(--green-dark);
+    }
   </style>
 </head>
 <body>
@@ -1653,7 +1755,7 @@
     <!-- LOGIN SCREEN -->
     <section id="screen-login" class="screen no-nav active">
       <div>
-        <div class="login-brand-head">REDMIT</div>
+        <div class="login-brand-head">RedmitGO</div>
         <div class="login-brand-sub">Malý krok. Veľký pokrok.</div>
       </div>
 
@@ -1685,9 +1787,46 @@
         <button type="submit" class="btn-green">Prihlásiť sa &rarr;</button>
       </form>
 
+      <button type="button" class="btn-soft" onclick="openInstallGuide()">Pridať RedmitGO na plochu</button>
+
       <div class="muted-note-card">
         <h4>Súčasť tvojich online hodín</h4>
         <p>Aplikácia je zadarmo pre žiakov, ktorí si zakúpili online hodiny. Nemáš heslo? Obráť sa na svojho učiteľa.</p>
+      </div>
+    </section>
+
+    <!-- INSTALLATION GUIDE -->
+    <section id="screen-install-guide" class="screen no-nav">
+      <button type="button" class="back-link" onclick="closeInstallGuide()">&lsaquo; Späť</button>
+      <div>
+        <h1 class="screen-title">RedmitGO na ploche</h1>
+      </div>
+
+      <div class="info-white-card">
+        <h4>Aký telefón používaš?</h4>
+        <div class="install-platform-options" role="group" aria-label="Operačný systém telefónu">
+          <button type="button" class="install-platform-btn" data-install-platform="ios" onclick="chooseInstallPlatform('ios')">iOS / iPhone</button>
+          <button type="button" class="install-platform-btn" data-install-platform="android" onclick="chooseInstallPlatform('android')">Android</button>
+          <button type="button" class="install-platform-btn" data-install-platform="auto" onclick="chooseInstallPlatform('auto')">Neviem / Zistiť automaticky</button>
+        </div>
+        <p id="install-platform-status" class="input-helper" style="margin-bottom:0;" aria-live="polite">Vyber si systém alebo zisti automaticky.</p>
+        <h4 id="install-guide-platform-title" style="margin-top:8px;"></h4>
+      </div>
+
+      <div id="install-carousel" class="install-carousel" role="region" aria-label="Fotografický návod" hidden>
+        <img id="install-carousel-image" class="install-carousel-image" src="tutorial/ios1.PNG" alt="Krok 1 z 5" />
+        <p id="install-carousel-caption" class="install-carousel-caption" aria-live="polite">Krok 1: Otvor stránku RedmitGO v Safari.</p>
+        <div id="install-carousel-controls" class="install-carousel-controls">
+          <button type="button" class="install-carousel-btn" onclick="moveInstallPhoto(-1)" aria-label="Predchádzajúca fotografia">&lsaquo;</button>
+          <button type="button" class="install-carousel-btn" onclick="moveInstallPhoto(1)" aria-label="Nasledujúca fotografia">&rsaquo;</button>
+        </div>
+        <div id="install-carousel-complete" class="install-carousel-complete" hidden>
+          <p>Hotovo?</p>
+          <div class="install-carousel-complete-actions">
+            <button type="button" class="btn-soft" onclick="repeatInstallGuide()">Zopakovať</button>
+            <button type="button" class="btn-green" onclick="finishInstallGuide()">Hotovo</button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -1707,7 +1846,7 @@
     <section id="screen-home" class="screen">
       <div class="top-status-bar">
         <div class="brand-row">
-          <span class="brand-wordmark">REDMIT</span>
+          <span class="brand-wordmark">RedmitGO</span>
           <span class="de-flag"><span></span><span></span><span></span></span>
         </div>
         <div class="top-counters">
@@ -1750,11 +1889,11 @@
       </div>
     </section>
 
-    <!-- PATH / REDMIT CVIČENIA -->
+    <!-- PATH / RedmitGO CVIČENIA -->
     <section id="screen-path" class="screen">
       <div class="top-status-bar">
         <div class="brand-row">
-          <span class="brand-wordmark">REDMIT</span>
+          <span class="brand-wordmark">RedmitGO</span>
           <span class="de-flag"><span></span><span></span><span></span></span>
         </div>
         <div class="top-counters">
@@ -1809,7 +1948,7 @@
     <section id="screen-vocab" class="screen">
       <div class="top-status-bar">
         <div class="brand-row">
-          <span class="brand-wordmark">REDMIT</span>
+          <span class="brand-wordmark">RedmitGO</span>
           <span class="de-flag"><span></span><span></span><span></span></span>
         </div>
         <div class="top-counters">
@@ -2012,13 +2151,14 @@
         <p>Aplikácia je zadarmo a je dostupná iba žiakom, ktorým učiteľ poskytne prístupový kód.</p>
       </div>
 
+      <button type="button" class="btn-soft" onclick="openInstallGuide()">Návod: pridať RedmitGO na plochu</button>
       <button type="button" class="btn-logout" onclick="logoutToLogin()">Odhlásiť sa</button>
     </section>
 
     <!-- ADMIN: MOJI ŽIACI -->
     <section id="screen-admin-students" class="screen">
       <div class="top-status-bar">
-        <span class="brand-wordmark">REDMIT</span>
+        <span class="brand-wordmark">RedmitGO</span>
         <span class="admin-pill-badge">ADMIN</span>
       </div>
 
@@ -2110,7 +2250,7 @@
     <!-- ADMIN: KAPITOLY, LEKCIE & SLOVNÍČKY -->
     <section id="screen-admin-lessons" class="screen">
       <div class="top-status-bar">
-        <span class="brand-wordmark">REDMIT</span>
+        <span class="brand-wordmark">RedmitGO</span>
         <span class="admin-pill-badge">ADMIN</span>
       </div>
 
@@ -2335,7 +2475,7 @@
     <!-- ADMIN: SYSTÉM & DATABÁZA -->
     <section id="screen-admin-system" class="screen">
       <div class="top-status-bar">
-        <span class="brand-wordmark">REDMIT</span>
+        <span class="brand-wordmark">RedmitGO</span>
         <span class="admin-pill-badge">ADMIN</span>
       </div>
 
@@ -2359,6 +2499,7 @@
         <p>Lekcie aj študijné dokumenty (názov + odkaz alebo súbor) nastavuješ priamo pri každom žiakovi v sekcii <strong>Žiaci &rsaquo; Detail</strong>.</p>
       </div>
 
+      <button type="button" class="btn-soft" onclick="openInstallGuide()">Otvoriť návod na plochu</button>
       <button type="button" class="btn-logout" onclick="logoutToLogin()">Odhlásiť sa z adminu</button>
     </section>
 
@@ -3377,6 +3518,162 @@
       void target.offsetWidth;
       target.classList.add("active");
       buildBottomNav(navMode || null);
+    }
+
+    const INSTALL_GUIDES = {
+      ios: {
+        title: "Návod pre iPhone — Safari",
+        images: [
+          "tutorial/ios1.PNG",
+          "tutorial/ios2.PNG",
+          "tutorial/ios3.PNG",
+          "tutorial/ios4.PNG",
+          "tutorial/ios5.PNG"
+        ],
+        captions: [
+          "Krok 1: Otvor stránku RedmitGO v Safari.",
+          "Krok 2: V ponuke Safari vyber Zdieľať.",
+          "Krok 3: Ťukni na Zobraziť viac.",
+          "Krok 4: Vyber Pridať na plochu.",
+          "Krok 5: Potvrď tlačidlom Pridať."
+        ]
+      },
+      android: {
+        title: "Návod pre Android — Chrome",
+        images: [
+          "tutorial/android1.png",
+          "tutorial/android2.png",
+          "tutorial/android3.png",
+          "tutorial/android4.png"
+        ],
+        captions: [
+          "Krok 1: V Chrome ťukni na menu s tromi bodkami.",
+          "Krok 2: Vyber Pridať na plochu.",
+          "Krok 3: Potvrď možnosť Inštalovať.",
+          "Krok 4: RedmitGO máš pridané na ploche."
+        ]
+      }
+    };
+    let installGuideReturnScreen = "screen-login";
+    let installGuideReturnNav = null;
+    let installGuidePlatform = null;
+    let installPhotoIndex = 0;
+    let installGuideTimer = null;
+
+    function showInstallPhoto() {
+      const guide = INSTALL_GUIDES[installGuidePlatform];
+      if (!guide) return;
+      const photo = document.getElementById("install-carousel-image");
+      photo.src = guide.images[installPhotoIndex];
+      photo.alt = guide.captions[installPhotoIndex];
+      document.getElementById("install-carousel-caption").textContent = guide.captions[installPhotoIndex];
+      const isComplete = installPhotoIndex === guide.images.length - 1;
+      document.getElementById("install-carousel-controls").hidden = isComplete;
+      document.getElementById("install-carousel-complete").hidden = !isComplete;
+    }
+
+    function detectInstallPlatform() {
+      const userAgent = navigator.userAgent || "";
+      const platform = navigator.userAgentData?.platform || navigator.platform || "";
+      if (/Android/i.test(userAgent) || /Android/i.test(platform)) return "android";
+      if (/iPhone|iPad|iPod/i.test(userAgent) || /iPhone|iPad|iPod/i.test(platform) ||
+        (platform === "MacIntel" && navigator.maxTouchPoints > 1)) return "ios";
+      return null;
+    }
+
+    function stopInstallGuideCarousel() {
+      if (installGuideTimer) {
+        clearInterval(installGuideTimer);
+        installGuideTimer = null;
+      }
+    }
+
+    function startInstallGuideCarousel() {
+      stopInstallGuideCarousel();
+      const guide = INSTALL_GUIDES[installGuidePlatform];
+      if (!guide || installPhotoIndex >= guide.images.length - 1) return;
+      installGuideTimer = setInterval(() => {
+        installPhotoIndex = Math.min(installPhotoIndex + 1, guide.images.length - 1);
+        showInstallPhoto();
+        if (installPhotoIndex >= guide.images.length - 1) stopInstallGuideCarousel();
+      }, 6000);
+    }
+
+    function moveInstallPhoto(direction) {
+      const guide = INSTALL_GUIDES[installGuidePlatform];
+      if (!guide) return;
+      installPhotoIndex = Math.max(0, Math.min(
+        guide.images.length - 1,
+        installPhotoIndex + direction
+      ));
+      showInstallPhoto();
+      startInstallGuideCarousel();
+    }
+
+    function chooseInstallPlatform(choice) {
+      stopInstallGuideCarousel();
+      const platform = choice === "auto" ? detectInstallPlatform() : choice;
+      document.querySelectorAll("[data-install-platform]").forEach((button) => {
+        button.classList.toggle("active", button.dataset.installPlatform === choice);
+      });
+
+      if (!platform) {
+        installGuidePlatform = null;
+        document.getElementById("install-carousel").hidden = true;
+        document.getElementById("install-guide-platform-title").hidden = true;
+        document.getElementById("install-platform-status").textContent =
+          "Zariadenie sa nepodarilo určiť. Vyber iOS / iPhone alebo Android.";
+        return;
+      }
+
+      installGuidePlatform = platform;
+      installPhotoIndex = 0;
+      const guideTitle = document.getElementById("install-guide-platform-title");
+      guideTitle.textContent = INSTALL_GUIDES[platform].title;
+      guideTitle.hidden = false;
+      document.getElementById("install-platform-status").textContent = choice === "auto"
+        ? `Automaticky zistené: ${platform === "ios" ? "iPhone / iOS" : "Android"}.`
+        : `Vybraný systém: ${platform === "ios" ? "iPhone / iOS" : "Android"}.`;
+      document.getElementById("install-carousel").hidden = false;
+      showInstallPhoto();
+      startInstallGuideCarousel();
+    }
+
+    function repeatInstallGuide() {
+      if (!installGuidePlatform) return;
+      installPhotoIndex = 0;
+      showInstallPhoto();
+      startInstallGuideCarousel();
+    }
+
+    function finishInstallGuide() {
+      stopInstallGuideCarousel();
+      logoutToLogin();
+    }
+
+    function openInstallGuide() {
+      const current = document.querySelector(".screen.active");
+      if (current && current.id !== "screen-install-guide") {
+        installGuideReturnScreen = current.id;
+        installGuideReturnNav = current.classList.contains("no-nav")
+          ? null
+          : appState.isAdmin
+            ? "admin"
+            : "student";
+      }
+      stopInstallGuideCarousel();
+      installGuidePlatform = null;
+      installPhotoIndex = 0;
+      document.querySelectorAll("[data-install-platform]").forEach((button) => button.classList.remove("active"));
+      document.getElementById("install-carousel").hidden = true;
+      document.getElementById("install-guide-platform-title").hidden = true;
+      document.getElementById("install-platform-status").textContent = "Vyber si systém alebo zisti automaticky.";
+      activateScreen("screen-install-guide", null);
+    }
+
+    function closeInstallGuide() {
+      stopInstallGuideCarousel();
+      activateScreen(installGuideReturnScreen, installGuideReturnNav);
     }
 
     function openTab(tab) {
