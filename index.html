@@ -6,6 +6,9 @@
   <meta name="theme-color" content="#36683A" />
   <meta name="apple-mobile-web-app-title" content="RedmitGO" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="apple-touch-icon" sizes="180x180" href="logo.png" />
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="manifest" href="manifest.json" />
   <title>RedmitGO – Nemčina</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -163,11 +166,48 @@
     }
 
     .brand-wordmark {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
       font-size: 20px;
       font-weight: 800;
       letter-spacing: 0.02em;
       color: var(--green);
       line-height: 1;
+    }
+
+    .brand-logo-mark {
+      position: relative;
+      flex: 0 0 28px;
+      width: 28px;
+      height: 28px;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      border-radius: 9px;
+      background: var(--green);
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: -0.05em;
+      box-shadow: 0 3px 8px rgba(38, 77, 41, 0.18);
+    }
+
+    .brand-logo-mark img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    .brand-logo-mark.has-logo img {
+      display: block;
+    }
+
+    .brand-logo-mark.has-logo .brand-logo-fallback {
+      visibility: hidden;
     }
 
     .admin-pill-badge {
@@ -2754,6 +2794,7 @@
     <section id="screen-login" class="screen no-nav active">
       <div class="login-brand">
         <div class="login-brand-mark" aria-hidden="true">
+          <img src="logo.png" alt="" decoding="async" onload="this.parentElement.classList.add('has-logo')" onerror="this.remove()" />
           <span class="logo-fallback">RG</span>
         </div>
         <div>
@@ -2884,7 +2925,10 @@
     <section id="screen-home" class="screen">
       <div class="top-status-bar">
         <div class="brand-row">
-          <span class="brand-wordmark">RedmitGO</span>
+          <span class="brand-wordmark">
+            <span class="brand-logo-mark" aria-hidden="true"><img src="logo.png" alt="" decoding="async" onload="this.parentElement.classList.add('has-logo')" onerror="this.remove()" /><span class="brand-logo-fallback">RG</span></span>
+            <span>RedmitGO</span>
+          </span>
           <span class="de-flag"><span></span><span></span><span></span></span>
         </div>
         <div class="top-counters">
@@ -2947,7 +2991,10 @@
     <section id="screen-path" class="screen">
       <div class="top-status-bar">
         <div class="brand-row">
-          <span class="brand-wordmark">RedmitGO</span>
+          <span class="brand-wordmark">
+            <span class="brand-logo-mark" aria-hidden="true"><img src="logo.png" alt="" decoding="async" onload="this.parentElement.classList.add('has-logo')" onerror="this.remove()" /><span class="brand-logo-fallback">RG</span></span>
+            <span>RedmitGO</span>
+          </span>
           <span class="de-flag"><span></span><span></span><span></span></span>
         </div>
         <div class="top-counters">
@@ -3007,7 +3054,10 @@
     <section id="screen-vocab" class="screen">
       <div class="top-status-bar">
         <div class="brand-row">
-          <span class="brand-wordmark">RedmitGO</span>
+          <span class="brand-wordmark">
+            <span class="brand-logo-mark" aria-hidden="true"><img src="logo.png" alt="" decoding="async" onload="this.parentElement.classList.add('has-logo')" onerror="this.remove()" /><span class="brand-logo-fallback">RG</span></span>
+            <span>RedmitGO</span>
+          </span>
           <span class="de-flag"><span></span><span></span><span></span></span>
         </div>
         <div class="top-counters">
@@ -3254,7 +3304,10 @@
     <!-- ADMIN: MOJI ŽIACI -->
     <section id="screen-admin-students" class="screen">
       <div class="top-status-bar">
-        <span class="brand-wordmark">RedmitGO</span>
+        <span class="brand-wordmark">
+          <span class="brand-logo-mark" aria-hidden="true"><img src="logo.png" alt="" decoding="async" onload="this.parentElement.classList.add('has-logo')" onerror="this.remove()" /><span class="brand-logo-fallback">RG</span></span>
+          <span>RedmitGO</span>
+        </span>
         <span class="admin-pill-badge">ADMIN</span>
       </div>
 
@@ -3348,7 +3401,10 @@
     <!-- ADMIN: KAPITOLY, LEKCIE & SLOVNÍČKY -->
     <section id="screen-admin-lessons" class="screen">
       <div class="top-status-bar">
-        <span class="brand-wordmark">RedmitGO</span>
+        <span class="brand-wordmark">
+          <span class="brand-logo-mark" aria-hidden="true"><img src="logo.png" alt="" decoding="async" onload="this.parentElement.classList.add('has-logo')" onerror="this.remove()" /><span class="brand-logo-fallback">RG</span></span>
+          <span>RedmitGO</span>
+        </span>
         <span class="admin-pill-badge">ADMIN</span>
       </div>
 
@@ -3583,7 +3639,10 @@
     <!-- ADMIN: SYSTÉM & DATABÁZA -->
     <section id="screen-admin-system" class="screen">
       <div class="top-status-bar">
-        <span class="brand-wordmark">RedmitGO</span>
+        <span class="brand-wordmark">
+          <span class="brand-logo-mark" aria-hidden="true"><img src="logo.png" alt="" decoding="async" onload="this.parentElement.classList.add('has-logo')" onerror="this.remove()" /><span class="brand-logo-fallback">RG</span></span>
+          <span>RedmitGO</span>
+        </span>
         <span class="admin-pill-badge">ADMIN</span>
       </div>
 
