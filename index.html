@@ -5468,24 +5468,6 @@
       const err = document.getElementById("login-error");
 
       const lower = nameVal.toLowerCase();
-      if (lower === "katarina" || lower === "katarína") {
-        err.style.display = "none";
-        appState.isAdmin = false;
-        appState.user = {
-          studentId: null,
-          username: "katarina",
-          displayName: nameVal || "Katarína",
-          level: "A1",
-          accountType: "teacher_student",
-          plan: "full"
-        };
-        appState.selectedLevel = "A1";
-        ensureSelectedChapterForLevel("A1");
-        document.getElementById("welcome-bold-text").textContent = `Vitaj, ${appState.user.displayName}!`;
-        activateScreen("screen-welcome", null);
-        return;
-      }
-
       const matchedStudent = appState.students.find(
         (student) =>
           (String(student.name || "").toLowerCase() === lower ||
