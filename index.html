@@ -1794,6 +1794,16 @@
       color: var(--ok);
     }
 
+    .email-code-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .email-code-panel[hidden] {
+      display: none;
+    }
+
     .remember-credentials {
       display: flex;
       align-items: flex-start;
@@ -2622,6 +2632,29 @@
       }
     }
 
+    .admin-preview-return {
+      position: absolute;
+      right: 14px;
+      bottom: 84px;
+      z-index: 40;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 11px 15px;
+      border: 1px solid rgba(38, 77, 41, 0.18);
+      border-radius: 999px;
+      background: var(--lime);
+      color: var(--green-dark);
+      box-shadow: 0 6px 18px rgba(20, 23, 20, 0.18);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .admin-preview-return[hidden] {
+      display: none;
+    }
+
     .bottom-nav {
       position: absolute;
       left: 0;
@@ -2869,6 +2902,19 @@
           <div id="register-message" class="auth-message" role="status" aria-live="polite" hidden></div>
           <button type="submit" class="btn-green">Zaregistrovať sa &rarr;</button>
         </form>
+        <div id="register-code-panel" class="info-white-card email-code-panel" hidden>
+          <h4>Overenie e-mailu</h4>
+          <p id="register-code-hint" style="margin:0;">Na tvoj e-mail sme poslali 6-miestny overovací kód.</p>
+          <form id="register-code-form" class="login-form" onsubmit="verifySignupCode(event)">
+            <div>
+              <label class="input-label" for="register-email-code">6-miestny kód</label>
+              <input id="register-email-code" class="input-box" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required />
+            </div>
+            <div id="register-code-message" class="auth-message" role="status" aria-live="polite" hidden></div>
+            <button type="submit" class="btn-green">Overiť e-mail</button>
+          </form>
+          <button id="register-resend-code" type="button" class="btn-soft" onclick="resendEmailVerificationCode('signup')" disabled>Znova poslať kód (60 s)</button>
+        </div>
       </div>
 
       <button type="button" class="btn-soft" onclick="openInstallGuide()">Pridať RedmitGO na plochu</button>
@@ -3303,31 +3349,6 @@
       <button type="button" class="btn-logout" onclick="logoutToLogin()">Odhlásiť sa</button>
     </section>
 
-    <section id="screen-password-recovery" class="screen no-nav">
-      <div class="login-brand">
-        <div>
-          <div class="login-brand-head">Zmena hesla</div>
-          <div class="login-brand-sub">Najprv overíme tvoj e-mail.</div>
-        </div>
-      </div>
-      <div class="login-panel">
-        <h3 class="login-panel-title">Nastav nové heslo</h3>
-        <p class="input-helper">Odkaz na zmenu hesla bol overený. Zadaj nové heslo.</p>
-        <form id="password-recovery-form" class="login-form" onsubmit="submitPasswordRecovery(event)">
-          <div>
-            <label class="input-label" for="recovery-new-password">Nové heslo</label>
-            <input id="recovery-new-password" class="input-box" type="password" autocomplete="new-password" minlength="6" required />
-          </div>
-          <div>
-            <label class="input-label" for="recovery-confirm-password">Potvrď nové heslo</label>
-            <input id="recovery-confirm-password" class="input-box" type="password" autocomplete="new-password" minlength="6" required />
-          </div>
-          <div id="password-recovery-message" class="auth-message" role="status" aria-live="polite" hidden></div>
-          <button type="submit" class="btn-green">Uložiť nové heslo</button>
-        </form>
-      </div>
-    </section>
-
     <!-- ADMIN: MOJI ŽIACI -->
     <section id="screen-admin-students" class="screen">
       <div class="top-status-bar">
@@ -3688,6 +3709,8 @@
         <div id="localhost-status-msg" class="input-helper">Stav: pripája sa k Supabase...</div>
       </div>
 
+      <button type="button" class="btn-green" onclick="startAdminPreview()">Zobraziť aplikáciu ako používateľ</button>
+
       <div class="muted-note-card">
         <h4>Priraďovanie lekcií a dokumentov</h4>
         <p>Lekcie aj študijné dokumenty (názov + odkaz alebo súbor) nastavuješ priamo pri každom žiakovi v sekcii <strong>Žiaci &rsaquo; Detail</strong>.</p>
@@ -3726,6 +3749,8 @@
       </section>
     </div>
 
+    <button id="admin-preview-return" class="admin-preview-return" type="button" onclick="returnFromAdminPreview()" hidden>Späť do adminu</button>
+
     <!-- BOTTOM NAV -->
     <nav id="bottom-nav" class="bottom-nav"></nav>
   </div>
@@ -3736,19 +3761,16 @@
     const AUDIO_BUCKET = "vocab-audio";
     const DOCS_STORAGE_KEY = "redmit_student_docs_v1";
     const REMEMBERED_LOGIN_EMAIL_KEY = "redmitgo_remembered_login_email_v1";
+    const AUTH_EMAIL_REDIRECT_URL = "https://susienka.github.io/apka-nem-ina/";
     const sb = window.supabase
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
 
-    let passwordRecoveryVerified = false;
-    if (sb) {
-      sb.auth.onAuthStateChange((event) => {
-        if (event === "PASSWORD_RECOVERY") {
-          passwordRecoveryVerified = true;
-          activateScreen("screen-password-recovery", null);
-        }
-      });
-    }
+    let pendingSignupEmail = "";
+    let pendingRecoveryEmail = "";
+    let recoveryOtpVerifiedEmail = "";
+    const codeResendCooldownUntil = { signup: 0, recovery: 0 };
+    const codeResendIntervals = { signup: null, recovery: null };
 
     // =========================================================================
     // === TU UPRAVUJES ULOHY A MISIE V KODE (NIE V ADMIN PANELI) ===
@@ -4017,6 +4039,8 @@
       isChecked: false,
       failedOutOfHearts: false,
       adminTab: "students",
+      adminPreviewMode: false,
+      adminPreviewReturnTab: "students",
       adminStudentCategory: "teacher_student",
       builderTab: "curriculum",
       adminLevel: "A1",
@@ -5419,6 +5443,132 @@
       }
     });
 
+    function isEmailCodeRateLimited(error) {
+      const message = String(error && [error.message, error.code, error.status].filter(Boolean).join(" ") || error || "");
+      const status = Number(error && (error.status || error.statusCode));
+      return status === 429 || /\b429\b|rate.?limit|too many requests/i.test(message);
+    }
+
+    function getEmailCodeErrorMessage(error, action) {
+      const message = String(error && (error.message || error) || "");
+      if (isEmailCodeRateLimited(error)) {
+        return "Odoslali alebo zadali si priveľa kódov. Počkaj chvíľu a skús to znova.";
+      }
+      if (action === "verify" && /token|otp|expired|invalid/i.test(message)) {
+        return "Kód nie je správny alebo už vypršal. Skontroluj ho alebo si vyžiadaj nový.";
+      }
+      if (action === "update") return `Heslo sa nepodarilo zmeniť: ${message || "Skús to znova."}`;
+      const actionLabel = action === "verify" ? "Kód sa nepodarilo overiť" : "Kód sa nepodarilo odoslať";
+      return `${actionLabel}: ${message || "Skús to znova."}`;
+    }
+
+    function updateCodeResendButton(type) {
+      const buttonId = type === "signup" ? "register-resend-code" : "profile-password-resend-code";
+      const button = document.getElementById(buttonId);
+      if (!button) return;
+      const secondsLeft = Math.max(0, Math.ceil((codeResendCooldownUntil[type] - Date.now()) / 1000));
+      button.disabled = secondsLeft > 0;
+      button.textContent = secondsLeft ? `Znova poslať kód (${secondsLeft} s)` : "Znova poslať kód";
+    }
+
+    function startCodeResendCooldown(type) {
+      if (codeResendIntervals[type]) clearInterval(codeResendIntervals[type]);
+      codeResendCooldownUntil[type] = Date.now() + 60_000;
+      updateCodeResendButton(type);
+      codeResendIntervals[type] = setInterval(() => {
+        updateCodeResendButton(type);
+        if (codeResendCooldownUntil[type] <= Date.now()) {
+          clearInterval(codeResendIntervals[type]);
+          codeResendIntervals[type] = null;
+        }
+      }, 1000);
+    }
+
+    function clearCodeResendCooldown(type) {
+      if (codeResendIntervals[type]) clearInterval(codeResendIntervals[type]);
+      codeResendIntervals[type] = null;
+      codeResendCooldownUntil[type] = 0;
+      updateCodeResendButton(type);
+    }
+
+    function showSignupCodePanel(email) {
+      pendingSignupEmail = email;
+      document.getElementById("register-form").hidden = true;
+      document.getElementById("register-code-panel").hidden = false;
+      document.getElementById("register-email-code").value = "";
+      document.getElementById("register-code-message").hidden = true;
+      document.getElementById("register-code-message").textContent = "";
+      document.getElementById("register-code-hint").textContent = `Na adresu ${email} sme poslali 6-miestny overovací kód.`;
+      startCodeResendCooldown("signup");
+    }
+
+    async function resendEmailVerificationCode(type) {
+      const email = type === "signup" ? pendingSignupEmail : pendingRecoveryEmail;
+      const messageId = type === "signup" ? "register-code-message" : "profile-password-message";
+      const buttonId = type === "signup" ? "register-resend-code" : "profile-password-resend-code";
+      const button = document.getElementById(buttonId);
+      if (!sb || !email || !button || codeResendCooldownUntil[type] > Date.now()) return;
+
+      button.disabled = true;
+      try {
+        const result = type === "signup"
+          ? await sb.auth.resend({
+              type: "signup",
+              email,
+              options: { emailRedirectTo: AUTH_EMAIL_REDIRECT_URL }
+            })
+          : await sb.auth.resetPasswordForEmail(email, { redirectTo: AUTH_EMAIL_REDIRECT_URL });
+        if (result.error) throw result.error;
+        if (type === "recovery") recoveryOtpVerifiedEmail = "";
+        setAuthMessage(messageId, `Nový 6-miestny kód bol odoslaný na ${email}.`, "success");
+        startCodeResendCooldown(type);
+      } catch (error) {
+        setAuthMessage(messageId, getEmailCodeErrorMessage(error, "resend"), "error");
+        if (isEmailCodeRateLimited(error)) startCodeResendCooldown(type);
+        else updateCodeResendButton(type);
+      }
+    }
+
+    async function verifySignupCode(event) {
+      event.preventDefault();
+      const token = document.getElementById("register-email-code").value.trim();
+      if (!/^\d{6}$/.test(token)) {
+        setAuthMessage("register-code-message", "Zadaj celý 6-miestny kód z e-mailu.", "error");
+        return;
+      }
+      if (!sb || !pendingSignupEmail) {
+        setAuthMessage("register-code-message", "Registrácia sa nepodarilo overiť. Začni ju znova.", "error");
+        return;
+      }
+
+      let codeVerified = false;
+      try {
+        const { data, error } = await sb.auth.verifyOtp({
+          email: pendingSignupEmail,
+          token,
+          type: "signup"
+        });
+        if (error) throw error;
+        if (!data.user || !data.session) throw new Error("Overenie prebehlo bez aktívnej relácie. Prihlás sa e-mailom a heslom.");
+
+        codeVerified = true;
+        const verifiedUser = data.user;
+        pendingSignupEmail = "";
+        document.getElementById("register-code-panel").hidden = true;
+        document.getElementById("register-form").hidden = false;
+        clearCodeResendCooldown("signup");
+        document.getElementById("register-form").reset();
+        await completeAuthenticatedLogin(verifiedUser);
+      } catch (error) {
+        if (codeVerified) {
+          setAuthMode("login");
+          setAuthMessage("email-login-message", `E-mail bol overený, ale prihlásenie sa nepodarilo dokončiť: ${error.message}`, "error");
+        } else {
+          setAuthMessage("register-code-message", getEmailCodeErrorMessage(error, "verify"), "error");
+        }
+      }
+    }
+
     document.getElementById("register-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!sb) {
@@ -5426,38 +5576,31 @@
         return;
       }
 
+      const name = document.getElementById("register-name").value.trim();
+      const email = document.getElementById("register-email").value.trim();
+      const password = document.getElementById("register-password").value;
       try {
-        const name = document.getElementById("register-name").value.trim();
-        const email = document.getElementById("register-email").value.trim();
-        const password = document.getElementById("register-password").value;
         const { data, error } = await sb.auth.signUp({
           email,
           password,
-          options: { data: { name } }
+          options: {
+            data: { name },
+            emailRedirectTo: AUTH_EMAIL_REDIRECT_URL
+          }
         });
-        if (error) throw new Error(error.message);
+        if (error) throw error;
         if (!data.user) throw new Error("Účet sa nepodarilo vytvoriť. Skús to znova.");
-
-        if (!data.session) {
-          setAuthMessage(
-            "register-message",
-            "Účet A1 Free je vytvorený. Potvrď registráciu cez odkaz v e-maile a potom sa prihlás.",
-            "success"
-          );
-          return;
+        if (data.session) {
+          const { error: signOutError } = await sb.auth.signOut();
+          if (signOutError) throw new Error(`Supabase neodoslal overovací kód a reláciu sa nepodarilo zavrieť: ${signOutError.message}`);
+          throw new Error("Supabase neodoslal overovací kód. Zapni potvrdenie e-mailu v nastaveniach Supabase Auth.");
         }
 
-        const { data: profile, error: profileError } = await sb
-          .from("students")
-          .select("*")
-          .eq("auth_user_id", data.user.id)
-          .maybeSingle();
-        if (profileError) throw new Error(`Účet vznikol, ale profil sa nepodarilo načítať: ${profileError.message}`);
-        if (!profile) throw new Error("Účet vznikol, ale chýba profil. Skontroluj databázovú migráciu.");
-
-        await completeStudentLogin(profile);
+        const message = document.getElementById("register-message");
+        message.hidden = true;
+        showSignupCodePanel(email);
       } catch (error) {
-        setAuthMessage("register-message", `Registrácia sa nepodarila: ${error.message}`, "error");
+        setAuthMessage("register-message", getEmailCodeErrorMessage(error, "send"), "error");
       }
     });
 
@@ -5486,7 +5629,6 @@
 
     async function restoreRegisteredSession() {
       if (!sb) return;
-      if (passwordRecoveryVerified) return;
       try {
         const { data, error } = await sb.auth.getSession();
         if (error) throw new Error(error.message);
@@ -5516,7 +5658,16 @@
       appState.user = null;
       appState.isAdmin = false;
       appState.adminAuthUserId = null;
+      appState.adminPreviewMode = false;
+      document.getElementById("admin-preview-return").hidden = true;
       appState.activeLessonIdForStudent = null;
+      pendingSignupEmail = "";
+      pendingRecoveryEmail = "";
+      recoveryOtpVerifiedEmail = "";
+      clearCodeResendCooldown("signup");
+      clearCodeResendCooldown("recovery");
+      document.getElementById("register-form").hidden = false;
+      document.getElementById("register-code-panel").hidden = true;
       document.getElementById("login-name").value = "";
       document.getElementById("login-code").value = "";
       document.getElementById("login-error").style.display = "none";
@@ -6185,24 +6336,31 @@
 
     function renderProfileSubscription() {
       const user = appState.user;
-      const isTeacherStudent = user && user.accountType === "teacher_student";
-      const isFullAccess = hasFullAccess(user);
-      const planLabel = isTeacherStudent
-        ? "Žiak učiteľa – v cene hodín"
-        : isFullAccess
-          ? "Plný prístup – 6,99 €/mes."
-          : "A1 Free";
-      const activationDisabled = isTeacherStudent || isFullAccess;
-      const managementDisabled = isTeacherStudent || !isFullAccess;
+      const wrap = document.getElementById("profile-subscription-wrap");
+      if (user && user.accountType === "teacher_student") {
+        wrap.innerHTML = `
+          <div class="info-white-card">
+            <h4>Tvoj prístup</h4>
+            <p>Aplikáciu máš bezplatne v rámci hodín s učiteľom.</p>
+          </div>
+        `;
+        return;
+      }
+      if (!user || user.accountType !== "self_registered") {
+        wrap.innerHTML = "";
+        return;
+      }
 
-      document.getElementById("profile-subscription-wrap").innerHTML = `
+      const isFullAccess = hasFullAccess(user);
+      const planLabel = isFullAccess ? "Plný prístup – 6,99 €/mes." : "A1 Free";
+      wrap.innerHTML = `
         <div class="info-white-card" style="display:flex; flex-direction:column; gap:9px;">
           <h4>Správa predplatného</h4>
           <p style="margin:0;"><strong>Aktuálny plán:</strong> ${planLabel}</p>
           <p style="margin:0;">Stripe sa dopojí neskôr. Zatiaľ sa neúčtujú reálne platby ani nemení plán.</p>
-          <button type="button" class="plan-change-btn" onclick="showSubscriptionPlaceholder('activate')" ${activationDisabled ? "disabled" : ""}>Aktivovať Plný prístup</button>
-          <button type="button" class="btn-soft" style="width:100%;" onclick="showSubscriptionPlaceholder('manage')" ${managementDisabled ? "disabled" : ""}>Spravovať predplatné</button>
-          <button type="button" class="btn-soft" style="width:100%;" onclick="showSubscriptionPlaceholder('cancel')" ${managementDisabled ? "disabled" : ""}>Zrušiť predplatné</button>
+          <button type="button" class="plan-change-btn" onclick="showSubscriptionPlaceholder('activate')" ${isFullAccess ? "disabled" : ""}>Aktivovať Plný prístup</button>
+          <button type="button" class="btn-soft" style="width:100%;" onclick="showSubscriptionPlaceholder('manage')" ${!isFullAccess ? "disabled" : ""}>Spravovať predplatné</button>
+          <button type="button" class="btn-soft" style="width:100%;" onclick="showSubscriptionPlaceholder('cancel')" ${!isFullAccess ? "disabled" : ""}>Zrušiť predplatné</button>
           <div id="profile-subscription-message" class="auth-message" role="status" aria-live="polite" hidden></div>
         </div>
       `;
@@ -6224,7 +6382,7 @@
 
     function renderProfilePasswordCard() {
       const wrap = document.getElementById("profile-password-wrap");
-      if (!appState.user || appState.user.accountType === "teacher_student") {
+      if (!appState.user || appState.user.accountType !== "self_registered") {
         wrap.innerHTML = "";
         return;
       }
@@ -6233,16 +6391,39 @@
       wrap.innerHTML = `
         <div class="info-white-card" style="display:flex; flex-direction:column; gap:9px;">
           <h4>Zmena hesla</h4>
-          <p style="margin:0;">Na e-mail ${email || "priradený k účtu"} pošleme overovací odkaz. Nové heslo nastavíš po jeho otvorení.</p>
-          <button id="profile-password-reset-button" type="button" class="btn-soft" onclick="sendPasswordResetEmail()">Odoslať overovací odkaz</button>
+          <p style="margin:0;">${pendingRecoveryEmail
+            ? `6-miestny kód bol odoslaný na ${escapeHtml(pendingRecoveryEmail)}.`
+            : `Na e-mail ${email || "priradený k účtu"} pošleme 6-miestny overovací kód.`}</p>
+          <button id="profile-password-reset-button" type="button" class="btn-soft" onclick="sendPasswordResetCode()" style="${pendingRecoveryEmail ? "display:none;" : ""}">Poslať kód na e-mail</button>
           <div id="profile-password-message" class="auth-message" role="status" aria-live="polite" hidden></div>
+          <div id="profile-password-code-panel" class="email-code-panel" hidden>
+            <form id="profile-password-code-form" class="login-form" onsubmit="submitPasswordRecovery(event)">
+              <div>
+                <label class="input-label" for="profile-password-code">6-miestny kód</label>
+                <input id="profile-password-code" class="input-box" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required />
+              </div>
+              <div>
+                <label class="input-label" for="profile-new-password">Nové heslo</label>
+                <input id="profile-new-password" class="input-box" type="password" autocomplete="new-password" minlength="6" required />
+              </div>
+              <div>
+                <label class="input-label" for="profile-confirm-password">Potvrď nové heslo</label>
+                <input id="profile-confirm-password" class="input-box" type="password" autocomplete="new-password" minlength="6" required />
+              </div>
+              <button type="submit" class="btn-green">Overiť kód a zmeniť heslo</button>
+            </form>
+            <button id="profile-password-resend-code" type="button" class="btn-soft" onclick="resendEmailVerificationCode('recovery')" disabled>Znova poslať kód (60 s)</button>
+          </div>
         </div>
       `;
+      const codePanel = document.getElementById("profile-password-code-panel");
+      codePanel.hidden = !pendingRecoveryEmail;
+      updateCodeResendButton("recovery");
     }
 
-    async function sendPasswordResetEmail() {
+    async function sendPasswordResetCode() {
       const button = document.getElementById("profile-password-reset-button");
-      if (!button || !appState.user || appState.user.accountType === "teacher_student") return;
+      if (!button || !appState.user || appState.user.accountType !== "self_registered") return;
       if (!sb) {
         setAuthMessage("profile-password-message", "Zmena hesla momentálne nie je dostupná. Skús to neskôr.", "error");
         return;
@@ -6256,20 +6437,27 @@
         }
         if (!data.user.email) throw new Error("K účtu nie je priradený e-mail.");
 
-        const redirectUrl = new URL(window.location.href);
-        redirectUrl.search = "";
-        redirectUrl.hash = "";
+        pendingRecoveryEmail = data.user.email;
+        recoveryOtpVerifiedEmail = "";
+        document.getElementById("profile-password-code-panel").hidden = false;
+        document.getElementById("profile-password-resend-code").disabled = true;
+        button.style.display = "none";
         const { error } = await sb.auth.resetPasswordForEmail(data.user.email, {
-          redirectTo: redirectUrl.toString()
+          redirectTo: AUTH_EMAIL_REDIRECT_URL
         });
-        if (error) throw new Error(error.message);
-        setAuthMessage(
-          "profile-password-message",
-          `Overovací odkaz bol odoslaný na ${data.user.email}. Otvor ho v tomto zariadení a nastav si nové heslo.`,
-          "success"
-        );
+        if (error) throw error;
+        startCodeResendCooldown("recovery");
+        setAuthMessage("profile-password-message", `6-miestny kód bol odoslaný na ${data.user.email}.`, "success");
       } catch (error) {
-        setAuthMessage("profile-password-message", `Odkaz na zmenu hesla sa nepodarilo odoslať: ${error.message}`, "error");
+        const isRateLimited = isEmailCodeRateLimited(error);
+        setAuthMessage("profile-password-message", getEmailCodeErrorMessage(error, "send"), "error");
+        if (isRateLimited && pendingRecoveryEmail) {
+          startCodeResendCooldown("recovery");
+        } else {
+          pendingRecoveryEmail = "";
+          document.getElementById("profile-password-code-panel").hidden = true;
+          button.style.display = "";
+        }
       } finally {
         button.disabled = false;
       }
@@ -6277,48 +6465,49 @@
 
     async function submitPasswordRecovery(event) {
       event.preventDefault();
-      const password = document.getElementById("recovery-new-password").value;
-      const confirmation = document.getElementById("recovery-confirm-password").value;
+      const token = document.getElementById("profile-password-code").value.trim();
+      const password = document.getElementById("profile-new-password").value;
+      const confirmation = document.getElementById("profile-confirm-password").value;
       if (password !== confirmation) {
-        setAuthMessage("password-recovery-message", "Zadané heslá sa nezhodujú.", "error");
+        setAuthMessage("profile-password-message", "Zadané heslá sa nezhodujú.", "error");
+        return;
+      }
+      if (!/^\d{6}$/.test(token)) {
+        setAuthMessage("profile-password-message", "Zadaj celý 6-miestny kód z e-mailu.", "error");
         return;
       }
       if (!sb) {
-        setAuthMessage("password-recovery-message", "Zmena hesla momentálne nie je dostupná. Skús to neskôr.", "error");
+        setAuthMessage("profile-password-message", "Zmena hesla momentálne nie je dostupná. Skús to neskôr.", "error");
         return;
       }
-      if (!passwordRecoveryVerified) {
-        setAuthMessage("password-recovery-message", "Najprv otvor overovací odkaz, ktorý ti prišiel e-mailom.", "error");
+      if (!pendingRecoveryEmail) {
+        setAuthMessage("profile-password-message", "Najprv požiadaj o overovací kód.", "error");
         return;
       }
 
-      let passwordChanged = false;
       try {
-        const { data: sessionData, error: sessionError } = await sb.auth.getSession();
-        if (sessionError) throw new Error(sessionError.message);
-        if (!sessionData.session?.user) throw new Error("Overovací odkaz už nie je platný. Požiadaj o nový.");
-
+        if (recoveryOtpVerifiedEmail !== pendingRecoveryEmail) {
+          const { data, error } = await sb.auth.verifyOtp({
+            email: pendingRecoveryEmail,
+            token,
+            type: "recovery"
+          });
+          if (error) throw error;
+          if (!data.session) throw new Error("Kód bol overený, ale relácia sa nepodarilo vytvoriť. Skús sa prihlásiť.");
+          recoveryOtpVerifiedEmail = pendingRecoveryEmail;
+        }
         const { error: updateError } = await sb.auth.updateUser({ password });
-        if (updateError) throw new Error(updateError.message);
-        passwordChanged = true;
-        passwordRecoveryVerified = false;
-
-        const { data: profile, error: profileError } = await sb
-          .from("students")
-          .select("*")
-          .eq("auth_user_id", sessionData.session.user.id)
-          .maybeSingle();
-        if (profileError) throw new Error(`Heslo sa zmenilo, ale profil sa nepodarilo načítať: ${profileError.message}`);
-        if (!profile) throw new Error("Heslo sa zmenilo, ale k účtu sa nenašiel profil v tabuľke students.");
-
-        await completeStudentLogin(profile);
-        openTab("profile");
+        if (updateError) throw updateError;
+        pendingRecoveryEmail = "";
+        recoveryOtpVerifiedEmail = "";
+        clearCodeResendCooldown("recovery");
+        document.getElementById("profile-password-code-form").reset();
+        document.getElementById("profile-password-code-panel").hidden = true;
+        document.getElementById("profile-password-reset-button").style.display = "";
         setAuthMessage("profile-password-message", "Heslo bolo úspešne zmenené.", "success");
       } catch (error) {
-        const message = passwordChanged
-          ? `Heslo bolo zmenené, ale prihlásenie do aplikácie sa nepodarilo dokončiť: ${error.message}`
-          : `Heslo sa nepodarilo zmeniť: ${error.message}`;
-        setAuthMessage("password-recovery-message", message, passwordChanged ? "success" : "error");
+        const action = recoveryOtpVerifiedEmail === pendingRecoveryEmail ? "update" : "verify";
+        setAuthMessage("profile-password-message", getEmailCodeErrorMessage(error, action), "error");
       }
     }
 
@@ -6435,6 +6624,22 @@
           return `<option value="${l.id}">${l.level || lvl} · ${ch ? ch.title : "Kapitola"} – ${l.label}</option>`;
         })
         .join("");
+    }
+
+    function startAdminPreview() {
+      if (!appState.isAdmin || !appState.adminAuthUserId) return;
+      appState.adminPreviewMode = true;
+      appState.adminPreviewReturnTab = appState.adminTab || "students";
+      document.getElementById("admin-preview-return").hidden = false;
+      openTab("home");
+    }
+
+    function returnFromAdminPreview() {
+      if (!appState.adminPreviewMode || !appState.adminAuthUserId) return;
+      appState.adminPreviewMode = false;
+      document.getElementById("admin-preview-return").hidden = true;
+      appState.isAdmin = true;
+      openAdminTab(appState.adminPreviewReturnTab || "students");
     }
 
     function openAdminTab(tab) {
@@ -6568,7 +6773,10 @@
                       <button type="button" class="plan-change-btn" onclick="toggleStudentPlan('${st.id}')">Zmeniť plán na ${nextPlanLabel}</button>
                       ${category === "teacher_student" ? `<div style="font-size:12px; font-weight:700; color:var(--text); margin-top:2px;">Heslo / kód: <span style="color:var(--green);">${escapeHtml(st.code || "—")}</span></div>` : ""}
                     </div>
-                    ${category === "teacher_student" ? `<button type="button" class="admin-link-btn" onclick="openStudentDetail('${st.id}')">Detail &rsaquo;</button>` : ""}
+                    <div style="display:flex; flex-direction:column; align-items:flex-end; gap:8px;">
+                      ${category === "teacher_student" ? `<button type="button" class="admin-link-btn" onclick="openStudentDetail('${st.id}')">Detail &rsaquo;</button>` : ""}
+                      <button type="button" class="btn-danger-soft" data-delete-student-id="${escapeHtml(st.id)}">Odstrániť</button>
+                    </div>
                   </div>
                 </div>
               `;
@@ -6577,6 +6785,37 @@
         : category === "teacher_student"
           ? `<div class="muted-note-card"><p>Zatiaľ tu nie je žiadny žiak. Pridaj prvého tlačidlom vyššie.</p></div>`
           : `<div class="muted-note-card"><p>Zatiaľ sa tu nezaregistroval žiadny používateľ.</p></div>`;
+
+      document.querySelectorAll("#admin-students-list [data-delete-student-id]").forEach((button) => {
+        button.addEventListener("click", () => deleteStudentAccount(button.dataset.deleteStudentId));
+      });
+    }
+
+    async function deleteStudentAccount(studentId) {
+      const student = appState.students.find((item) => String(item.id) === String(studentId));
+      if (!student) return;
+      if (!window.confirm(`Naozaj chceš natrvalo odstrániť účet ${student.name} aj jeho prihlasovacie údaje?`)) return;
+      if (!sb) {
+        showToast("admin-toast-students", "Odstraňovanie používateľov momentálne nie je dostupné.");
+        return;
+      }
+
+      try {
+        const { error } = await sb.rpc("admin_delete_student", {
+          target_student_id: String(student.id)
+        });
+        if (error) throw new Error(error.message);
+
+        appState.students = appState.students.filter((item) => String(item.id) !== String(student.id));
+        appState.assignments = appState.assignments.filter((item) => String(item.studentId) !== String(student.id));
+        appState.studentDocuments = appState.studentDocuments.filter((item) => String(item.studentId) !== String(student.id));
+        appState.selectedStudentId = null;
+        writeLocalDocs(appState.studentDocuments);
+        openAdminTab("students");
+        showToast("admin-toast-students", `Účet používateľa ${student.name} aj jeho údaje boli odstránené.`);
+      } catch (error) {
+        showToast("admin-toast-students", `Používateľa sa nepodarilo odstrániť: ${error.message}`);
+      }
     }
 
     async function toggleStudentPlan(studentId) {
@@ -6829,28 +7068,7 @@
     }
 
     async function deleteStudentProfile(studentId) {
-      const st = appState.students.find((s) => s.id === studentId);
-      if (!st) return;
-      if (!confirm(`Naozaj chceš odstrániť žiaka ${st.name}?`)) return;
-
-      appState.students = appState.students.filter((s) => s.id !== studentId);
-      appState.assignments = appState.assignments.filter((a) => a.studentId !== studentId);
-      appState.studentDocuments = appState.studentDocuments.filter((d) => d.studentId !== studentId);
-      if (appState.user && appState.user.studentId === studentId) {
-        appState.user = null;
-      }
-      appState.selectedStudentId = null;
-
-      try {
-        const { error } = await sb.from("students").delete().eq("id", studentId);
-        if (error) throw new Error(error.message);
-        writeLocalDocs(appState.studentDocuments);
-        openAdminTab("students");
-        showToast("admin-toast-students", `Žiak ${st.name} bol odstránený.`);
-      } catch (err) {
-        openAdminTab("students");
-        showToast("admin-toast-students", `Chyba databázy: ${err.message}`);
-      }
+      await deleteStudentAccount(studentId);
     }
 
     function toggleStudentInfoEdit() {
