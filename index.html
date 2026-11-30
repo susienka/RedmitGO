@@ -1728,6 +1728,10 @@
       cursor: pointer;
     }
 
+    .auth-text-button[hidden] {
+      display: none;
+    }
+
     .teacher-login-form {
       padding-top: 16px;
       border-top: 1px solid var(--border);
@@ -2389,6 +2393,190 @@
       line-height: 1.4;
     }
 
+    .question-type-selection {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .question-type-card {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 15px;
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      background: #FFFFFF;
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .question-type-card strong {
+      color: var(--green-dark);
+      font-size: 14px;
+    }
+
+    .question-type-card span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .question-type-card.selected {
+      border-color: var(--green);
+      background: var(--green-soft);
+      box-shadow: 0 0 0 2px rgba(54, 104, 58, 0.1);
+    }
+
+    .question-editor-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(280px, 0.9fr);
+      gap: 12px;
+      align-items: start;
+    }
+
+    .question-editor-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .question-type-fields {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .question-type-fields[hidden] {
+      display: none;
+    }
+
+    .question-option-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .question-option-row {
+      display: grid;
+      grid-template-columns: 76px minmax(0, 1fr) auto;
+      gap: 8px;
+      align-items: center;
+      padding: 7px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #FAFBF7;
+    }
+
+    .question-option-select {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--green-dark);
+      font-size: 10px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .question-option-correct {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--green);
+    }
+
+    .question-option-row .input-box {
+      min-width: 0;
+    }
+
+    .question-textarea {
+      min-height: 70px;
+      resize: vertical;
+      font: inherit;
+    }
+
+    .question-word-order-preview {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px;
+      border-radius: 12px;
+      background: var(--bg-warm);
+      color: var(--text);
+      font-size: 12px;
+    }
+
+    .question-word-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .question-word-chip {
+      padding: 6px 9px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: #FFFFFF;
+      font-weight: 700;
+    }
+
+    .question-live-preview {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: sticky;
+      top: 10px;
+    }
+
+    .question-preview-eyebrow {
+      color: var(--green);
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+    }
+
+    .question-preview-card {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: #F9FAF6;
+      box-shadow: 0 8px 24px rgba(31, 47, 21, 0.08);
+    }
+
+    .question-preview-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    .question-preview-card .screen-sub {
+      margin: 5px 0 0;
+    }
+
+    .question-preview-body {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .question-preview-submit {
+      width: 100%;
+      opacity: 1;
+    }
+
+    @media (max-width: 720px) {
+      .question-editor-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .question-live-preview {
+        position: static;
+      }
+    }
+
 
     .admin-card-row {
       display: flex;
@@ -2864,7 +3052,20 @@
           <div id="email-login-message" class="auth-message" role="status" aria-live="polite" hidden></div>
           <button type="submit" class="btn-green">Prihlásiť sa &rarr;</button>
         </form>
-        <button id="teacher-login-toggle" type="button" class="auth-text-button" onclick="toggleTeacherLogin()">Som žiak s prístupom od učiteľa</button>
+        <button id="teacher-login-toggle" type="button" class="auth-text-button" onclick="toggleTeacherLogin()">S prihlásením od učiteľa</button>
+        <form id="teacher-email-login-form" class="login-form teacher-login-form" hidden>
+          <div>
+            <label class="input-label" for="teacher-login-email">E-mail od učiteľa</label>
+            <input id="teacher-login-email" class="input-box" type="email" placeholder="Zadaj svoj e-mail" autocomplete="email" required />
+          </div>
+          <div>
+            <label class="input-label" for="teacher-login-password">Dočasné heslo</label>
+            <input id="teacher-login-password" class="input-box" type="password" placeholder="Zadaj heslo z e-mailu" autocomplete="current-password" required />
+          </div>
+          <div id="teacher-email-login-message" class="auth-message" role="status" aria-live="polite" hidden></div>
+          <button type="submit" class="btn-green">Prihlásiť sa ako žiak &rarr;</button>
+        </form>
+        <button id="legacy-teacher-login-toggle" type="button" class="auth-text-button" onclick="toggleLegacyTeacherLogin()" hidden>Použiť staršie meno a prístupový kód</button>
         <form id="login-form" class="login-form teacher-login-form" hidden>
           <div>
             <label class="input-label" for="login-name">Meno alebo používateľ</label>
@@ -3410,7 +3611,7 @@
 
       <div>
         <h1 class="screen-title-sm">Pridať žiaka</h1>
-        <p class="screen-sub">Vytvor profil, heslo pre prihlásenie a plán.</p>
+        <p class="screen-sub">Vytvor účet žiaka, nastav dočasné heslo a odošli uvítací e-mail.</p>
       </div>
 
       <form id="admin-add-student-form" class="admin-card" style="gap:12px;">
@@ -3420,15 +3621,15 @@
         </div>
         <div>
           <label class="input-label" for="new-st-email">E-mail žiaka</label>
-          <input id="new-st-email" class="input-box" type="email" placeholder="lucia@email.sk" />
+          <input id="new-st-email" class="input-box" type="email" placeholder="lucia@email.sk" required />
         </div>
         <div>
-          <label class="input-label" for="new-st-code">Heslo / prístupový kód pre prihlásenie</label>
+          <label class="input-label" for="new-st-code">Dočasné heslo pre prihlásenie</label>
           <div style="display:flex; gap:8px;">
-            <input id="new-st-code" class="input-box" type="text" value="2222" placeholder="napr. 2222 alebo heslo123" required />
+            <input id="new-st-code" class="input-box" type="text" minlength="6" autocomplete="new-password" placeholder="Aspoň 6 znakov" required />
             <button type="button" class="btn-soft" style="width:auto; white-space:nowrap;" onclick="generateRandomStudentCode('new-st-code')">Vygenerovať</button>
           </div>
-          <div class="input-helper">Žiak sa prihlási svojím menom a týmto heslom/kódom.</div>
+          <div class="input-helper">Heslo pošleme žiakovi e-mailom. Po otvorení aplikácie klikne na „S prihlásením od učiteľa“.</div>
         </div>
         <div>
           <label class="input-label" for="new-st-level">Začiatočná úroveň</label>
@@ -3442,7 +3643,7 @@
           <label class="input-label" for="new-st-note">Vlastný plán od prvého dňa</label>
           <input id="new-st-note" class="input-box" type="text" placeholder="Tempo, zameranie alebo poznámka..." />
         </div>
-        <button type="submit" class="btn-green">Uložiť žiaka a heslo</button>
+        <button type="submit" class="btn-green">Vytvoriť účet a odoslať uvítací e-mail</button>
       </form>
     </section>
 
@@ -3633,55 +3834,111 @@
         <p id="qform-sub-label" class="screen-sub">Pridaj otázku alebo cvičenie do lekcie.</p>
       </div>
 
-      <form id="admin-question-form" class="admin-card" style="gap:12px;">
-        <div>
-          <label class="input-label" for="q-type">Typ úlohy</label>
-          <select id="q-type" class="input-box" onchange="toggleQuestionTypeFields()">
-            <option value="choice">Výber jednej správnej odpovede</option>
-            <option value="sentence">Zloženie vety zo slov</option>
-          </select>
-        </div>
+      <div id="qform-type-selection" class="question-type-selection" role="group" aria-label="Vyber typ cvičenia">
+        <button type="button" class="question-type-card" data-question-type="choice" onclick="selectQuestionType('choice')">
+          <strong>Výber odpovede</strong>
+          <span>Karta otázky s očíslovanými možnosťami</span>
+        </button>
+        <button type="button" class="question-type-card" data-question-type="sentence" onclick="selectQuestionType('sentence')">
+          <strong>Poskladanie vety zo slov</strong>
+          <span>Žiak zoradí slovné kartičky</span>
+        </button>
+      </div>
 
-        <div>
-          <label class="input-label" for="q-lang">Jazyk zadania</label>
-          <select id="q-lang" class="input-box">
-            <option value="NEMČINA">NEMČINA</option>
-            <option value="SLOVENČINA">SLOVENČINA</option>
-          </select>
-        </div>
+      <div id="qform-fields" hidden>
+        <div class="question-editor-layout">
+          <form id="admin-question-form" class="admin-card question-editor-form">
+            <select id="q-type" class="input-box" hidden aria-hidden="true" tabindex="-1">
+              <option value="choice">Výber odpovede</option>
+              <option value="sentence">Poskladanie vety</option>
+            </select>
 
-        <div>
-          <label class="input-label" for="q-source">Zadanie / nemecký alebo slovenský výraz</label>
-          <input id="q-source" class="input-box" type="text" placeholder="napr. Wie heißt du? alebo Ahoj!" required />
-        </div>
+            <div>
+              <label class="input-label" for="q-title">Hlavný nadpis úlohy</label>
+              <input id="q-title" class="input-box" type="text" placeholder="napr. Vyber správny preklad" required />
+            </div>
 
-        <div>
-          <label class="input-label" for="q-title">Inštrukcia nad otázkou</label>
-          <input id="q-title" class="input-box" type="text" value="Vyber správny preklad" required />
-        </div>
+            <div>
+              <label class="input-label" for="q-subtitle">Podnadpis / inštrukcia</label>
+              <input id="q-subtitle" class="input-box" type="text" placeholder="napr. Ako to povieš?" />
+            </div>
 
-        <div id="q-choice-fields" style="display:flex; flex-direction:column; gap:8px;">
-          <label class="input-label" style="margin-bottom:0;">Možnosti odpovede (oddeľ čiarkou alebo bodkočiarkou)</label>
-          <input id="q-options" class="input-box" type="text" placeholder="napr. Ako sa voláš?; Dobré ráno!; Ďakujem" />
-        </div>
+            <div>
+              <label class="input-label" for="q-lang">Jazyk v béžovom boxe</label>
+              <select id="q-lang" class="input-box">
+                <option value="NEMČINA">NEMČINA</option>
+                <option value="SLOVENČINA">SLOVENČINA</option>
+              </select>
+            </div>
 
-        <div id="q-sentence-fields" style="display:none; flex-direction:column; gap:8px;">
-          <label class="input-label" style="margin-bottom:0;">Slová na poskladanie (oddeľ čiarkou)</label>
-          <input id="q-words" class="input-box" type="text" placeholder="napr. Ich, heiße, Anna." />
-        </div>
+            <div>
+              <label class="input-label" for="q-source">Text zadania v béžovom boxe</label>
+              <input id="q-source" class="input-box" type="text" placeholder="napr. Wie heißt du? alebo Ako sa voláš?" required />
+            </div>
 
-        <div>
-          <label class="input-label" for="q-answer">Správna odpoveď</label>
-          <input id="q-answer" class="input-box" type="text" placeholder="Presný správny text" required />
-        </div>
+            <div>
+              <label class="input-label" for="q-topic">Štítok lekcie / úrovne</label>
+              <input id="q-topic" class="input-box" type="text" />
+            </div>
 
-        <div>
-          <label class="input-label" for="q-tip">Vysvetlenie po odpovedi</label>
-          <input id="q-tip" class="input-box" type="text" placeholder="napr. Wie heißt du? = Ako sa voláš?" />
-        </div>
+            <div id="q-choice-fields" class="question-type-fields" hidden>
+              <div class="admin-card-row">
+                <label class="input-label" style="margin:0;">Možnosti odpovede</label>
+                <span class="input-helper">Označ správnu možnosť.</span>
+              </div>
+              <div id="q-option-list" class="question-option-list"></div>
+              <button type="button" class="btn-soft" onclick="addQuestionOption()">+ Pridať odpoveď</button>
+            </div>
 
-        <button type="submit" id="qform-submit-btn" class="btn-green">Uložiť otázku</button>
-      </form>
+            <div id="q-sentence-fields" class="question-type-fields" hidden>
+              <div>
+                <label class="input-label" for="q-answer">Správne poradie slov / cieľová veta</label>
+                <textarea id="q-answer" class="input-box question-textarea" placeholder="Napríklad: Ich heiße Anna." rows="2"></textarea>
+              </div>
+              <button type="button" class="btn-soft" onclick="shuffleSentenceWords()">Náhodne rozhodiť</button>
+              <div class="question-word-order-preview">
+                <strong>Poradie kartičiek, ktoré uvidí žiak:</strong>
+                <div id="q-shuffled-words-preview" class="question-word-chips"></div>
+              </div>
+            </div>
+
+            <div>
+              <label class="input-label" for="q-tip">Vysvetlenie / dôvod správnej odpovede</label>
+              <textarea id="q-tip" class="input-box question-textarea" placeholder="Vysvetlenie, ktoré sa zobrazí po vyhodnotení." rows="3"></textarea>
+            </div>
+
+            <div id="qform-error" class="auth-message" role="alert" hidden></div>
+            <button type="submit" id="qform-submit-btn" class="btn-green">Uložiť otázku</button>
+          </form>
+
+          <aside class="admin-card question-live-preview" aria-live="polite">
+            <div>
+              <span class="question-preview-eyebrow">ŽIVÝ NÁHĽAD</span>
+              <h3 style="margin:5px 0 0;">Takto uvidí úlohu žiak</h3>
+            </div>
+            <div class="question-preview-card">
+              <div class="ex-top-row">
+                <div style="flex:1;"><div class="bar-track"><div class="bar-fill-green" style="width:100%;"></div></div></div>
+                <span class="level-pill">5 ♥</span>
+              </div>
+              <div class="ex-meta-line"><span id="q-preview-header">LEKCIA</span><span>1 / 1</span></div>
+              <div>
+                <h2 id="q-preview-title" class="question-preview-title">Vyber správny preklad</h2>
+                <p id="q-preview-subtitle" class="screen-sub">Ako to povieš?</p>
+              </div>
+              <div class="ex-prompt-card">
+                <div>
+                  <div id="q-preview-lang" class="ex-lang-tag">NEMČINA</div>
+                  <div id="q-preview-source" class="ex-source-text">Tvoje zadanie</div>
+                  <div id="q-preview-topic" class="ex-sub-tag">Lekcia · A1</div>
+                </div>
+              </div>
+              <div id="q-preview-body" class="question-preview-body"></div>
+              <button type="button" class="btn-green question-preview-submit" disabled>Skontrolovať</button>
+            </div>
+          </aside>
+        </div>
+      </div>
     </section>
 
     <!-- ADMIN: SYSTÉM & DATABÁZA -->
@@ -3769,6 +4026,9 @@
     let pendingSignupEmail = "";
     let pendingRecoveryEmail = "";
     let recoveryOtpVerifiedEmail = "";
+    let questionOptions = [];
+    let questionCorrectOptionIndex = 0;
+    let questionWordOffer = [];
     const codeResendCooldownUntil = { signup: 0, recovery: 0 };
     const codeResendIntervals = { signup: null, recovery: null };
 
@@ -5275,6 +5535,12 @@
 
     function setAuthMode(mode) {
       const register = mode === "register";
+      document.getElementById("email-login-form").hidden = false;
+      document.getElementById("teacher-email-login-form").hidden = true;
+      document.getElementById("legacy-teacher-login-toggle").hidden = true;
+      document.getElementById("login-form").hidden = true;
+      document.getElementById("teacher-login-toggle").textContent = "S prihlásením od učiteľa";
+      document.getElementById("legacy-teacher-login-toggle").textContent = "Použiť staršie meno a prístupový kód";
       document.getElementById("auth-login-panel").hidden = register;
       document.getElementById("auth-register-panel").hidden = !register;
       document.getElementById("auth-login-tab").classList.toggle("active", !register);
@@ -5285,12 +5551,27 @@
     }
 
     function toggleTeacherLogin() {
-      const form = document.getElementById("login-form");
-      form.hidden = !form.hidden;
-      document.getElementById("teacher-login-toggle").textContent = form.hidden
-        ? "Som žiak s prístupom od učiteľa"
-        : "Skryť prihlásenie žiaka";
-      if (!form.hidden) document.getElementById("login-name").focus();
+      const teacherForm = document.getElementById("teacher-email-login-form");
+      const showTeacherForm = teacherForm.hidden;
+      teacherForm.hidden = !showTeacherForm;
+      document.getElementById("email-login-form").hidden = showTeacherForm;
+      document.getElementById("login-form").hidden = true;
+      document.getElementById("legacy-teacher-login-toggle").hidden = !showTeacherForm;
+      document.getElementById("teacher-login-toggle").textContent = showTeacherForm
+        ? "Bežné prihlásenie"
+        : "S prihlásením od učiteľa";
+      if (showTeacherForm) document.getElementById("teacher-login-email").focus();
+    }
+
+    function toggleLegacyTeacherLogin() {
+      const legacyForm = document.getElementById("login-form");
+      const showLegacyForm = legacyForm.hidden;
+      legacyForm.hidden = !showLegacyForm;
+      document.getElementById("teacher-email-login-form").hidden = showLegacyForm;
+      document.getElementById("legacy-teacher-login-toggle").textContent = showLegacyForm
+        ? "Prihlásiť sa e-mailom a heslom"
+        : "Použiť staršie meno a prístupový kód";
+      if (showLegacyForm) document.getElementById("login-name").focus();
     }
 
     function setAuthMessage(id, message, state = "info") {
@@ -5440,6 +5721,25 @@
         await completeAuthenticatedLogin(data.user);
       } catch (error) {
         setAuthMessage("email-login-message", getEmailLoginErrorMessage(error), "error");
+      }
+    });
+
+    document.getElementById("teacher-email-login-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!sb) {
+        setAuthMessage("teacher-email-login-message", "Prihlásenie momentálne nie je dostupné. Skús to neskôr.", "error");
+        return;
+      }
+
+      try {
+        const email = document.getElementById("teacher-login-email").value.trim();
+        const password = document.getElementById("teacher-login-password").value;
+        const { data, error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) throw new Error(error.message);
+        if (!data.user) throw new Error("Účet sa nepodarilo načítať. Skús to znova.");
+        await completeAuthenticatedLogin(data.user);
+      } catch (error) {
+        setAuthMessage("teacher-email-login-message", getEmailLoginErrorMessage(error), "error");
       }
     });
 
@@ -5652,7 +5952,7 @@
           if (error) throw new Error(error.message);
         } catch (error) {
           setAuthMessage("email-login-message", `Odhlásenie sa nepodarilo: ${error.message}`, "error");
-          return;
+          return false;
         }
       }
       appState.user = null;
@@ -5675,8 +5975,11 @@
         document.getElementById("auth-login-email").value = "";
       }
       document.getElementById("auth-login-password").value = "";
+      document.getElementById("teacher-login-email").value = "";
+      document.getElementById("teacher-login-password").value = "";
       setAuthMode("login");
       activateScreen("screen-login", null);
+      return true;
     }
 
     function connectorSvg(fromPos, toPos, isActiveEdge, edgeIdx) {
@@ -6050,10 +6353,10 @@
             ${(q.options || [])
               .map(
                 (opt, i) => `
-                <button type="button" class="choice-card" onclick="chooseOption(this, '${String(opt).replace(/'/g, "\\'")}')">
+                <button type="button" class="choice-card">
                   <span style="display:flex; align-items:center; gap:12px;">
                     <span class="choice-num">${i + 1}</span>
-                    <span>${opt}</span>
+                    <span>${escapeHtml(opt)}</span>
                   </span>
                 </button>
               `
@@ -6061,19 +6364,27 @@
               .join("")}
           </div>
         `;
+        body.querySelectorAll(".choice-card").forEach((button, index) => {
+          button.addEventListener("click", () => chooseOption(button, q.options[index]));
+        });
       } else {
         body.innerHTML = `
           <div id="ex-sentence-out" class="sentence-slot"></div>
           <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
             ${(q.words || [])
               .map(
-                (w, idx) => `
-                <button type="button" class="word-tile" id="wtile-${idx}" onclick="pickWord(${idx}, '${String(w).replace(/'/g, "\\'")}')">${w}</button>
+                (w) => `
+                <button type="button" class="word-tile">${escapeHtml(w)}</button>
               `
               )
               .join("")}
           </div>
         `;
+        body.querySelectorAll(".word-tile").forEach((button, index) => {
+          const word = q.words[index];
+          button.id = `wtile-${index}`;
+          button.addEventListener("click", () => pickWord(index, word));
+        });
       }
     }
 
@@ -6101,9 +6412,15 @@
     function drawSentenceOut() {
       const slot = document.getElementById("ex-sentence-out");
       if (!slot) return;
-      slot.innerHTML = appState.pickedWords
-        .map((it, i) => `<button type="button" class="word-tile" onclick="unpickWord(${i})">${it.w}</button>`)
-        .join("");
+      slot.replaceChildren();
+      appState.pickedWords.forEach((item, index) => {
+        const tile = document.createElement("button");
+        tile.type = "button";
+        tile.className = "word-tile";
+        tile.textContent = item.w;
+        tile.addEventListener("click", () => unpickWord(index));
+        slot.append(tile);
+      });
     }
 
     function submitOrNextExercise() {
@@ -6437,17 +6754,18 @@
         }
         if (!data.user.email) throw new Error("K účtu nie je priradený e-mail.");
 
-        pendingRecoveryEmail = data.user.email;
+        const email = data.user.email;
+        pendingRecoveryEmail = email;
         recoveryOtpVerifiedEmail = "";
         document.getElementById("profile-password-code-panel").hidden = false;
         document.getElementById("profile-password-resend-code").disabled = true;
         button.style.display = "none";
-        const { error } = await sb.auth.resetPasswordForEmail(data.user.email, {
+        const { error } = await sb.auth.resetPasswordForEmail(email, {
           redirectTo: AUTH_EMAIL_REDIRECT_URL
         });
         if (error) throw error;
         startCodeResendCooldown("recovery");
-        setAuthMessage("profile-password-message", `6-miestny kód bol odoslaný na ${data.user.email}.`, "success");
+        setAuthMessage("profile-password-message", `6-miestny kód bol odoslaný na ${email}.`, "success");
       } catch (error) {
         const isRateLimited = isEmailCodeRateLimited(error);
         setAuthMessage("profile-password-message", getEmailCodeErrorMessage(error, "send"), "error");
@@ -6468,10 +6786,6 @@
       const token = document.getElementById("profile-password-code").value.trim();
       const password = document.getElementById("profile-new-password").value;
       const confirmation = document.getElementById("profile-confirm-password").value;
-      if (password !== confirmation) {
-        setAuthMessage("profile-password-message", "Zadané heslá sa nezhodujú.", "error");
-        return;
-      }
       if (!/^\d{6}$/.test(token)) {
         setAuthMessage("profile-password-message", "Zadaj celý 6-miestny kód z e-mailu.", "error");
         return;
@@ -6485,29 +6799,61 @@
         return;
       }
 
+      let phase = recoveryOtpVerifiedEmail === pendingRecoveryEmail ? "update" : "verify";
       try {
         if (recoveryOtpVerifiedEmail !== pendingRecoveryEmail) {
-          const { data, error } = await sb.auth.verifyOtp({
+          const { error } = await sb.auth.verifyOtp({
             email: pendingRecoveryEmail,
             token,
             type: "recovery"
           });
-          if (error) throw error;
-          if (!data.session) throw new Error("Kód bol overený, ale relácia sa nepodarilo vytvoriť. Skús sa prihlásiť.");
+          if (error) {
+            recoveryOtpVerifiedEmail = "";
+            setAuthMessage("profile-password-message", error.message || "Kód sa nepodarilo overiť.", "error");
+            return;
+          }
           recoveryOtpVerifiedEmail = pendingRecoveryEmail;
         }
+
+        if (password.length < 6) {
+          setAuthMessage("profile-password-message", "Nové heslo musí mať aspoň 6 znakov.", "error");
+          return;
+        }
+        if (password !== confirmation) {
+          setAuthMessage("profile-password-message", "Zadané heslá sa nezhodujú.", "error");
+          return;
+        }
+
+        phase = "update";
         const { error: updateError } = await sb.auth.updateUser({ password });
-        if (updateError) throw updateError;
+        if (updateError) {
+          setAuthMessage("profile-password-message", updateError.message || "Heslo sa nepodarilo zmeniť.", "error");
+          return;
+        }
+
         pendingRecoveryEmail = "";
         recoveryOtpVerifiedEmail = "";
         clearCodeResendCooldown("recovery");
         document.getElementById("profile-password-code-form").reset();
         document.getElementById("profile-password-code-panel").hidden = true;
         document.getElementById("profile-password-reset-button").style.display = "";
-        setAuthMessage("profile-password-message", "Heslo bolo úspešne zmenené.", "success");
+
+        const loggedOut = await logoutToLogin();
+        if (loggedOut) {
+          setAuthMessage("email-login-message", "Heslo bolo úspešne zmenené. Prihlás sa novým heslom.", "success");
+        } else {
+          setAuthMessage(
+            "profile-password-message",
+            "Heslo bolo úspešne zmenené, ale reláciu sa nepodarilo ukončiť. Odhlás sa a prihlás znova.",
+            "error"
+          );
+        }
       } catch (error) {
-        const action = recoveryOtpVerifiedEmail === pendingRecoveryEmail ? "update" : "verify";
-        setAuthMessage("profile-password-message", getEmailCodeErrorMessage(error, action), "error");
+        setAuthMessage(
+          "profile-password-message",
+          error && error.message ? error.message : phase === "verify" ? "Kód sa nepodarilo overiť." : "Heslo sa nepodarilo zmeniť.",
+          "error"
+        );
       }
     }
 
@@ -6583,7 +6929,10 @@
     function generateRandomStudentCode(inputId) {
       const el = document.getElementById(inputId);
       if (!el) return;
-      el.value = String(Math.floor(1000 + Math.random() * 9000));
+      const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+      const randomValues = new Uint32Array(12);
+      crypto.getRandomValues(randomValues);
+      el.value = Array.from(randomValues, (value) => alphabet[value % alphabet.length]).join("");
     }
 
     function populateLevelSelect(selectId, selectedVal) {
@@ -6771,7 +7120,7 @@
                         : escapeHtml(st.email || "E-mail neuvedený")}</div>
                       <span class="plan-badge ${planClass}">${planLabel}</span>
                       <button type="button" class="plan-change-btn" onclick="toggleStudentPlan('${st.id}')">Zmeniť plán na ${nextPlanLabel}</button>
-                      ${category === "teacher_student" ? `<div style="font-size:12px; font-weight:700; color:var(--text); margin-top:2px;">Heslo / kód: <span style="color:var(--green);">${escapeHtml(st.code || "—")}</span></div>` : ""}
+                      ${category === "teacher_student" ? `<div style="font-size:12px; font-weight:700; color:var(--text); margin-top:2px;">${st.authUserId ? "Prihlásenie: e-mail a heslo" : `Heslo / kód: <span style="color:var(--green);">${escapeHtml(st.code || "—")}</span>`}</div>` : ""}
                     </div>
                     <div style="display:flex; flex-direction:column; align-items:flex-end; gap:8px;">
                       ${category === "teacher_student" ? `<button type="button" class="admin-link-btn" onclick="openStudentDetail('${st.id}')">Detail &rsaquo;</button>` : ""}
@@ -6899,11 +7248,12 @@
         </div>
 
         <div class="admin-card">
-          <div style="font-size:12px; font-weight:800; color:var(--muted); text-transform:uppercase;">Heslo pre prihlásenie</div>
+          <div style="font-size:12px; font-weight:800; color:var(--muted); text-transform:uppercase;">${st.authUserId ? "Nastaviť nové heslo účtu" : "Heslo / prístupový kód"}</div>
           <div style="display:flex; gap:8px;">
-            <input id="detail-st-code-input" class="input-box" type="text" value="${st.code || ""}" placeholder="Nové heslo alebo kód" />
+            <input id="detail-st-code-input" class="input-box" type="${st.authUserId ? "password" : "text"}" value="${escapeHtml(st.code || "")}" minlength="6" placeholder="${st.authUserId ? "Nové heslo (min. 6 znakov)" : "Nový prístupový kód"}" />
             <button type="button" class="btn-soft" style="width:auto; white-space:nowrap;" onclick="generateRandomStudentCode('detail-st-code-input')">Náhodné</button>
           </div>
+          ${st.authUserId ? `<div class="input-helper">Heslo účtu sa bezpečne zmení v Supabase Auth; uložené heslo sa v databáze nezobrazuje.</div>` : ""}
           <button type="button" class="btn-green" onclick="updateStudentPassword('${st.id}')">Uložiť nové heslo</button>
         </div>
 
@@ -7111,10 +7461,23 @@
       const inp = document.getElementById("detail-st-code-input");
       if (!st || !inp) return;
       const val = inp.value.trim();
-      if (!val) return;
-      st.code = val;
+      if (val.length < 6) {
+        showToast("admin-toast-student-detail", "Heslo musí mať aspoň 6 znakov.");
+        return;
+      }
 
       try {
+        if (st.authUserId) {
+          const { error } = await sb.functions.invoke("manage-teacher-student", {
+            body: { action: "update_password", student_id: st.id, password: val }
+          });
+          if (error) throw new Error(await getFunctionInvocationErrorMessage(error));
+          openStudentDetail(studentId);
+          showToast("admin-toast-student-detail", `Heslo pre ${st.name} bolo zmenené.`);
+          return;
+        }
+
+        st.code = val;
         const { error } = await sb.from("students").update({
           access_code: String(st.code)
         }).eq("id", st.id);
@@ -7125,6 +7488,19 @@
         openStudentDetail(studentId);
         showToast("admin-toast-student-detail", `Chyba databázy: ${err.message}`);
       }
+    }
+
+    async function getFunctionInvocationErrorMessage(error) {
+      const response = error && error.context;
+      if (response && typeof response.clone === "function") {
+        try {
+          const body = await response.clone().json();
+          if (body && typeof body.error === "string") return body.error;
+        } catch (parseError) {
+          console.warn("Chybovú odpoveď Edge Function sa nepodarilo načítať.", parseError);
+        }
+      }
+      return error && error.message ? error.message : "Požiadavka Edge Function zlyhala.";
     }
 
     async function cycleStudentLevel(studentId) {
@@ -7163,43 +7539,53 @@
     document.getElementById("admin-add-student-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const name = document.getElementById("new-st-name").value.trim();
-      const email = document.getElementById("new-st-email").value.trim();
-      const code = document.getElementById("new-st-code").value.trim() || "2222";
+      const email = document.getElementById("new-st-email").value.trim().toLowerCase();
+      const tempPassword = document.getElementById("new-st-code").value;
       const level = document.getElementById("new-st-level").value;
       const lessonId = document.getElementById("new-st-lesson").value || null;
       const note = document.getElementById("new-st-note").value.trim();
-      if (!name) return;
+      const form = e.currentTarget;
+      const submitButton = form.querySelector('button[type="submit"]');
+      if (!name || !email || tempPassword.length < 6) {
+        showToast("admin-toast-students", "Zadaj meno, e-mail a dočasné heslo s aspoň 6 znakmi.");
+        return;
+      }
+      if (!sb) {
+        showToast("admin-toast-students", "Účet žiaka sa nepodarilo vytvoriť: Supabase nie je dostupné.");
+        return;
+      }
 
       const ls = appState.lessons.find((l) => l.id === lessonId);
       const qLen = lessonId ? ((appState.exerciseSets[lessonId] || []).length || 1) : 1;
-      const baseUser = name
-        .toLowerCase()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .split(/\s+/)[0] || "ziak";
+      submitButton.disabled = true;
+      try {
+        const { data, error } = await sb.functions.invoke("manage-teacher-student", {
+          body: {
+            action: "create",
+            name,
+            email,
+            temp_password: tempPassword,
+            level,
+            lesson_id: lessonId,
+            chapter_id: ls ? ls.chapterId : null,
+            total_tasks: qLen,
+            note
+          }
+        });
+        if (error) throw new Error(await getFunctionInvocationErrorMessage(error));
+        if (!data || !data.student) {
+          throw new Error("Edge Function nevytvorila profil žiaka.");
+        }
 
-      const newId = `st-${Date.now()}`;
-      appState.students.unshift({
-        id: newId,
-        name,
-        username: baseUser,
-        code,
-        email,
-        accountType: "teacher_student",
-        plan: "full",
-        authUserId: null,
-        level,
-        currentChapterId: ls ? ls.chapterId : null,
-        currentLessonId: lessonId,
-        completedCount: 0,
-        totalTasks: qLen,
-        note
-      });
-      await syncAllToSupabase(true);
-      e.target.reset();
-      document.getElementById("new-st-code").value = "2222";
-      openAdminTab("students");
-      showToast("admin-toast-students", `Žiak ${name} bol pridaný (heslo: ${code}).`);
+        appState.students.unshift(normalizeStudentRow(data.student));
+        form.reset();
+        openAdminTab("students");
+        showToast("admin-toast-students", `Účet žiaka ${name} bol vytvorený a uvítací e-mail odoslaný.`);
+      } catch (error) {
+        showToast("admin-toast-students", `Žiaka sa nepodarilo pridať: ${error.message}`);
+      } finally {
+        submitButton.disabled = false;
+      }
     });
 
     function addNewLevelPrompt() {
@@ -7275,12 +7661,12 @@
       renderAdminCurriculum();
     }
 
-    function createLessonInChapter(chapterId) {
+    async function createLessonInChapter(chapterId) {
       const ch = appState.chapters.find((c) => c.id === chapterId);
       if (!ch) return;
       const existingLessons = getLessonsInChapter(chapterId);
       const nextIdx = existingLessons.length + 1;
-      const newLessonId = `lesson_${Date.now()}`;
+      const newLessonId = `lesson_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
       const newLesson = {
         id: newLessonId,
         level: ch.level,
@@ -7291,10 +7677,28 @@
         sublessons: ["Základy", "Precvičovanie"],
         isReview: false
       };
-      appState.lessons.push(newLesson);
-      appState.exerciseSets[newLessonId] = [];
-      saveAppState(true);
-      openLessonEditor(newLessonId);
+      if (!sb) {
+        showToast("admin-toast-lessons", "Lekciu sa nepodarilo vytvoriť: Supabase nie je dostupné.");
+        return;
+      }
+      try {
+        const { error } = await sb.from("lessons").insert({
+          id: newLesson.id,
+          chapter_id: newLesson.chapterId,
+          level: newLesson.level,
+          label: newLesson.label,
+          meta: newLesson.meta,
+          status: newLesson.status,
+          sublessons: newLesson.sublessons,
+          sort_order: appState.lessons.length
+        });
+        if (error) throw new Error(error.message);
+        appState.lessons.push(newLesson);
+        appState.exerciseSets[newLessonId] = [];
+        openLessonEditor(newLessonId);
+      } catch (error) {
+        showToast("admin-toast-lessons", `Lekciu sa nepodarilo vytvoriť: ${error.message}`);
+      }
     }
 
     function renderAdminCurriculum() {
@@ -7418,8 +7822,9 @@
                     <div style="display:flex; align-items:center; gap:10px;">
                       <div class="admin-num-badge">${String(idx + 1).padStart(2, "0")}</div>
                       <div>
-                        <div style="font-size:14px; font-weight:800;">${q.source}</div>
-                        <div style="font-size:11px; color:var(--muted);">${q.type === "choice" ? "Výber odpovede" : "Zloženie vety"} · Odpoveď: ${q.answer}</div>
+                        <div style="font-size:14px; font-weight:800;">${escapeHtml(q.title || "Úloha bez názvu")}</div>
+                        <div style="font-size:12px; color:var(--text); margin-top:2px;">${escapeHtml(q.source || "")}</div>
+                        <div style="font-size:11px; color:var(--muted);">${q.type === "choice" ? "Výber odpovede" : "Zloženie vety"} · ${escapeHtml(q.sub || "")} · Správne: ${escapeHtml(q.answer || "")}</div>
                       </div>
                     </div>
                     <div style="display:flex; gap:4px; align-items:center; flex-wrap:wrap; justify-content:flex-end;">
@@ -7444,14 +7849,36 @@
     async function saveEditorLessonMeta() {
       const l = appState.lessons.find((x) => x.id === appState.editingLessonId);
       if (!l) return;
+      if (!sb) {
+        showToast("admin-toast-editor", "Hlavičku lekcie sa nepodarilo uložiť: Supabase nie je dostupné.");
+        return;
+      }
       const newLabel = document.getElementById("edit-lesson-label-input").value.trim();
-      if (newLabel) l.label = newLabel;
-      l.meta = document.getElementById("edit-lesson-time-input").value.trim() || "Lekcia 3–4 min";
-      l.status = document.getElementById("edit-lesson-status-select").value;
-      document.getElementById("editor-meta-form").style.display = "none";
-      await syncAllToSupabase(true);
-      renderLessonEditor();
-      showToast("admin-toast-editor", "Hlavička lekcie uložená.");
+      const updatedLabel = newLabel || l.label;
+      const updatedMeta = document.getElementById("edit-lesson-time-input").value.trim() || "Lekcia 3–4 min";
+      const updatedStatus = document.getElementById("edit-lesson-status-select").value;
+      const lessonIndex = appState.lessons.findIndex((lesson) => lesson.id === l.id);
+      try {
+        const { error } = await sb.from("lessons").upsert({
+          id: l.id,
+          chapter_id: l.chapterId || null,
+          level: l.level || "A1",
+          label: updatedLabel,
+          meta: updatedMeta,
+          status: updatedStatus,
+          sublessons: Array.isArray(l.sublessons) ? l.sublessons : ["Základy"],
+          sort_order: lessonIndex
+        });
+        if (error) throw new Error(error.message);
+        l.label = updatedLabel;
+        l.meta = updatedMeta;
+        l.status = updatedStatus;
+        document.getElementById("editor-meta-form").style.display = "none";
+        renderLessonEditor();
+        showToast("admin-toast-editor", "Hlavička lekcie uložená.");
+      } catch (error) {
+        showToast("admin-toast-editor", `Hlavičku lekcie sa nepodarilo uložiť: ${error.message}`);
+      }
     }
 
     async function deleteCurrentLesson() {
@@ -7532,22 +7959,57 @@
       renderLessonEditor();
     }
 
-    function moveQuestion(globalIdx, delta) {
+    async function moveQuestion(globalIdx, delta) {
       const list = appState.exerciseSets[appState.editingLessonId] || [];
       const target = globalIdx + delta;
       if (target < 0 || target >= list.length) return;
       const temp = list[globalIdx];
       list[globalIdx] = list[target];
       list[target] = temp;
-      saveAppState(true);
+      try {
+        const rows = list.map((question, index) =>
+          toSupabaseQuestionRow(appState.editingLessonId, question, index)
+        );
+        const { error } = await sb.from("questions").upsert(rows);
+        if (error) throw new Error(error.message);
+      } catch (error) {
+        list[target] = list[globalIdx];
+        list[globalIdx] = temp;
+        showToast("admin-toast-editor", `Poradie otázok sa nepodarilo uložiť: ${error.message}`);
+        return;
+      }
       renderLessonEditor();
     }
 
-    function deleteQuestion(globalIdx) {
+    async function deleteQuestion(globalIdx) {
       const list = appState.exerciseSets[appState.editingLessonId] || [];
+      const question = list[globalIdx];
+      if (!question || !confirm(`Naozaj chceš odstrániť otázku „${question.title || question.source || "bez názvu"}“?`)) return;
+      if (question.id) {
+        try {
+          const { error } = await sb.from("questions").delete().eq("id", question.id);
+          if (error) throw new Error(error.message);
+        } catch (error) {
+          showToast("admin-toast-editor", `Otázku sa nepodarilo odstrániť: ${error.message}`);
+          return;
+        }
+      }
       list.splice(globalIdx, 1);
-      saveAppState(true);
+      if (list.length) {
+        try {
+          const rows = list.map((item, index) =>
+            toSupabaseQuestionRow(appState.editingLessonId, item, index)
+          );
+          const { error } = await sb.from("questions").upsert(rows);
+          if (error) throw new Error(error.message);
+        } catch (error) {
+          renderLessonEditor();
+          showToast("admin-toast-editor", `Otázka bola odstránená, ale poradie zvyšných otázok sa nepodarilo uložiť: ${error.message}`);
+          return;
+        }
+      }
       renderLessonEditor();
+      showToast("admin-toast-editor", "Otázka bola odstránená.");
     }
 
     function openQuestionForm(editIdx = null) {
@@ -7559,26 +8021,241 @@
       document.getElementById("qform-main-title").textContent = existing ? "Upraviť otázku" : "Nová otázka";
       document.getElementById("qform-submit-btn").textContent = existing ? "Uložiť zmeny otázky" : "Uložiť otázku";
       document.getElementById("qform-sub-label").textContent = `${l ? l.label : ""} · Podlekcia: ${appState.editingSublesson || "Základy"}`;
-
       document.getElementById("admin-question-form").reset();
+      document.getElementById("q-type").value = "";
+      document.getElementById("qform-fields").hidden = true;
+      document.getElementById("qform-error").hidden = true;
+      questionOptions = [];
+      questionCorrectOptionIndex = 0;
+      questionWordOffer = [];
       if (existing) {
         document.getElementById("q-type").value = existing.type || "choice";
         document.getElementById("q-lang").value = existing.lang || "NEMČINA";
         document.getElementById("q-source").value = existing.source || "";
-        document.getElementById("q-title").value = existing.title || "Vyber správny preklad";
-        document.getElementById("q-options").value = Array.isArray(existing.options) ? existing.options.join("; ") : "";
-        document.getElementById("q-words").value = Array.isArray(existing.words) ? existing.words.join(", ") : "";
+        document.getElementById("q-title").value = existing.title || "";
+        document.getElementById("q-subtitle").value = existing.sub || "";
+        document.getElementById("q-topic").value = existing.topic || `${l.label} · ${l.level || "A1"}`;
         document.getElementById("q-answer").value = existing.answer || "";
         document.getElementById("q-tip").value = existing.tip || "";
+        questionOptions = Array.isArray(existing.options) && existing.options.length
+          ? existing.options.slice()
+          : [""];
+        questionCorrectOptionIndex = Math.max(0, questionOptions.indexOf(existing.answer || ""));
+        questionWordOffer = Array.isArray(existing.words) ? existing.words.slice() : [];
+        selectQuestionType(existing.type || "choice");
+      } else {
+        questionOptions = ["", ""];
+        questionCorrectOptionIndex = 0;
+      }
+      renderQuestionOptions();
+      renderQuestionPreview();
+      activateScreen("screen-admin-question-form", "admin");
+    }
+
+    function selectQuestionType(type) {
+      if (type !== "choice" && type !== "sentence") return;
+      const typeSelect = document.getElementById("q-type");
+      const previousType = typeSelect.value;
+      if (previousType && previousType !== type && appState.editingQuestionIdx !== null) {
+        if (type === "choice") {
+          questionOptions = ["", ""];
+          questionCorrectOptionIndex = 0;
+        } else {
+          document.getElementById("q-answer").value = "";
+          questionWordOffer = [];
+        }
+      }
+      typeSelect.value = type;
+      document.getElementById("qform-fields").hidden = false;
+      document.querySelectorAll(".question-type-card").forEach((button) => {
+        button.classList.toggle("selected", button.dataset.questionType === type);
+        button.setAttribute("aria-pressed", String(button.dataset.questionType === type));
+      });
+
+      const titleInput = document.getElementById("q-title");
+      const subtitleInput = document.getElementById("q-subtitle");
+      if (appState.editingQuestionIdx === null) {
+        const defaults = {
+          choice: ["Vyber správny preklad", "Ako to povieš?"],
+          sentence: ["Poskladaj vetu", "Prelož vetu do nemčiny"]
+        };
+        if (!titleInput.value.trim() || titleInput.value === "Vyber správny preklad" || titleInput.value === "Poskladaj vetu") {
+          titleInput.value = defaults[type][0];
+        }
+        if (!subtitleInput.value.trim() || subtitleInput.value === "Ako to povieš?" || subtitleInput.value === "Prelož vetu do nemčiny") {
+          subtitleInput.value = defaults[type][1];
+        }
+      }
+
+      if (!document.getElementById("q-topic").value.trim()) {
+        const lesson = appState.lessons.find((item) => item.id === appState.editingLessonId);
+        document.getElementById("q-topic").value = lesson ? `${lesson.label} · ${lesson.level || "A1"}` : "";
       }
       toggleQuestionTypeFields();
-      activateScreen("screen-admin-question-form", "admin");
+      if (type === "choice") renderQuestionOptions();
+      else {
+        const answerTokens = sentenceTokens();
+        const tilesAreInAnswerOrder = questionWordOffer.length === answerTokens.length &&
+          questionWordOffer.every((word, index) => word === answerTokens[index]);
+        if (document.getElementById("q-answer").value.trim() && (!questionWordOffer.length || tilesAreInAnswerOrder)) {
+          shuffleSentenceWords();
+        }
+      }
+      renderQuestionPreview();
     }
 
     function toggleQuestionTypeFields() {
       const t = document.getElementById("q-type").value;
-      document.getElementById("q-choice-fields").style.display = t === "choice" ? "flex" : "none";
-      document.getElementById("q-sentence-fields").style.display = t === "sentence" ? "flex" : "none";
+      document.getElementById("q-choice-fields").hidden = t !== "choice";
+      document.getElementById("q-sentence-fields").hidden = t !== "sentence";
+    }
+
+    function addQuestionOption() {
+      questionOptions.push("");
+      renderQuestionOptions();
+      const inputs = document.querySelectorAll("#q-option-list .question-option-value");
+      inputs[inputs.length - 1]?.focus();
+    }
+
+    function removeQuestionOption(index) {
+      questionOptions.splice(index, 1);
+      if (questionCorrectOptionIndex > index) questionCorrectOptionIndex -= 1;
+      else if (questionCorrectOptionIndex === index) {
+        questionCorrectOptionIndex = Math.min(index, Math.max(0, questionOptions.length - 1));
+      }
+      renderQuestionOptions();
+    }
+
+    function renderQuestionOptions() {
+      const container = document.getElementById("q-option-list");
+      if (!container) return;
+      container.replaceChildren();
+      questionOptions.forEach((value, index) => {
+        const row = document.createElement("div");
+        row.className = "question-option-row";
+
+        const correctLabel = document.createElement("label");
+        correctLabel.className = "question-option-select";
+        const correct = document.createElement("input");
+        correct.type = "radio";
+        correct.name = "q-correct-option";
+        correct.className = "question-option-correct";
+        correct.checked = index === questionCorrectOptionIndex;
+        correct.setAttribute("aria-label", `Označiť odpoveď ${index + 1} ako správnu`);
+        correct.addEventListener("change", () => {
+          questionCorrectOptionIndex = index;
+          renderQuestionPreview();
+        });
+        const correctText = document.createElement("span");
+        correctText.textContent = "Správna";
+        correctLabel.append(correct, correctText);
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.className = "input-box question-option-value";
+        input.value = value;
+        input.placeholder = `Možnosť ${index + 1}`;
+        input.setAttribute("aria-label", `Text odpovede ${index + 1}`);
+        input.addEventListener("input", () => {
+          questionOptions[index] = input.value;
+          renderQuestionPreview();
+        });
+
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "admin-mini-btn";
+        remove.style.color = "var(--danger)";
+        remove.textContent = "Odstrániť";
+        remove.setAttribute("aria-label", `Odstrániť odpoveď ${index + 1}`);
+        remove.addEventListener("click", () => removeQuestionOption(index));
+
+        row.append(correctLabel, input, remove);
+        container.append(row);
+      });
+      renderQuestionPreview();
+    }
+
+    function sentenceTokens(value = document.getElementById("q-answer").value) {
+      return String(value || "").trim().split(/\s+/).filter(Boolean);
+    }
+
+    function shuffleSentenceWords() {
+      const tokens = sentenceTokens();
+      questionWordOffer = tokens.slice();
+      for (let index = questionWordOffer.length - 1; index > 0; index -= 1) {
+        const swapIndex = Math.floor(Math.random() * (index + 1));
+        [questionWordOffer[index], questionWordOffer[swapIndex]] =
+          [questionWordOffer[swapIndex], questionWordOffer[index]];
+      }
+      if (questionWordOffer.length > 1 && questionWordOffer.every((word, index) => word === tokens[index])) {
+        questionWordOffer.push(questionWordOffer.shift());
+      }
+
+      const wordPreview = document.getElementById("q-shuffled-words-preview");
+      wordPreview.replaceChildren();
+      questionWordOffer.forEach((word) => {
+        const chip = document.createElement("span");
+        chip.className = "question-word-chip";
+        chip.textContent = word;
+        wordPreview.append(chip);
+      });
+      renderQuestionPreview();
+    }
+
+    function renderQuestionPreview() {
+      const lesson = appState.lessons.find((item) => item.id === appState.editingLessonId);
+      const type = document.getElementById("q-type").value;
+      document.getElementById("q-preview-header").textContent = lesson ? lesson.label.toUpperCase() : "LEKCIA";
+      document.getElementById("q-preview-title").textContent =
+        document.getElementById("q-title").value.trim() || (type === "sentence" ? "Poskladaj vetu" : "Vyber správny preklad");
+      document.getElementById("q-preview-subtitle").textContent = document.getElementById("q-subtitle").value.trim();
+      document.getElementById("q-preview-lang").textContent = document.getElementById("q-lang").value || "NEMČINA";
+      document.getElementById("q-preview-source").textContent =
+        document.getElementById("q-source").value.trim() || "Tvoje zadanie";
+      document.getElementById("q-preview-topic").textContent =
+        document.getElementById("q-topic").value.trim() || (lesson ? `${lesson.label} · ${lesson.level || "A1"}` : "Lekcia · A1");
+
+      const body = document.getElementById("q-preview-body");
+      body.replaceChildren();
+      if (type === "choice") {
+        const stack = document.createElement("div");
+        stack.className = "choice-stack";
+        (questionOptions.length ? questionOptions : ["", ""]).forEach((option, index) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "choice-card";
+          button.disabled = true;
+          const content = document.createElement("span");
+          content.style.display = "flex";
+          content.style.alignItems = "center";
+          content.style.gap = "12px";
+          const number = document.createElement("span");
+          number.className = "choice-num";
+          number.textContent = String(index + 1);
+          const text = document.createElement("span");
+          text.textContent = option || `Možnosť ${index + 1}`;
+          content.append(number, text);
+          button.append(content);
+          stack.append(button);
+        });
+        body.append(stack);
+      } else if (type === "sentence") {
+        const sentenceSlot = document.createElement("div");
+        sentenceSlot.className = "sentence-slot";
+        sentenceSlot.setAttribute("aria-label", "Miesto na poskladanie vety");
+        body.append(sentenceSlot);
+        const tiles = document.createElement("div");
+        tiles.style.display = "flex";
+        tiles.style.flexWrap = "wrap";
+        tiles.style.gap = "8px";
+        (questionWordOffer.length ? questionWordOffer : sentenceTokens()).forEach((word) => {
+          const tile = document.createElement("span");
+          tile.className = "word-tile";
+          tile.textContent = word;
+          tiles.append(tile);
+        });
+        body.append(tiles);
+      }
     }
 
     function addBulkQuestionRow() {
@@ -7748,66 +8425,124 @@
       showToast("admin-toast-editor", `Pridaných ${questions.length} otázok do lekcie.`);
     }
 
+    ["q-title", "q-subtitle", "q-lang", "q-source", "q-topic"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", renderQuestionPreview);
+      document.getElementById(id).addEventListener("change", renderQuestionPreview);
+    });
+    document.getElementById("q-answer").addEventListener("input", () => {
+      if (document.getElementById("q-type").value === "sentence") shuffleSentenceWords();
+      else renderQuestionPreview();
+    });
+
     document.getElementById("admin-question-form").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const l = appState.lessons.find((x) => x.id === appState.editingLessonId);
-      if (!l) return;
-      const type = document.getElementById("q-type").value;
-      const lang = document.getElementById("q-lang").value;
-      const source = document.getElementById("q-source").value.trim();
-      const title = document.getElementById("q-title").value.trim() || "Vyber správny preklad";
-      const answer = document.getElementById("q-answer").value.trim();
-      const tip = document.getElementById("q-tip").value.trim();
-
-      if (!source || !answer) return;
-
-      if (!Array.isArray(appState.exerciseSets[l.id])) {
-        appState.exerciseSets[l.id] = [];
+      const lesson = appState.lessons.find((item) => item.id === appState.editingLessonId);
+      const submitButton = document.getElementById("qform-submit-btn");
+      const errorElement = document.getElementById("qform-error");
+      errorElement.hidden = true;
+      if (!lesson) {
+        errorElement.textContent = "Lekcia sa nenašla. Vráť sa do obsahu a skús to znova.";
+        errorElement.hidden = false;
+        return;
       }
-      const list = appState.exerciseSets[l.id];
-      const isEditing = appState.editingQuestionIdx !== null && Boolean(list[appState.editingQuestionIdx]);
-      const prevQ = isEditing ? list[appState.editingQuestionIdx] : null;
 
-      const updatedQ = {
-        id: prevQ && prevQ.id ? prevQ.id : `q_${Date.now()}`,
+      const type = document.getElementById("q-type").value;
+      const source = document.getElementById("q-source").value.trim();
+      const title = document.getElementById("q-title").value.trim();
+      const answerText = document.getElementById("q-answer").value.trim();
+      const tip = document.getElementById("q-tip").value.trim();
+      if (!source || !title) {
+        errorElement.textContent = "Vyplň hlavný nadpis aj text zadania.";
+        errorElement.hidden = false;
+        return;
+      }
+
+      let options = [];
+      let words = [];
+      let answer = "";
+      if (type === "choice") {
+        options = questionOptions.map((option) => option.trim());
+        if (!options.length || options.some((option) => !option)) {
+          errorElement.textContent = "Vyplň text každej možnosti odpovede alebo ju odstráň.";
+          errorElement.hidden = false;
+          return;
+        }
+        if (new Set(options.map((option) => option.toLowerCase())).size !== options.length) {
+          errorElement.textContent = "Každá možnosť odpovede musí byť jedinečná.";
+          errorElement.hidden = false;
+          return;
+        }
+        answer = options[questionCorrectOptionIndex] || "";
+        if (!answer) {
+          errorElement.textContent = "Označ správnu možnosť odpovede.";
+          errorElement.hidden = false;
+          return;
+        }
+      } else if (type === "sentence") {
+        const tokens = sentenceTokens(answerText);
+        if (tokens.length < 2) {
+          errorElement.textContent = "Zadaj správnu vetu aspoň z dvoch slov.";
+          errorElement.hidden = false;
+          return;
+        }
+        const currentSorted = questionWordOffer.slice().sort().join("\u0000");
+        const answerSorted = tokens.slice().sort().join("\u0000");
+        const alreadyInCorrectOrder = questionWordOffer.every((word, index) => word === tokens[index]);
+        if (currentSorted !== answerSorted || alreadyInCorrectOrder) shuffleSentenceWords();
+        words = questionWordOffer.slice();
+        answer = answerText;
+      } else {
+        errorElement.textContent = "Vyber typ cvičenia.";
+        errorElement.hidden = false;
+        return;
+      }
+
+      if (!sb) {
+        errorElement.textContent = "Otázku sa nepodarilo uložiť: Supabase nie je dostupné.";
+        errorElement.hidden = false;
+        return;
+      }
+
+      const list = Array.isArray(appState.exerciseSets[lesson.id])
+        ? appState.exerciseSets[lesson.id]
+        : (appState.exerciseSets[lesson.id] = []);
+      const isEditing = appState.editingQuestionIdx !== null && Boolean(list[appState.editingQuestionIdx]);
+      const prevQuestion = isEditing ? list[appState.editingQuestionIdx] : null;
+      const updatedQuestion = {
+        id: prevQuestion && prevQuestion.id
+          ? prevQuestion.id
+          : `q_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`,
         type,
-        sublesson: (prevQ && prevQ.sublesson) || appState.editingSublesson || (l.sublessons && l.sublessons[0]) || "Základy",
-        header: l.label.toUpperCase(),
+        sublesson: (prevQuestion && prevQuestion.sublesson) || appState.editingSublesson || (lesson.sublessons && lesson.sublessons[0]) || "Základy",
+        header: lesson.label.toUpperCase(),
         title,
-        sub: type === "choice" ? "Ako to povieš?" : "Klikni na slová v správnom poradí",
-        lang,
+        sub: document.getElementById("q-subtitle").value.trim(),
+        lang: document.getElementById("q-lang").value,
         source,
-        topic: `${l.label} · ${l.level || "A1"}`,
+        topic: document.getElementById("q-topic").value.trim() || `${lesson.label} · ${lesson.level || "A1"}`,
+        options,
+        words,
         answer,
         tip
       };
+      const questionIndex = isEditing ? appState.editingQuestionIdx : list.length;
+      const questionRow = toSupabaseQuestionRow(lesson.id, updatedQuestion, questionIndex);
 
-      if (type === "choice") {
-        const rawOpts = document.getElementById("q-options").value.trim();
-        const opts = rawOpts
-          ? rawOpts.split(/[;,|]/).map((s) => s.trim()).filter(Boolean)
-          : [answer, "Alternatíva 1", "Alternatíva 2"];
-        if (!opts.includes(answer)) opts.unshift(answer);
-        updatedQ.options = opts;
-        updatedQ.words = [];
-      } else {
-        const rawWords = document.getElementById("q-words").value.trim();
-        updatedQ.words = rawWords
-          ? rawWords.split(/[,\s]+/).map((s) => s.trim()).filter(Boolean)
-          : answer.split(/\s+/);
-        updatedQ.options = [];
+      submitButton.disabled = true;
+      try {
+        const { error } = await sb.from("questions").upsert(questionRow);
+        if (error) throw new Error(error.message);
+        if (isEditing) list[appState.editingQuestionIdx] = updatedQuestion;
+        else list.push(updatedQuestion);
+        appState.editingQuestionIdx = null;
+        openAdminSub("screen-admin-lesson-editor");
+        showToast("admin-toast-editor", isEditing ? "Zmeny v otázke boli uložené." : "Nová otázka bola pridaná.");
+      } catch (error) {
+        errorElement.textContent = `Otázku sa nepodarilo uložiť: ${error.message}`;
+        errorElement.hidden = false;
+      } finally {
+        submitButton.disabled = false;
       }
-
-      if (isEditing) {
-        list[appState.editingQuestionIdx] = updatedQ;
-      } else {
-        list.push(updatedQ);
-      }
-
-      appState.editingQuestionIdx = null;
-      await syncAllToSupabase(true);
-      openAdminSub("screen-admin-lesson-editor");
-      showToast("admin-toast-editor", isEditing ? "Zmeny v otázke boli uložené." : "Nová otázka bola pridaná.");
     });
 
     function renderAdminVocabList() {
