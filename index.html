@@ -1049,6 +1049,8 @@
       text-decoration: none;
       word-break: break-all;
       flex-shrink: 0;
+      font-family: inherit;
+      cursor: pointer;
     }
 
     .ex-top-row {
@@ -1730,6 +1732,65 @@
 
     .auth-text-button[hidden] {
       display: none;
+    }
+
+    .password-strength {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 9px;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-warm);
+    }
+
+    .password-strength-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .password-strength-meter {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+
+    .password-strength-meter span {
+      height: 5px;
+      border-radius: 99px;
+      background: #DEDCD2;
+    }
+
+    .password-strength[data-strength="weak"] .password-strength-meter span:nth-child(1) {
+      background: var(--danger);
+    }
+
+    .password-strength[data-strength="medium"] .password-strength-meter span:nth-child(-n+2) {
+      background: #D89A21;
+    }
+
+    .password-strength[data-strength="strong"] .password-strength-meter span {
+      background: var(--green);
+    }
+
+    .password-strength-checks {
+      display: grid;
+      gap: 4px;
+      margin: 0;
+      padding: 0;
+      color: var(--muted);
+      font-size: 10px;
+      list-style: none;
+    }
+
+    .password-strength-checks li[data-valid="true"] {
+      color: var(--green-dark);
+      font-weight: 700;
     }
 
     .teacher-login-form {
@@ -3050,6 +3111,7 @@
             <span>Zapamätať si prihlasovacie údaje<small>Zapamätá sa iba e-mail; heslo neukladáme.</small></span>
           </label>
           <div id="email-login-message" class="auth-message" role="status" aria-live="polite" hidden></div>
+          <button id="email-login-reset-button" type="button" class="auth-text-button" onclick="requestLoginPasswordReset('standard')" hidden>Obnoviť heslo</button>
           <button type="submit" class="btn-green">Prihlásiť sa &rarr;</button>
         </form>
         <button id="teacher-login-toggle" type="button" class="auth-text-button" onclick="toggleTeacherLogin()">S prihlásením od učiteľa</button>
@@ -3063,6 +3125,7 @@
             <input id="teacher-login-password" class="input-box" type="password" placeholder="Zadaj heslo z e-mailu" autocomplete="current-password" required />
           </div>
           <div id="teacher-email-login-message" class="auth-message" role="status" aria-live="polite" hidden></div>
+          <button id="teacher-email-login-reset-button" type="button" class="auth-text-button" onclick="requestLoginPasswordReset('teacher')" hidden>Obnoviť heslo</button>
           <button type="submit" class="btn-green">Prihlásiť sa ako žiak &rarr;</button>
         </form>
         <button id="legacy-teacher-login-toggle" type="button" class="auth-text-button" onclick="toggleLegacyTeacherLogin()" hidden>Použiť staršie meno a prístupový kód</button>
@@ -3098,10 +3161,24 @@
           </div>
           <div>
             <label class="input-label" for="register-password">Heslo</label>
-            <input id="register-password" class="input-box" type="password" placeholder="Vytvor heslo (min. 6 znakov)" autocomplete="new-password" minlength="6" required />
+            <input id="register-password" class="input-box" type="password" placeholder="Aspoň 6 znakov, písmená a číslice" autocomplete="new-password" minlength="6" required />
+            <div id="register-password-strength" class="password-strength" data-strength="weak" aria-live="polite">
+              <div class="password-strength-top">
+                <span>Sila hesla</span>
+                <span id="register-password-strength-label">Slabé</span>
+              </div>
+              <div id="register-password-meter" class="password-strength-meter" role="meter" aria-label="Sila hesla" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0">
+                <span></span><span></span><span></span>
+              </div>
+              <ul class="password-strength-checks">
+                <li id="register-password-check-length" data-valid="false">Aspoň 6 znakov</li>
+                <li id="register-password-check-number" data-valid="false">Aspoň jedna číslica (0–9)</li>
+                <li id="register-password-check-characters" data-valid="false">Iba písmená (aj s diakritikou) a číslice</li>
+              </ul>
+            </div>
           </div>
           <div id="register-message" class="auth-message" role="status" aria-live="polite" hidden></div>
-          <button type="submit" class="btn-green">Zaregistrovať sa &rarr;</button>
+          <button id="register-submit-button" type="submit" class="btn-green" disabled>Zaregistrovať sa &rarr;</button>
         </form>
         <div id="register-code-panel" class="info-white-card email-code-panel" hidden>
           <h4>Overenie e-mailu</h4>
@@ -3535,15 +3612,15 @@
       <div id="profile-password-wrap"></div>
 
       <div class="info-white-card">
-        <h4>Tvoj učiteľ</h4>
-        <p>Otázka k lekcii? Ozvi sa svojmu učiteľovi.</p>
-        <a class="teacher-link" href="mailto:katarina.pischel@redmit.sk">katarina.pischel@redmit.sk</a>
+        <h4>Otázka k aplikácii alebo k online hodinám?</h4>
+        <p>Napíš nám na email!</p>
+        <a class="teacher-link" href="mailto:info@redmit.eu">info@redmit.eu</a>
         <p>Katarína Pischel · lektorka nemčiny</p>
       </div>
 
       <div class="muted-note-card">
         <h4>Učenie navyše. Bez poplatkov.</h4>
-        <p>Aplikácia je zadarmo a je dostupná iba žiakom, ktorým učiteľ poskytne prístupový kód.</p>
+        <p>Aplikácia je zadarmo iba žiakom, ktorým učiteľ poskytne prístupový kód.</p>
       </div>
 
       <button type="button" class="btn-soft" onclick="openInstallGuide()">Návod: pridať RedmitGO na plochu</button>
@@ -4018,6 +4095,7 @@
     const AUDIO_BUCKET = "vocab-audio";
     const DOCS_STORAGE_KEY = "redmit_student_docs_v1";
     const REMEMBERED_LOGIN_EMAIL_KEY = "redmitgo_remembered_login_email_v1";
+    const LOGIN_FAILURES_STORAGE_KEY = "redmitgo_login_failures_v1";
     const AUTH_EMAIL_REDIRECT_URL = "https://susienka.github.io/apka-nem-ina/";
     const sb = window.supabase
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
@@ -4233,34 +4311,18 @@
       return n;
     }
 
-    let docsTableSupported = true;
     let isSyncingNow = false;
     let supabaseWarning = "";
 
-    function readLocalDocs() {
+    function clearLocalDocsCache() {
       try {
-        const raw = localStorage.getItem(DOCS_STORAGE_KEY);
-        const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
-      } catch (e) {
-        return [];
+        localStorage.removeItem(DOCS_STORAGE_KEY);
+      } catch (error) {
+        console.warn("Nepodarilo sa vyčistiť lokálnu cache dokumentov.", error);
       }
     }
 
-    function writeLocalDocs(list) {
-      try {
-        localStorage.setItem(DOCS_STORAGE_KEY, JSON.stringify(list));
-      } catch (e) {
-        // Local document storage is unavailable in restricted browser modes.
-      }
-    }
-
-    function normalizeUrl(rawUrl) {
-      const u = String(rawUrl || "").trim();
-      if (!u) return "";
-      if (/^https?:\/\//i.test(u)) return u;
-      return `https://${u}`;
-    }
+    clearLocalDocsCache();
 
     const appState = {
       isAdmin: false,
@@ -4283,11 +4345,13 @@
       selectedChapterId: "chap-a1-1",
       activeLessonIdForStudent: null,
       students: [],
-      studentDocuments: readLocalDocs(),
+      studentDocuments: [],
       lessons: DEFAULT_PATH_LESSONS.slice(),
       exerciseSets: JSON.parse(JSON.stringify(DEFAULT_EXERCISE_SETS)),
       vocabItems: DEFAULT_VOCAB_ITEMS.slice(),
       assignments: [],
+      documentAccessLoadError: "",
+      onlineMaterialsAccessError: "",
       localhostUrl: SUPABASE_URL,
       vocabArt: "all",
       subReturnTab: "home",
@@ -4337,8 +4401,43 @@
         note: row.note || "",
         accountType,
         plan: row.plan || (accountType === "self_registered" ? "free_a1" : "full"),
-        authUserId: row.auth_user_id || row.authUserId || null
+        authUserId: row.auth_user_id || row.authUserId || null,
+        isOnlineStudent: row.is_online_student === true || row.isOnlineStudent === true
       };
+    }
+
+    function hasOnlineMaterialsAccess(user = appState.user) {
+      return Boolean(user && user.isOnlineStudent === true);
+    }
+
+    async function loadStudentDocumentsFromSupabase() {
+      appState.studentDocuments = [];
+      appState.documentAccessLoadError = "";
+      if (!sb) {
+        appState.documentAccessLoadError = "Supabase nie je dostupné.";
+        return;
+      }
+      if (!appState.isAdmin && !hasOnlineMaterialsAccess()) return;
+
+      try {
+        const { data, error } = await sb
+          .from("student_documents")
+          .select("id, student_id, title, file_url, storage_path, file_name, created_at")
+          .order("created_at", { ascending: false });
+        if (error) throw new Error(error.message);
+        appState.studentDocuments = (data || []).map((documentRow) => ({
+          id: documentRow.id,
+          studentId: documentRow.student_id,
+          title: documentRow.title || "",
+          url: documentRow.file_url || "",
+          storagePath: documentRow.storage_path || "",
+          fileName: documentRow.file_name || "",
+          createdAt: documentRow.created_at || ""
+        }));
+      } catch (error) {
+        appState.documentAccessLoadError = `Dokumenty sa nepodarilo načítať: ${error.message}`;
+        console.error(appState.documentAccessLoadError, error);
+      }
     }
 
     function escapeHtml(value) {
@@ -4531,7 +4630,6 @@
     }
 
     function saveAppState(pushRemote = true) {
-      writeLocalDocs(appState.studentDocuments);
       if (pushRemote) {
         syncAllToSupabase(true);
       }
@@ -4647,68 +4745,6 @@
       }
       writeLocalMissionProgress();
       if (shouldSyncMissionProgress) await syncStudentProgressToSupabase();
-    }
-
-    async function syncStudentDocumentsToSupabase() {
-      writeLocalDocs(appState.studentDocuments);
-      if (!docsTableSupported) return;
-      try {
-        const docRows = appState.studentDocuments.map((d) => ({
-          id: d.id,
-          student_id: d.studentId,
-          title: d.title,
-          file_url: d.url,
-          created_at: d.createdAt || new Date().toISOString()
-        }));
-
-        if (docRows.length) {
-          const { error: upErr } = await sb.from("student_documents").upsert(docRows);
-          if (upErr) {
-            const msg = String(upErr.message || "").toLowerCase();
-            if (msg.includes("does not exist") || msg.includes("schema cache") || msg.includes("42p01")) {
-              docsTableSupported = false;
-              supabaseWarning = "Dokumenty sú uložené lokálne; tabuľka student_documents nie je dostupná.";
-              return;
-            }
-            if (msg.includes("permission denied") || msg.includes("42501")) {
-              docsTableSupported = false;
-              supabaseWarning = "Dokumenty sú uložené lokálne; pre anonymné použitie chýba prístup k student_documents.";
-              return;
-            }
-            throw new Error(`student_documents: ${upErr.message}`);
-          }
-        }
-
-        const { data: dbDocs, error: selErr } = await sb.from("student_documents").select("id");
-        if (selErr) {
-          const msg = String(selErr.message || "").toLowerCase();
-          if (msg.includes("does not exist") || msg.includes("schema cache") || msg.includes("42p01")) {
-            docsTableSupported = false;
-            supabaseWarning = "Dokumenty sú uložené lokálne; tabuľka student_documents nie je dostupná.";
-            return;
-          }
-          if (msg.includes("permission denied") || msg.includes("42501")) {
-            docsTableSupported = false;
-            supabaseWarning = "Dokumenty sú uložené lokálne; pre anonymné použitie chýba prístup k student_documents.";
-            return;
-          }
-          throw new Error(`student_documents: ${selErr.message}`);
-        }
-
-        if (Array.isArray(dbDocs)) {
-          const validIds = new Set(docRows.map((d) => d.id));
-          const toDel = dbDocs.filter((r) => !validIds.has(r.id)).map((r) => r.id);
-          if (toDel.length) {
-            await sb.from("student_documents").delete().in("id", toDel);
-          }
-        }
-      } catch (e) {
-        const msg = String(e.message || "").toLowerCase();
-        if (msg.includes("permission denied") || msg.includes("42501")) {
-          docsTableSupported = false;
-          supabaseWarning = "Dokumenty sú uložené lokálne; pre anonymné použitie chýba prístup k student_documents.";
-        }
-      }
     }
 
     async function syncAllToSupabase(silent = false) {
@@ -4878,7 +4914,6 @@
           checkSbError(await sb.from("assignments").upsert(assignRows), "assignments");
         }
 
-        await syncStudentDocumentsToSupabase();
         await syncStudentProgressToSupabase();
 
         if (statusEl) {
@@ -4919,30 +4954,6 @@
         if (firstErr) {
           throw new Error(firstErr.error.message);
         }
-
-        try {
-          const docRes = await sb.from("student_documents").select("*").order("created_at", { ascending: false });
-          if (docRes.error) {
-            const msg = String(docRes.error.message || "").toLowerCase();
-            if (msg.includes("does not exist") || msg.includes("schema cache") || msg.includes("42p01")) {
-              docsTableSupported = false;
-              supabaseWarning = "Dokumenty sú uložené lokálne; tabuľka student_documents nie je dostupná.";
-            } else if (msg.includes("permission denied") || msg.includes("42501")) {
-              docsTableSupported = false;
-              supabaseWarning = "Dokumenty sú uložené lokálne; pre anonymné použitie chýba prístup k student_documents.";
-            }
-          } else if (Array.isArray(docRes.data)) {
-            docsTableSupported = true;
-            appState.studentDocuments = docRes.data.map((d) => ({
-              id: d.id,
-              studentId: d.student_id,
-              title: d.title,
-              url: d.file_url,
-              createdAt: d.created_at || ""
-            }));
-            writeLocalDocs(appState.studentDocuments);
-          }
-        } catch (e) {}
 
         const hasAnyChapters = Array.isArray(chapRes.data) && chapRes.data.length > 0;
         const hasAnyStudents = Array.isArray(stRes.data) && stRes.data.length > 0;
@@ -5593,6 +5604,139 @@
         : `Prihlásenie sa nepodarilo: ${errorMessage}`;
     }
 
+    const loginFailureMemory = new Map();
+
+    function loginFailureStorageKey(email) {
+      return `${LOGIN_FAILURES_STORAGE_KEY}:${encodeURIComponent(email.trim().toLowerCase())}`;
+    }
+
+    function getLoginFailureCount(email) {
+      const normalizedEmail = email.trim().toLowerCase();
+      if (!normalizedEmail) return 0;
+      try {
+        const storedValue = localStorage.getItem(loginFailureStorageKey(normalizedEmail));
+        if (storedValue !== null) {
+          const storedCount = Number(storedValue);
+          if (Number.isFinite(storedCount) && storedCount >= 0) return Math.min(3, storedCount);
+        }
+      } catch (error) {
+        console.warn("Počet neúspešných prihlásení sa nepodarilo načítať.", error);
+      }
+      return loginFailureMemory.get(normalizedEmail) || 0;
+    }
+
+    function updateLoginResetButton(type) {
+      const config = type === "teacher"
+        ? { email: "teacher-login-email", button: "teacher-email-login-reset-button" }
+        : { email: "auth-login-email", button: "email-login-reset-button" };
+      const button = document.getElementById(config.button);
+      const email = document.getElementById(config.email).value;
+      button.hidden = getLoginFailureCount(email) < 3;
+    }
+
+    function recordLoginFailure(email) {
+      const normalizedEmail = email.trim().toLowerCase();
+      if (!normalizedEmail) return 0;
+      const attempts = Math.min(3, getLoginFailureCount(normalizedEmail) + 1);
+      loginFailureMemory.set(normalizedEmail, attempts);
+      try {
+        localStorage.setItem(loginFailureStorageKey(normalizedEmail), String(attempts));
+      } catch (error) {
+        console.warn("Počet neúspešných prihlásení sa nepodarilo uložiť.", error);
+      }
+      return attempts;
+    }
+
+    function clearLoginFailures(email) {
+      const normalizedEmail = email.trim().toLowerCase();
+      if (!normalizedEmail) return;
+      loginFailureMemory.delete(normalizedEmail);
+      try {
+        localStorage.removeItem(loginFailureStorageKey(normalizedEmail));
+      } catch (error) {
+        console.warn("Počet neúspešných prihlásení sa nepodarilo vymazať.", error);
+      }
+    }
+
+    function isInvalidCredentialsError(error) {
+      const message = String(error && (error.message || error) || "").toLowerCase();
+      if (/rate.?limit|too many requests|email not confirmed|network|fetch failed/.test(message)) return false;
+      return Number(error && (error.status || error.statusCode)) === 400 ||
+        /invalid login credentials|invalid email or password|invalid_credentials/.test(message);
+    }
+
+    function displayLoginFailure(email, type, error) {
+      const messageId = type === "teacher" ? "teacher-email-login-message" : "email-login-message";
+      let suffix = "";
+      if (isInvalidCredentialsError(error)) {
+        const attempts = recordLoginFailure(email);
+        suffix = attempts >= 3 ? " Po troch neúspešných pokusoch môžeš obnoviť heslo." : "";
+      }
+      setAuthMessage(messageId, `${getEmailLoginErrorMessage(error)}${suffix}`, "error");
+      updateLoginResetButton(type);
+    }
+
+    async function requestLoginPasswordReset(type) {
+      const config = type === "teacher"
+        ? { email: "teacher-login-email", message: "teacher-email-login-message", button: "teacher-email-login-reset-button" }
+        : { email: "auth-login-email", message: "email-login-message", button: "email-login-reset-button" };
+      const email = document.getElementById(config.email).value.trim();
+      const button = document.getElementById(config.button);
+      if (!email) {
+        setAuthMessage(config.message, "Najprv zadaj e-mail účtu, ktorého heslo chceš obnoviť.", "error");
+        return;
+      }
+      if (!sb) {
+        setAuthMessage(config.message, "Obnova hesla momentálne nie je dostupná. Skús to neskôr.", "error");
+        return;
+      }
+
+      button.disabled = true;
+      try {
+        const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: AUTH_EMAIL_REDIRECT_URL });
+        if (error) throw error;
+        setAuthMessage(
+          config.message,
+          "Ak je k e-mailu priradený účet, odošleme naň odkaz na nastavenie nového hesla.",
+          "success"
+        );
+      } catch (error) {
+        setAuthMessage(config.message, `Odkaz na obnovu hesla sa nepodarilo odoslať: ${error.message || error}`, "error");
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    function updateRegistrationPasswordStrength() {
+      const password = document.getElementById("register-password").value.normalize("NFC");
+      const hasMinimumLength = password.length >= 6;
+      const hasNumber = /[0-9]/.test(password);
+      const hasLetter = /\p{Script=Latin}/u.test(password);
+      const allowedCharactersOnly = /^[\p{Script=Latin}0-9]+$/u.test(password);
+      const valid = hasMinimumLength && hasNumber && allowedCharactersOnly;
+      const strength = !password
+        ? "none"
+        : !valid
+          ? "weak"
+          : password.length >= 12 && hasLetter
+            ? "strong"
+            : password.length >= 8 && hasLetter
+              ? "medium"
+              : "weak";
+      const label = strength === "strong" ? "Silné" : strength === "medium" ? "Stredné" : strength === "none" ? "Zadaj heslo" : "Slabé";
+      document.getElementById("register-password-strength").dataset.strength = strength;
+      document.getElementById("register-password-strength-label").textContent = label;
+      document.getElementById("register-password-meter").setAttribute(
+        "aria-valuenow",
+        String(strength === "strong" ? 3 : strength === "medium" ? 2 : strength === "weak" ? 1 : 0)
+      );
+      document.getElementById("register-password-check-length").dataset.valid = String(hasMinimumLength);
+      document.getElementById("register-password-check-number").dataset.valid = String(hasNumber);
+      document.getElementById("register-password-check-characters").dataset.valid = String(allowedCharactersOnly);
+      document.getElementById("register-submit-button").disabled = !valid;
+      return valid;
+    }
+
     function persistRememberedLoginEmail() {
       const emailInput = document.getElementById("auth-login-email");
       const rememberCheckbox = document.getElementById("remember-login");
@@ -5622,8 +5766,37 @@
     }
 
     initializeRememberedLoginEmail();
+    document.getElementById("auth-login-email").addEventListener("input", () => updateLoginResetButton("standard"));
+    document.getElementById("teacher-login-email").addEventListener("input", () => updateLoginResetButton("teacher"));
+    document.getElementById("register-password").addEventListener("input", updateRegistrationPasswordStrength);
+    updateLoginResetButton("standard");
+    updateLoginResetButton("teacher");
+    updateRegistrationPasswordStrength();
 
-    async function completeStudentLogin(row) {
+    async function signInWithEmailForm(email, password, type) {
+      const messageId = type === "teacher" ? "teacher-email-login-message" : "email-login-message";
+      if (!sb) {
+        setAuthMessage(messageId, "Prihlásenie momentálne nie je dostupné. Skús to neskôr.", "error");
+        return;
+      }
+
+      try {
+        const { data, error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) {
+          displayLoginFailure(email, type, error);
+          return;
+        }
+        if (!data.user) throw new Error("Účet sa nepodarilo načítať. Skús to znova.");
+
+        clearLoginFailures(email);
+        updateLoginResetButton(type);
+        await completeAuthenticatedLogin(data.user);
+      } catch (error) {
+        setAuthMessage(messageId, getEmailLoginErrorMessage(error), "error");
+      }
+    }
+
+    async function completeStudentLogin(row, onlineMaterialsAccessError = "") {
       const student = normalizeStudentRow(row);
       const existingIndex = appState.students.findIndex((item) => item.id === student.id);
       if (existingIndex >= 0) appState.students[existingIndex] = student;
@@ -5639,8 +5812,11 @@
         level: student.level || "A1",
         accountType: student.accountType,
         plan: student.plan,
-        authUserId: student.authUserId
+        authUserId: student.authUserId,
+        isOnlineStudent: student.isOnlineStudent
       };
+      appState.onlineMaterialsAccessError = onlineMaterialsAccessError;
+      await loadStudentDocumentsFromSupabase();
 
       await loadStudentProgressFromSupabase(student.id);
       appState.activeLessonIdForStudent = null;
@@ -5662,10 +5838,12 @@
       activateScreen("screen-welcome", null);
     }
 
-    function completeAdminLogin(authUser) {
+    async function completeAdminLogin(authUser) {
       appState.user = null;
       appState.isAdmin = true;
       appState.adminAuthUserId = authUser.id;
+      appState.onlineMaterialsAccessError = "";
+      await loadStudentDocumentsFromSupabase();
       openAdminTab("students");
     }
 
@@ -5680,7 +5858,7 @@
           .maybeSingle();
         if (adminError) throw new Error(adminError.message);
         if (adminEntry) {
-          completeAdminLogin(authUser);
+          await completeAdminLogin(authUser);
           return;
         }
       } catch (error) {
@@ -5700,47 +5878,31 @@
         throw new Error("K účtu sa nenašiel profil ani aktívne admin oprávnenie.");
       }
 
-      await completeStudentLogin(profile);
+      const { data: onlineAccess, error: onlineAccessError } = await sb
+        .from("online_student_access")
+        .select("auth_user_id")
+        .eq("auth_user_id", authUser.id)
+        .eq("is_active", true)
+        .maybeSingle();
+      await completeStudentLogin(
+        { ...profile, is_online_student: !onlineAccessError && Boolean(onlineAccess) },
+        onlineAccessError ? onlineAccessError.message : ""
+      );
     }
 
     document.getElementById("email-login-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       persistRememberedLoginEmail();
-      if (!sb) {
-        setAuthMessage("email-login-message", "Prihlásenie momentálne nie je dostupné. Skús to neskôr.", "error");
-        return;
-      }
-
-      try {
-        const email = document.getElementById("auth-login-email").value.trim();
-        const password = document.getElementById("auth-login-password").value;
-        const { data, error } = await sb.auth.signInWithPassword({ email, password });
-        if (error) throw new Error(error.message);
-        if (!data.user) throw new Error("Účet sa nepodarilo načítať. Skús to znova.");
-
-        await completeAuthenticatedLogin(data.user);
-      } catch (error) {
-        setAuthMessage("email-login-message", getEmailLoginErrorMessage(error), "error");
-      }
+      const email = document.getElementById("auth-login-email").value.trim();
+      const password = document.getElementById("auth-login-password").value;
+      await signInWithEmailForm(email, password, "standard");
     });
 
     document.getElementById("teacher-email-login-form").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!sb) {
-        setAuthMessage("teacher-email-login-message", "Prihlásenie momentálne nie je dostupné. Skús to neskôr.", "error");
-        return;
-      }
-
-      try {
-        const email = document.getElementById("teacher-login-email").value.trim();
-        const password = document.getElementById("teacher-login-password").value;
-        const { data, error } = await sb.auth.signInWithPassword({ email, password });
-        if (error) throw new Error(error.message);
-        if (!data.user) throw new Error("Účet sa nepodarilo načítať. Skús to znova.");
-        await completeAuthenticatedLogin(data.user);
-      } catch (error) {
-        setAuthMessage("teacher-email-login-message", getEmailLoginErrorMessage(error), "error");
-      }
+      const email = document.getElementById("teacher-login-email").value.trim();
+      const password = document.getElementById("teacher-login-password").value;
+      await signInWithEmailForm(email, password, "teacher");
     });
 
     function isEmailCodeRateLimited(error) {
@@ -5879,6 +6041,14 @@
       const name = document.getElementById("register-name").value.trim();
       const email = document.getElementById("register-email").value.trim();
       const password = document.getElementById("register-password").value;
+      if (!updateRegistrationPasswordStrength()) {
+        setAuthMessage(
+          "register-message",
+          "Heslo musí mať aspoň 6 znakov, obsahovať číslicu a používať iba písmená a číslice.",
+          "error"
+        );
+        return;
+      }
       try {
         const { data, error } = await sb.auth.signUp({
           email,
@@ -5898,6 +6068,8 @@
 
         const message = document.getElementById("register-message");
         message.hidden = true;
+        document.getElementById("register-password").value = "";
+        updateRegistrationPasswordStrength();
         showSignupCodePanel(email);
       } catch (error) {
         setAuthMessage("register-message", getEmailCodeErrorMessage(error, "send"), "error");
@@ -5958,6 +6130,9 @@
       appState.user = null;
       appState.isAdmin = false;
       appState.adminAuthUserId = null;
+      appState.studentDocuments = [];
+      appState.documentAccessLoadError = "";
+      appState.onlineMaterialsAccessError = "";
       appState.adminPreviewMode = false;
       document.getElementById("admin-preview-return").hidden = true;
       appState.activeLessonIdForStudent = null;
@@ -6879,38 +7054,50 @@
 
       const docsWrap = document.getElementById("student-profile-docs-wrap");
       if (docsWrap) {
-        const myDocs = appState.user && appState.user.studentId
-          ? appState.studentDocuments.filter((d) => d.studentId === appState.user.studentId)
-          : [];
-        if (!hasFullAccess()) {
+        if (!hasOnlineMaterialsAccess()) {
           docsWrap.style.display = "flex";
           docsWrap.innerHTML = `
             <div class="info-white-card" style="display:flex; flex-direction:column; gap:8px;">
               <h4>Dokumenty a materiály</h4>
-              <p>Dokumenty od učiteľa sú súčasťou plného prístupu.</p>
-              <button type="button" class="plan-change-btn" onclick="openPaywall('Dokumenty')">Odomknúť plný prístup &rarr;</button>
+              <p>Materiály sú vyhradené pre študentov online hodín.</p>
+              ${appState.onlineMaterialsAccessError
+                ? `<small>Oprávnenie sa nepodarilo overiť: ${escapeHtml(appState.onlineMaterialsAccessError)}</small>`
+                : ""}
+              <div id="profile-docs-message" class="auth-message" role="status" aria-live="polite" hidden></div>
             </div>
           `;
-        } else if (myDocs.length) {
+        } else if (appState.documentAccessLoadError) {
+          docsWrap.style.display = "flex";
+          docsWrap.innerHTML = `
+            <div class="info-white-card">
+              <h4>Dokumenty a materiály</h4>
+              <p>${escapeHtml(appState.documentAccessLoadError)}</p>
+            </div>
+          `;
+        } else {
+          const myDocs = appState.studentDocuments.filter(
+            (documentItem) => String(documentItem.studentId) === String(appState.user.studentId) && documentItem.storagePath
+          );
           docsWrap.style.display = "flex";
           docsWrap.innerHTML = `
             <div class="info-white-card" style="display:flex; flex-direction:column; gap:8px;">
               <h4>Tvoje dokumenty od učiteľa</h4>
+              <div id="profile-docs-message" class="auth-message" role="status" aria-live="polite" hidden></div>
               ${myDocs
                 .map(
                   (d) => `
                   <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding-top:4px;">
-                    <span style="font-size:13px; font-weight:700;">${d.title}</span>
-                    <a class="doc-link-chip" href="${d.url}" target="_blank" rel="noopener noreferrer">Otvoriť &rarr;</a>
+                    <span style="font-size:13px; font-weight:700;">${escapeHtml(d.title)}</span>
+                    <button type="button" class="doc-link-chip" data-open-student-document="${escapeHtml(String(d.id))}">Otvoriť &rarr;</button>
                   </div>
                 `
                 )
-                .join("")}
+                .join("") || `<p>Zatiaľ nemáš pridelené žiadne dokumenty.</p>`}
             </div>
           `;
-        } else {
-          docsWrap.style.display = "none";
-          docsWrap.innerHTML = "";
+          docsWrap.querySelectorAll("[data-open-student-document]").forEach((button) => {
+            button.addEventListener("click", () => openStudentDocument(button.dataset.openStudentDocument));
+          });
         }
       }
     }
@@ -7123,7 +7310,7 @@
                       ${category === "teacher_student" ? `<div style="font-size:12px; font-weight:700; color:var(--text); margin-top:2px;">${st.authUserId ? "Prihlásenie: e-mail a heslo" : `Heslo / kód: <span style="color:var(--green);">${escapeHtml(st.code || "—")}</span>`}</div>` : ""}
                     </div>
                     <div style="display:flex; flex-direction:column; align-items:flex-end; gap:8px;">
-                      ${category === "teacher_student" ? `<button type="button" class="admin-link-btn" onclick="openStudentDetail('${st.id}')">Detail &rsaquo;</button>` : ""}
+                      <button type="button" class="admin-link-btn" data-open-student-detail="${escapeHtml(String(st.id))}">Detail &rsaquo;</button>
                       <button type="button" class="btn-danger-soft" data-delete-student-id="${escapeHtml(st.id)}">Odstrániť</button>
                     </div>
                   </div>
@@ -7137,6 +7324,9 @@
 
       document.querySelectorAll("#admin-students-list [data-delete-student-id]").forEach((button) => {
         button.addEventListener("click", () => deleteStudentAccount(button.dataset.deleteStudentId));
+      });
+      document.querySelectorAll("#admin-students-list [data-open-student-detail]").forEach((button) => {
+        button.addEventListener("click", () => openStudentDetail(button.dataset.openStudentDetail));
       });
     }
 
@@ -7159,7 +7349,6 @@
         appState.assignments = appState.assignments.filter((item) => String(item.studentId) !== String(student.id));
         appState.studentDocuments = appState.studentDocuments.filter((item) => String(item.studentId) !== String(student.id));
         appState.selectedStudentId = null;
-        writeLocalDocs(appState.studentDocuments);
         openAdminTab("students");
         showToast("admin-toast-students", `Účet používateľa ${student.name} aj jeho údaje boli odstránené.`);
       } catch (error) {
@@ -7191,6 +7380,23 @@
       const st = appState.students.find((s) => s.id === studentId);
       if (!st) return;
 
+      let onlineAccessEnabled = false;
+      let onlineAccessError = "";
+      if (st.authUserId) {
+        try {
+          const { data, error } = await sb
+            .from("online_student_access")
+            .select("auth_user_id")
+            .eq("auth_user_id", st.authUserId)
+            .eq("is_active", true)
+            .maybeSingle();
+          if (error) throw new Error(error.message);
+          onlineAccessEnabled = Boolean(data);
+        } catch (error) {
+          onlineAccessError = error.message || "Oprávnenie sa nepodarilo overiť.";
+        }
+      }
+
       let liveXp = 0;
       try {
         const { data: prog } = await sb.from("student_progress").select("*").eq("student_id", st.id).maybeSingle();
@@ -7218,10 +7424,14 @@
               (d) => `
               <div style="background:var(--bg-warm); border:1px solid var(--border); border-radius:12px; padding:10px 12px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
                 <div style="min-width:0;">
-                  <div style="font-size:13px; font-weight:800; color:var(--text);">${d.title}</div>
-                  <a class="teacher-link" style="margin:2px 0 0; font-size:12px; word-break:break-all;" href="${d.url}" target="_blank" rel="noopener noreferrer">${d.url}</a>
+                  <div style="font-size:13px; font-weight:800; color:var(--text);">${escapeHtml(d.title)}</div>
+                  ${d.storagePath
+                    ? `<button type="button" class="doc-link-chip" data-open-student-document="${escapeHtml(String(d.id))}">${escapeHtml(d.fileName || "Otvoriť súbor")}</button>`
+                    : d.url
+                      ? `<div class="input-helper">Starý externý odkaz: ${escapeHtml(d.url)}</div>`
+                      : `<div class="input-helper">Súbor nie je dostupný.</div>`}
                 </div>
-                <button type="button" class="admin-mini-btn" style="color:var(--danger); flex-shrink:0;" onclick="deleteStudentDocument('${st.id}', '${d.id}')">Zmazať</button>
+                <button type="button" class="admin-mini-btn" style="color:var(--danger); flex-shrink:0;" data-delete-student-document="${escapeHtml(String(d.id))}">Zmazať</button>
               </div>
             `
             )
@@ -7245,6 +7455,21 @@
             <input id="detail-st-note-input" class="input-box" type="text" value="${st.note || ""}" placeholder="Poznámka / plán" />
             <button type="button" class="btn-green" onclick="updateStudentProfileInfo('${st.id}')">Uložiť údaje žiaka</button>
           </div>
+        </div>
+
+        <div class="admin-card" style="gap:8px;">
+          <div style="font-size:12px; font-weight:800; color:var(--muted); text-transform:uppercase;">Prístup k materiálom online hodín</div>
+          <div style="font-size:12px; color:var(--muted);">${onlineAccessError
+            ? `Stav oprávnenia sa nepodarilo načítať: ${escapeHtml(onlineAccessError)}`
+            : onlineAccessEnabled ? "Študent má prístup k prideleným materiálom." : "Študent nemá prístup k materiálom."}</div>
+          <button
+            id="student-online-access-toggle"
+            type="button"
+            class="btn-soft"
+            data-student-id="${escapeHtml(String(st.id))}"
+            data-enabled="${onlineAccessEnabled ? "false" : "true"}"
+            ${st.authUserId ? "" : "disabled"}
+          >${st.authUserId ? onlineAccessEnabled ? "Odobrať prístup k materiálom" : "Povoliť prístup k materiálom" : "Vyžaduje sa účet Supabase Auth"}</button>
         </div>
 
         <div class="admin-card">
@@ -7277,10 +7502,11 @@
             <input id="detail-doc-title" class="input-box" type="text" placeholder="napr. Pracovný list – časy a členy" />
           </div>
           <div>
-            <label class="input-label" for="detail-doc-url">Odkaz / link na dokument</label>
-            <input id="detail-doc-url" class="input-box" type="url" placeholder="https://..." />
+            <label class="input-label" for="detail-doc-file">Súbor materiálu</label>
+            <input id="detail-doc-file" class="input-box" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.png,.jpg,.jpeg" />
+            <div class="input-helper">Súkromný súbor do 20 MB; študentovi sa sprístupní len cez dočasný odkaz.</div>
           </div>
-          <button type="button" id="btn-add-student-doc" class="btn-green" onclick="addStudentDocument('${st.id}')">+ Pridať dokument žiakovi</button>
+          <button type="button" id="btn-add-student-doc" class="btn-green" data-add-student-document="${escapeHtml(String(st.id))}">+ Pridať dokument žiakovi</button>
           <div style="display:flex; flex-direction:column; gap:8px; margin-top:4px;">
             ${docsListHtml}
           </div>
@@ -7294,64 +7520,163 @@
         </div>
       `;
 
+      document.getElementById("student-online-access-toggle").addEventListener("click", (event) => {
+        const button = event.currentTarget;
+        setStudentOnlineAccess(button.dataset.studentId, button.dataset.enabled === "true");
+      });
+      document.querySelectorAll("#admin-student-detail-body [data-open-student-document]").forEach((button) => {
+        button.addEventListener("click", () => openStudentDocument(button.dataset.openStudentDocument));
+      });
+      document.querySelectorAll("#admin-student-detail-body [data-delete-student-document]").forEach((button) => {
+        button.addEventListener("click", () => deleteStudentDocument(st.id, button.dataset.deleteStudentDocument));
+      });
+      document.getElementById("btn-add-student-doc").addEventListener("click", () => addStudentDocument(st.id));
+
       activateScreen("screen-admin-student-detail", "admin");
+    }
+
+    async function setStudentOnlineAccess(studentId, enabled) {
+      const student = appState.students.find((item) => String(item.id) === String(studentId));
+      if (!student || !student.authUserId || !sb) {
+        showToast("admin-toast-student-detail", "Prístup možno nastaviť iba účtu s prihlásením cez Supabase Auth.");
+        return;
+      }
+
+      try {
+        const result = enabled
+          ? await sb.from("online_student_access").upsert({
+              auth_user_id: student.authUserId,
+              is_active: true,
+              granted_by: appState.adminAuthUserId
+            }, { onConflict: "auth_user_id" })
+          : await sb.from("online_student_access")
+              .update({ is_active: false })
+              .eq("auth_user_id", student.authUserId);
+        if (result.error) throw new Error(result.error.message);
+        await loadStudentDocumentsFromSupabase();
+        await openStudentDetail(student.id);
+        showToast(
+          "admin-toast-student-detail",
+          enabled ? `Prístup k materiálom povolený pre ${student.name}.` : `Prístup k materiálom odobratý pre ${student.name}.`
+        );
+      } catch (error) {
+        showToast("admin-toast-student-detail", `Oprávnenie sa nepodarilo zmeniť: ${error.message}`);
+      }
+    }
+
+    async function openStudentDocument(docId) {
+      const documentItem = appState.studentDocuments.find((item) => String(item.id) === String(docId));
+      const canOpen = appState.isAdmin ||
+        (hasOnlineMaterialsAccess() && String(documentItem && documentItem.studentId) === String(appState.user && appState.user.studentId));
+      if (!documentItem || !documentItem.storagePath || !canOpen || !sb) {
+        if (appState.isAdmin) showToast("admin-toast-student-detail", "Tento materiál nie je dostupný.");
+        else setAuthMessage("profile-docs-message", "Tento materiál nie je dostupný pre tvoj účet.", "error");
+        return;
+      }
+
+      const newWindow = window.open("about:blank", "_blank");
+      if (!newWindow) {
+        if (appState.isAdmin) showToast("admin-toast-student-detail", "Povoľ vyskakovacie okná a skús znova.");
+        else setAuthMessage("profile-docs-message", "Povoľ vyskakovacie okná a skús znova.", "error");
+        return;
+      }
+      newWindow.opener = null;
+      try {
+        const { data, error } = await sb.storage
+          .from("student-documents")
+          .createSignedUrl(documentItem.storagePath, 60);
+        if (error) throw new Error(error.message);
+        if (!data || !data.signedUrl) throw new Error("Supabase nevytvoril zabezpečený odkaz.");
+        newWindow.location.href = data.signedUrl;
+      } catch (error) {
+        newWindow.close();
+        const message = `Materiál sa nepodarilo otvoriť: ${error.message}`;
+        if (appState.isAdmin) showToast("admin-toast-student-detail", message);
+        else setAuthMessage("profile-docs-message", message, "error");
+      }
     }
 
     async function addStudentDocument(studentId) {
       const st = appState.students.find((s) => s.id === studentId);
       const titleInp = document.getElementById("detail-doc-title");
-      const urlInp = document.getElementById("detail-doc-url");
+      const fileInp = document.getElementById("detail-doc-file");
       const btn = document.getElementById("btn-add-student-doc");
-      if (!st || !titleInp || !urlInp) return;
+      if (!st || !titleInp || !fileInp) return;
 
       const title = titleInp.value.trim();
-      const url = normalizeUrl(urlInp.value);
-      if (!title || !url) {
-        showToast("admin-toast-student-detail", "Zadaj názov dokumentu aj odkaz.");
+      const file = fileInp.files && fileInp.files[0];
+      if (!st.authUserId) {
+        showToast("admin-toast-student-detail", "Na bezpečné materiály potrebuje študent účet Supabase Auth.");
+        return;
+      }
+      if (!title || !file) {
+        showToast("admin-toast-student-detail", "Zadaj názov dokumentu a vyber súbor.");
+        return;
+      }
+      if (file.size > 20 * 1024 * 1024) {
+        showToast("admin-toast-student-detail", "Súbor môže mať najviac 20 MB.");
         return;
       }
 
       if (btn) btn.disabled = true;
-      const newDoc = {
-        id: `doc-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
-        studentId: st.id,
-        title,
-        url,
-        createdAt: new Date().toISOString()
-      };
-      appState.studentDocuments.unshift(newDoc);
-      writeLocalDocs(appState.studentDocuments);
-
+      const docId = crypto.randomUUID();
+      const safeFileName = file.name.replace(/[^A-Za-z0-9._-]+/g, "_").slice(-120) || "material";
+      const storagePath = `${st.authUserId}/${docId}/${safeFileName}`;
       try {
-        const { error } = await sb.from("student_documents").upsert({
-          id: newDoc.id,
-          student_id: newDoc.studentId,
-          title: newDoc.title,
-          file_url: newDoc.url,
-          created_at: newDoc.createdAt
+        const { error: uploadError } = await sb.storage
+          .from("student-documents")
+          .upload(storagePath, file, {
+            contentType: file.type || "application/octet-stream",
+            upsert: false
+          });
+        if (uploadError) throw new Error(uploadError.message);
+
+        const { error: insertError } = await sb.from("student_documents").insert({
+          id: docId,
+          student_id: st.id,
+          title,
+          file_url: null,
+          storage_path: storagePath,
+          file_name: file.name,
+          created_at: new Date().toISOString()
         });
-        if (error) throw new Error(error.message);
-        openStudentDetail(studentId);
+        if (insertError) {
+          const { error: cleanupError } = await sb.storage.from("student-documents").remove([storagePath]);
+          const cleanupMessage = cleanupError ? ` Súbor sa nepodarilo odstrániť: ${cleanupError.message}` : "";
+          throw new Error(`${insertError.message}.${cleanupMessage}`);
+        }
+        await loadStudentDocumentsFromSupabase();
+        await openStudentDetail(studentId);
         showToast("admin-toast-student-detail", `Dokument "${title}" bol uložený pre ${st.name}.`);
-      } catch (err) {
-        openStudentDetail(studentId);
-        showToast("admin-toast-student-detail", `Chyba databázy: ${err.message}`);
+      } catch (error) {
+        console.error("Nahrávanie materiálu zlyhalo.", error);
+        showToast("admin-toast-student-detail", `Dokument sa nepodarilo uložiť: ${error.message}`);
       } finally {
         if (btn) btn.disabled = false;
       }
     }
 
     async function deleteStudentDocument(studentId, docId) {
-      appState.studentDocuments = appState.studentDocuments.filter((d) => d.id !== docId);
-      writeLocalDocs(appState.studentDocuments);
+      const documentItem = appState.studentDocuments.find((item) => String(item.id) === String(docId));
       try {
         const { error } = await sb.from("student_documents").delete().eq("id", docId);
         if (error) throw new Error(error.message);
-        openStudentDetail(studentId);
+        if (documentItem && documentItem.storagePath) {
+          const { error: storageError } = await sb.storage
+            .from("student-documents")
+            .remove([documentItem.storagePath]);
+          if (storageError) {
+            await loadStudentDocumentsFromSupabase();
+            await openStudentDetail(studentId);
+            showToast("admin-toast-student-detail", `Záznam bol odstránený, no súbor sa nepodarilo vyčistiť: ${storageError.message}`);
+            return;
+          }
+        }
+        await loadStudentDocumentsFromSupabase();
+        await openStudentDetail(studentId);
         showToast("admin-toast-student-detail", "Dokument bol odstránený.");
-      } catch (err) {
-        openStudentDetail(studentId);
-        showToast("admin-toast-student-detail", `Chyba databázy: ${err.message}`);
+      } catch (error) {
+        showToast("admin-toast-student-detail", `Dokument sa nepodarilo odstrániť: ${error.message}`);
       }
     }
 
