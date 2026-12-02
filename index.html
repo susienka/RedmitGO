@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="sk">
+<html lang="sk" data-theme="green" data-card-style="classic">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -30,6 +30,62 @@
       --ok: #265C2B;
       --ok-bg: #E6F4E7;
       --shadow-phone: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    :root[data-theme="dark"] {
+      --bg-outer: #0B0E0C;
+      --bg-app: #171D19;
+      --bg-card: #222A25;
+      --bg-warm: #2A332D;
+      --green: #9BCB7A;
+      --green-dark: #C5E7A8;
+      --green-soft: #2C3B30;
+      --lime: #B5D978;
+      --lime-soft: #39472E;
+      --text: #F1F4ED;
+      --muted: #B7C0B5;
+      --border: #3B473E;
+      --ok: #A8D98A;
+      --ok-bg: #26392A;
+    }
+
+    :root[data-theme="cafe"] {
+      --bg-outer: #33271F;
+      --bg-app: #F5EEE4;
+      --bg-card: #FFFBF5;
+      --bg-warm: #EEE2D2;
+      --green: #6C563A;
+      --green-dark: #493923;
+      --green-soft: #E8DDCB;
+      --lime: #D7B978;
+      --lime-soft: #F1E3C4;
+      --text: #30291F;
+      --muted: #776C5D;
+      --border: #DCCDB8;
+    }
+
+    :root[data-theme="nordic"] {
+      --bg-outer: #172635;
+      --bg-app: #F1F6FA;
+      --bg-card: #FFFFFF;
+      --bg-warm: #E5EEF4;
+      --green: #376D8A;
+      --green-dark: #254C65;
+      --green-soft: #E0EDF4;
+      --lime: #B5D9EA;
+      --lime-soft: #D9EDF5;
+      --text: #182832;
+      --muted: #5E717D;
+      --border: #D1E0E9;
+      --ok: #28644E;
+      --ok-bg: #E2F2EA;
+    }
+
+    :root[data-card-style="aurora"] .xp-level-card,
+    :root[data-card-style="aurora"] .level-reward-card,
+    :root[data-card-style="aurora"] .rewards-panel {
+      border-color: var(--green);
+      box-shadow: 0 10px 24px rgba(54, 104, 58, 0.14);
     }
 
     * {
@@ -2121,6 +2177,13 @@
       font-weight: 800;
     }
 
+    .xp-level-next-meta {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.35;
+    }
+
     .xp-progress-track {
       height: 9px;
       overflow: hidden;
@@ -2156,6 +2219,163 @@
       color: #44513A;
       font-size: 13px;
       line-height: 1.45;
+    }
+
+    .rewards-panel,
+    .lesson-explanation-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      background: var(--bg-card);
+    }
+
+    .rewards-panel h3,
+    .lesson-explanation-panel h2,
+    .lesson-explanation-panel h3,
+    .lesson-explanation-panel p {
+      margin: 0;
+    }
+
+    .rewards-list,
+    .reward-theme-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .reward-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--bg-warm);
+    }
+
+    .reward-item.is-locked {
+      opacity: 0.72;
+    }
+
+    .reward-item-title {
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .reward-item-meta {
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.4;
+    }
+
+    .reward-select-btn {
+      flex-shrink: 0;
+      width: auto;
+      padding: 8px 10px;
+      border: 1px solid var(--green);
+      border-radius: 11px;
+      background: var(--bg-card);
+      color: var(--green-dark);
+      font: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .reward-select-btn[aria-pressed="true"] {
+      background: var(--green);
+      color: #FFFFFF;
+    }
+
+    .reward-status {
+      width: fit-content;
+      padding: 5px 8px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      color: var(--green-dark);
+      font-size: 10px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .lesson-explanation-panel {
+      padding: 20px;
+      background: linear-gradient(145deg, var(--bg-card), var(--green-soft));
+    }
+
+    .lesson-explanation-rule,
+    .lesson-example-item,
+    .lesson-vocabulary-item {
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--bg-card);
+    }
+
+    .lesson-explanation-rule {
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.5;
+      white-space: pre-line;
+    }
+
+    .lesson-examples-list,
+    .lesson-vocabulary-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .lesson-example-item strong,
+    .lesson-vocabulary-item strong {
+      display: block;
+      color: var(--green-dark);
+      font-size: 14px;
+    }
+
+    .lesson-example-item span,
+    .lesson-vocabulary-item span {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .lesson-explanation-panel[hidden] {
+      display: none;
+    }
+
+    .lesson-show-explanation-btn {
+      width: auto;
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-card);
+      color: var(--green-dark);
+      font: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .lesson-explanation-editor {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--bg-card);
+    }
+
+    .lesson-example-editor-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
     }
 
     .level-reward-overlay[hidden],
@@ -3421,9 +3641,11 @@
 
     <!-- EXERCISE SCREEN -->
     <section id="screen-exercise" class="screen no-nav">
+      <div id="lesson-explanation-panel" class="lesson-explanation-panel" hidden></div>
       <div id="exercise-empty-state" class="preparing-state" hidden>
         <h3>Táto lekcia sa pripravuje</h3>
         <p>Táto lekcia sa práve pripravuje – po dokončení sa tu zobrazí.</p>
+        <button type="button" class="btn-soft" onclick="showLessonExplanation()">Zobraziť vysvetlenie</button>
         <button type="button" class="btn-soft" onclick="openTab('path')">Späť na lekcie</button>
       </div>
 
@@ -3445,6 +3667,7 @@
           <span id="ex-lesson-label">LEKCIA</span>
           <span id="ex-step-label">1 / 1</span>
         </div>
+        <button type="button" class="lesson-show-explanation-btn" onclick="showLessonExplanation()">Zobraziť vysvetlenie</button>
 
         <div>
           <h2 id="ex-title-heading" style="margin:0; font-size:26px; font-weight:800; line-height:1.15;">Vyber správny preklad</h2>
@@ -3495,6 +3718,7 @@
           <div>
             <div class="xp-level-name" id="progress-xp-level">Level 1</div>
             <div class="xp-level-meta" id="progress-xp-level-meta">0 / 100 XP</div>
+            <div class="xp-level-next-meta" id="progress-xp-level-to20">1 900 XP do Level 20</div>
           </div>
           <span id="progress-xp-total" class="level-pill">0 XP</span>
         </div>
@@ -3503,6 +3727,7 @@
         </div>
       </div>
       <div id="progress-level-reward-wrap"></div>
+      <div id="progress-rewards-wrap"></div>
 
       <div class="week-bars-card">
         <div class="week-bars-header">
@@ -3598,6 +3823,7 @@
           <div>
             <div class="xp-level-name" id="profile-xp-level">Level 1</div>
             <div class="xp-level-meta" id="profile-xp-level-meta">0 / 100 XP</div>
+            <div class="xp-level-next-meta" id="profile-xp-level-to20">1 900 XP do Level 20</div>
           </div>
           <span id="profile-xp-total" class="level-pill">0 XP</span>
         </div>
@@ -3606,6 +3832,7 @@
         </div>
       </div>
       <div id="profile-level-reward-wrap"></div>
+      <div id="profile-rewards-wrap"></div>
 
       <div id="student-profile-docs-wrap" style="display:none; flex-direction:column; gap:8px;"></div>
       <div id="profile-subscription-wrap"></div>
@@ -3868,6 +4095,29 @@
         </div>
       </div>
 
+      <details class="lesson-explanation-editor" open>
+        <summary style="font-weight:900; color:var(--green-dark);">Vysvetlenie lekcie</summary>
+        <div class="input-helper">Žiak najprv uvidí pravidlo, príklady a slovíčka, až potom sa spustia cvičenia. Na publikovanie vyplň pravidlo, aspoň 2 príklady a aspoň 1 slovíčko.</div>
+        <label class="input-label" for="lesson-explanation-rule">Gramatické pravidlo / vysvetlenie</label>
+        <textarea id="lesson-explanation-rule" class="input-box" rows="3" placeholder="Stručne vysvetli pravidlo a kedy sa používa."></textarea>
+        <div class="input-label">Príklady s prekladom (2–3)</div>
+        <div class="lesson-example-editor-row">
+          <input id="lesson-example-de-1" class="input-box" type="text" placeholder="Príklad po nemecky 1" />
+          <input id="lesson-example-sk-1" class="input-box" type="text" placeholder="Preklad do slovenčiny 1" />
+        </div>
+        <div class="lesson-example-editor-row">
+          <input id="lesson-example-de-2" class="input-box" type="text" placeholder="Príklad po nemecky 2" />
+          <input id="lesson-example-sk-2" class="input-box" type="text" placeholder="Preklad do slovenčiny 2" />
+        </div>
+        <div class="lesson-example-editor-row">
+          <input id="lesson-example-de-3" class="input-box" type="text" placeholder="Príklad po nemecky 3 (voliteľné)" />
+          <input id="lesson-example-sk-3" class="input-box" type="text" placeholder="Preklad do slovenčiny 3 (voliteľné)" />
+        </div>
+        <label class="input-label" for="lesson-explanation-vocabulary">Kľúčové slovíčka (jedno na riadok: nemčina — slovenčina)</label>
+        <textarea id="lesson-explanation-vocabulary" class="input-box" rows="4" placeholder="Guten Morgen — Dobré ráno&#10;Auf Wiedersehen — Dovidenia"></textarea>
+        <button type="button" class="btn-green" onclick="saveLessonExplanation()">Uložiť vysvetlenie</button>
+      </details>
+
       <div class="admin-card-row">
         <span class="section-heading" style="margin:0;">Podlekcie</span>
         <div style="display:flex; gap:8px; align-items:center;">
@@ -4078,7 +4328,8 @@
         <p class="paywall-eyebrow">RedmitGO Level 20</p>
         <h2 id="level-reward-title">Gratulujeme!</h2>
         <p>Dosiahol si Level 20. Tvoja odmena je <strong>30-minútová online hodina nemčiny zadarmo</strong> s Katarínou Pischel.</p>
-        <a class="btn-green" href="mailto:katarina.pischel@redmit.sk?subject=30-min%C5%BAtov%C3%A1%20hodina%20nem%C4%8Diny%20zadarmo%20%E2%80%93%20Level%2020" style="display:block; text-align:center; text-decoration:none;" onclick="claimLevelReward()">Uplatniť odmenu &rarr;</a>
+        <p id="level-reward-confirmation-status" class="reward-status" style="margin:0 auto 12px;">Odmena odomknutá</p>
+        <a id="level-reward-claim-link" class="btn-green" href="#" style="display:block; text-align:center; text-decoration:none;" onclick="claimLevelReward(event)">Uplatniť odmenu &rarr;</a>
         <p class="paywall-teacher-note">Napíš na <strong>katarina.pischel@redmit.sk</strong> a dohodnite si termín.</p>
       </section>
     </div>
@@ -4176,12 +4427,92 @@
       { level: "A1", chapterId: "chap-a1-3", article: "das", word: "Buch", sk: "kniha", ex: "Das Buch ist neu. (Kniha je nová.)", audioUrl: "" }
     ];
 
+    const DEFAULT_LESSON_EXPLANATIONS = {
+      lesson1: {
+        rule: "Pozdravy v nemčine sa menia podľa dennej doby. „Guten“ znamená „dobrý“ a slovo za ním určuje, či zdravíš ráno, cez deň alebo večer.",
+        examples: [
+          { de: "Guten Morgen!", sk: "Dobré ráno!" },
+          { de: "Guten Tag!", sk: "Dobrý deň!" },
+          { de: "Auf Wiedersehen!", sk: "Dovidenia!" }
+        ],
+        vocabulary: [
+          { de: "Guten Morgen", sk: "dobré ráno" },
+          { de: "Guten Abend", sk: "dobrý večer" },
+          { de: "Auf Wiedersehen", sk: "dovidenia" }
+        ]
+      },
+      lesson2: {
+        rule: "Otázka „Wie geht es dir?“ sa používa neformálne, keď sa pýtaš jednej osoby, ako sa má. Odpovedať môžeš napríklad „Gut, danke“.",
+        examples: [
+          { de: "Wie geht es dir?", sk: "Ako sa máš?" },
+          { de: "Mir geht es gut, danke.", sk: "Mám sa dobre, ďakujem." }
+        ],
+        vocabulary: [
+          { de: "Wie geht es dir?", sk: "Ako sa máš?" },
+          { de: "gut", sk: "dobre" },
+          { de: "danke", sk: "ďakujem" }
+        ]
+      },
+      lesson3: {
+        rule: "Nemecké podstatné mená majú gramatický rod a píšu sa s veľkým začiatočným písmenom. Člen si preto vždy zapamätaj spolu so slovom: der, die alebo das.",
+        examples: [
+          { de: "das Buch", sk: "kniha (stredný rod)" },
+          { de: "Der Hund ist groß.", sk: "Pes je veľký." }
+        ],
+        vocabulary: [
+          { de: "das Buch", sk: "kniha" },
+          { de: "der Hund", sk: "pes" },
+          { de: "die Katze", sk: "mačka" }
+        ]
+      },
+      "lesson-a2-1": {
+        rule: "Pri cestovaní si zapamätaj zdvorilú prosbu „Ich möchte …, bitte“ — „Prosil/a by som si …, prosím.“ Podstatné mená ako „Fahrkarte“ majú veľké začiatočné písmeno.",
+        examples: [
+          { de: "Ich möchte eine Fahrkarte, bitte.", sk: "Prosil/a by som si cestovný lístok." },
+          { de: "Wo ist der Bahnhof?", sk: "Kde je železničná stanica?" }
+        ],
+        vocabulary: [
+          { de: "die Fahrkarte", sk: "cestovný lístok" },
+          { de: "der Bahnhof", sk: "železničná stanica" },
+          { de: "bitte", sk: "prosím" }
+        ]
+      },
+      "lesson-b1-1": {
+        rule: "„Meiner Meinung nach“ znamená „podľa môjho názoru“. Keď túto frázu postavíš na začiatok vety, časované sloveso zostáva na druhom mieste.",
+        examples: [
+          { de: "Meiner Meinung nach ist Deutsch spannend.", sk: "Podľa môjho názoru je nemčina zaujímavá." },
+          { de: "Meiner Meinung nach sollten wir üben.", sk: "Podľa môjho názoru by sme mali cvičiť." }
+        ],
+        vocabulary: [
+          { de: "meiner Meinung nach", sk: "podľa môjho názoru" },
+          { de: "spannend", sk: "zaujímavý / napínavý" },
+          { de: "sollten", sk: "mali by sme" }
+        ]
+      }
+    };
+
     const DEFAULT_PATH_LESSONS = [
-      { id: "lesson1", level: "A1", chapterId: "chap-a1-1", label: "Pozdravy", meta: "Lekcia 3 min", status: "published", sublessons: ["Pozdravy", "Lúčenie"], isReview: false },
-      { id: "lesson2", level: "A1", chapterId: "chap-a1-2", label: "Základné frázy", meta: "Lekcia 3–4 min", status: "published", sublessons: ["Ako sa máš"], isReview: false },
-      { id: "lesson3", level: "A1", chapterId: "chap-a1-3", label: "Predstav sa", meta: "Lekcia 3–4 min", status: "published", sublessons: ["Členy"], isReview: false },
-      { id: "lesson-a2-1", level: "A2", chapterId: "chap-a2-1", label: "Cesta vlakom", meta: "Lekcia 4 min", status: "published", sublessons: ["Lístky"], isReview: false },
-      { id: "lesson-b1-1", level: "B1", chapterId: "chap-b1-1", label: "Vyjadrenie názoru", meta: "Lekcia 5 min", status: "published", sublessons: ["Argumenty"], isReview: false }
+      { id: "lesson1", level: "A1", chapterId: "chap-a1-1", label: "Pozdravy", meta: "Lekcia 3 min", status: "published", sublessons: ["Pozdravy", "Lúčenie"], isReview: false, explanation: DEFAULT_LESSON_EXPLANATIONS.lesson1 },
+      { id: "lesson2", level: "A1", chapterId: "chap-a1-2", label: "Základné frázy", meta: "Lekcia 3–4 min", status: "published", sublessons: ["Ako sa máš"], isReview: false, explanation: DEFAULT_LESSON_EXPLANATIONS.lesson2 },
+      { id: "lesson3", level: "A1", chapterId: "chap-a1-3", label: "Predstav sa", meta: "Lekcia 3–4 min", status: "published", sublessons: ["Členy"], isReview: false, explanation: DEFAULT_LESSON_EXPLANATIONS.lesson3 },
+      { id: "lesson-a2-1", level: "A2", chapterId: "chap-a2-1", label: "Cesta vlakom", meta: "Lekcia 4 min", status: "published", sublessons: ["Lístky"], isReview: false, explanation: DEFAULT_LESSON_EXPLANATIONS["lesson-a2-1"] },
+      { id: "lesson-b1-1", level: "B1", chapterId: "chap-b1-1", label: "Vyjadrenie názoru", meta: "Lekcia 5 min", status: "published", sublessons: ["Argumenty"], isReview: false, explanation: DEFAULT_LESSON_EXPLANATIONS["lesson-b1-1"] }
+    ];
+
+    const LEVEL_REWARDS = [
+      { id: "theme-dark", level: 3, type: "theme", theme: "dark", title: "Tmavý režim", description: "Šetrnejší tmavý vzhľad aplikácie." },
+      { id: "theme-cafe", level: 6, type: "theme", theme: "cafe", title: "Teplá kaviareň", description: "Jemné kávové a béžové farby." },
+      { id: "theme-nordic", level: 10, type: "theme", theme: "nordic", title: "Severská modrá", description: "Chladné modré akcenty a čisté pozadie." },
+      { id: "badge-wordsmith", level: 14, type: "badge", title: "Odznak Jazykový nadšenec", description: "Odznak za vytrvalosť pri učení." },
+      { id: "card-style-aurora", level: 17, type: "card-style", cardStyle: "aurora", title: "Štýl kartičiek Aurora", description: "Jemne žiarivý okraj kariet s postupom." },
+      { id: "free-german-lesson", level: 20, type: "main", title: "Hodina nemčiny zadarmo", description: "30-minútová online hodina s Katarínou Pischel." }
+    ];
+
+    const APP_THEMES = [
+      { id: "green", name: "Predvolená zelená", rewardId: null },
+      { id: "dark", name: "Tmavý režim", rewardId: "theme-dark" },
+      { id: "cafe", name: "Teplá kaviareň", rewardId: "theme-cafe" },
+      { id: "nordic", name: "Severská modrá", rewardId: "theme-nordic" }
     ];
 
     const DEFAULT_EXERCISE_SETS = {
@@ -4331,6 +4662,11 @@
       totalXp: 0,
       levelRewardSeen: false,
       levelRewardClaimed: false,
+      levelRewardConfirmed: false,
+      currentLevel: 1,
+      unlockedRewards: [],
+      selectedTheme: "green",
+      selectedCardStyle: "classic",
       dailyGoal: 15,
       hearts: 5,
       completedLessons: [],
@@ -4404,6 +4740,53 @@
         authUserId: row.auth_user_id || row.authUserId || null,
         isOnlineStudent: row.is_online_student === true || row.isOnlineStudent === true
       };
+    }
+
+    function normalizeLessonExplanation(value, lessonId) {
+      const source = value && typeof value === "object" && !Array.isArray(value) ? value : {};
+      const fallback = DEFAULT_LESSON_EXPLANATIONS[lessonId] || { rule: "", examples: [], vocabulary: [] };
+      const normalizePairs = (items, fallbackItems) => {
+        const validItems = Array.isArray(items)
+          ? items
+              .filter((item) => item && typeof item === "object")
+              .map((item) => ({ de: String(item.de || "").trim(), sk: String(item.sk || "").trim() }))
+              .filter((item) => item.de && item.sk)
+          : [];
+        return validItems.length ? validItems : fallbackItems.map((item) => ({ ...item }));
+      };
+      return {
+        rule: String(source.rule || "").trim() || fallback.rule,
+        examples: normalizePairs(source.examples, fallback.examples),
+        vocabulary: normalizePairs(source.vocabulary, fallback.vocabulary)
+      };
+    }
+
+    function isLessonExplanationComplete(explanation) {
+      return Boolean(
+        explanation &&
+        String(explanation.rule || "").trim() &&
+        Array.isArray(explanation.examples) &&
+        explanation.examples.length >= 2 &&
+        explanation.examples.length <= 3 &&
+        explanation.examples.every((item) => item.de && item.sk) &&
+        Array.isArray(explanation.vocabulary) &&
+        explanation.vocabulary.length > 0 &&
+        explanation.vocabulary.every((item) => item.de && item.sk)
+      );
+    }
+
+    function getUnlockedRewardIds(level = getXpLevel().level) {
+      return LEVEL_REWARDS.filter((reward) => reward.level <= level).map((reward) => reward.id);
+    }
+
+    function hasUnlockedReward(rewardId) {
+      return appState.unlockedRewards.includes(rewardId);
+    }
+
+    function refreshLevelRewardState() {
+      const info = getXpLevel();
+      appState.currentLevel = info.level;
+      appState.unlockedRewards = getUnlockedRewardIds(info.level);
     }
 
     function hasOnlineMaterialsAccess(user = appState.user) {
@@ -4583,8 +4966,8 @@
       if (!p) return;
       try {
         await sb.storage.from(AUDIO_BUCKET).remove([p]);
-      } catch (e) {
-        readLocalLevelRewardState();
+      } catch (error) {
+        console.warn("Nahrávku sa nepodarilo odstrániť zo Storage.", error);
       }
     }
 
@@ -4666,11 +5049,17 @@
     async function syncStudentProgressToSupabase() {
       if (!sb || !appState.user || !appState.user.studentId) return false;
       try {
+        refreshLevelRewardState();
         const { error } = await sb.from("student_progress").upsert({
           student_id: appState.user.studentId,
           total_xp: appState.totalXp,
+          current_level: appState.currentLevel,
+          unlocked_rewards: appState.unlockedRewards,
+          selected_theme: appState.selectedTheme,
+          selected_card_style: appState.selectedCardStyle,
           level_reward_seen: appState.levelRewardSeen,
           level_reward_claimed: appState.levelRewardClaimed,
+          level_reward_confirmed: appState.levelRewardConfirmed,
           mission_progress: appState.missionProgress,
           daily_goal: appState.dailyGoal,
           hearts: appState.hearts,
@@ -4706,16 +5095,37 @@
     async function loadStudentProgressFromSupabase(studentId) {
       if (!studentId) return;
       appState.missionProgress = readLocalMissionProgress();
+      appState.totalXp = 0;
+      appState.levelRewardSeen = false;
+      appState.levelRewardClaimed = false;
+      appState.levelRewardConfirmed = false;
+      appState.dailyGoal = 15;
+      appState.hearts = 5;
+      appState.completedLessons = [];
+      appState.xpByDate = {};
+      appState.vocabReviewedCount = 0;
+      appState.audioPlayedCount = 0;
+      appState.exercisesCompletedCount = 0;
+      appState.selectedTheme = "green";
+      appState.selectedCardStyle = "classic";
       let shouldSyncMissionProgress = false;
+      let shouldSyncRewardState = false;
+      let progressData = null;
       try {
         const { data, error } = await sb.from("student_progress").select("*").eq("student_id", studentId).maybeSingle();
         if (error) throw new Error(error.message);
         if (data) {
+          progressData = data;
           const remoteMissionProgress = normalizeMissionProgress(data.mission_progress);
           const localMissionProgress = appState.missionProgress;
           appState.totalXp = Number(data.total_xp) || 0;
           appState.levelRewardSeen = data.level_reward_seen === true;
           appState.levelRewardClaimed = data.level_reward_claimed === true;
+          appState.levelRewardConfirmed = data.level_reward_confirmed === true;
+          appState.selectedTheme = APP_THEMES.some((theme) => theme.id === data.selected_theme)
+            ? data.selected_theme
+            : "green";
+          appState.selectedCardStyle = data.selected_card_style === "aurora" ? "aurora" : "classic";
           appState.dailyGoal = Number(data.daily_goal) || 15;
           appState.hearts = typeof data.hearts === "number" ? data.hearts : 5;
           appState.completedLessons = Array.isArray(data.completed_lessons) ? data.completed_lessons : [];
@@ -4735,16 +5145,37 @@
           appState.vocabReviewedCount = Number(data.vocab_reviewed_count) || 0;
           appState.audioPlayedCount = Number(data.audio_played_count) || 0;
           appState.exercisesCompletedCount = Number(data.exercises_completed_count) || 0;
+          const storedRewards = Array.isArray(data.unlocked_rewards) ? data.unlocked_rewards : [];
+          refreshLevelRewardState();
+          shouldSyncRewardState =
+            Number(data.current_level) !== appState.currentLevel ||
+            JSON.stringify(storedRewards) !== JSON.stringify(appState.unlockedRewards) ||
+            !APP_THEMES.some((theme) => theme.id === data.selected_theme) ||
+            !["classic", "aurora"].includes(data.selected_card_style) ||
+            Boolean(data.level_reward_confirmed) !== appState.levelRewardConfirmed;
         } else {
           shouldSyncMissionProgress = Object.keys(appState.missionProgress).length > 0;
+          shouldSyncRewardState = true;
+          appState.totalXp = 0;
+          appState.levelRewardSeen = false;
+          appState.levelRewardClaimed = false;
+          appState.levelRewardConfirmed = false;
+          appState.selectedTheme = "green";
+          appState.selectedCardStyle = "classic";
+          refreshLevelRewardState();
         }
-        readLocalLevelRewardState();
       } catch (e) {
-        readLocalLevelRewardState();
+        refreshLevelRewardState();
         appState.missionProgress = mergeMissionProgress(appState.missionProgress, readLocalMissionProgress());
       }
+      applyUserAppearance();
+      if (progressData) {
+        shouldSyncRewardState = shouldSyncRewardState ||
+          progressData.selected_theme !== appState.selectedTheme ||
+          progressData.selected_card_style !== appState.selectedCardStyle;
+      }
       writeLocalMissionProgress();
-      if (shouldSyncMissionProgress) await syncStudentProgressToSupabase();
+      if (shouldSyncMissionProgress || shouldSyncRewardState) await syncStudentProgressToSupabase();
     }
 
     async function syncAllToSupabase(silent = false) {
@@ -4795,6 +5226,7 @@
           meta: l.meta || "Lekcia 3–4 min",
           status: l.status || "published",
           sublessons: Array.isArray(l.sublessons) ? l.sublessons : ["Základy"],
+          explanation: normalizeLessonExplanation(l.explanation, l.id),
           sort_order: idx
         }));
         if (lessonRows.length) {
@@ -4987,6 +5419,7 @@
             meta: l.meta || "Lekcia 3–4 min",
             status: l.status || "published",
             sublessons: Array.isArray(l.sublessons) ? l.sublessons : ["Základy"],
+            explanation: normalizeLessonExplanation(l.explanation, l.id),
             isReview: false
           }));
         }
@@ -5078,8 +5511,9 @@
       const level = xp >= XP_PER_LEVEL * 19
         ? 20
         : Math.min(19, Math.floor(xp / XP_PER_LEVEL) + 1);
+      const remainingTo20 = Math.max(0, XP_PER_LEVEL * 19 - xp);
       if (level >= 20) {
-        return { level: 20, progressXp: XP_PER_LEVEL, requiredXp: XP_PER_LEVEL, pct: 100, remainingXp: 0 };
+        return { level: 20, progressXp: XP_PER_LEVEL, requiredXp: XP_PER_LEVEL, pct: 100, remainingXp: 0, remainingTo20 };
       }
       const levelStartXp = (level - 1) * XP_PER_LEVEL;
       const progressXp = xp - levelStartXp;
@@ -5088,57 +5522,187 @@
         progressXp,
         requiredXp: XP_PER_LEVEL,
         pct: Math.max(0, Math.min(100, Math.round((progressXp / XP_PER_LEVEL) * 100))),
-        remainingXp: XP_PER_LEVEL - progressXp
+        remainingXp: XP_PER_LEVEL - progressXp,
+        remainingTo20
       };
-    }
-
-    function getLevelRewardStorageKey() {
-      const studentId = appState.user && appState.user.studentId
-        ? appState.user.studentId
-        : "guest";
-      return `redmitgo-level20-reward-${studentId}`;
-    }
-
-    function readLocalLevelRewardState() {
-      try {
-        const stored = JSON.parse(localStorage.getItem(getLevelRewardStorageKey()) || "{}");
-        if (stored.seen) appState.levelRewardSeen = true;
-        if (stored.claimed) appState.levelRewardClaimed = true;
-      } catch (error) {}
-    }
-
-    function writeLocalLevelRewardState() {
-      try {
-        localStorage.setItem(getLevelRewardStorageKey(), JSON.stringify({
-          seen: appState.levelRewardSeen,
-          claimed: appState.levelRewardClaimed
-        }));
-      } catch (error) {}
     }
 
     function renderXpLevelCard(prefix) {
       const info = getXpLevel();
       const levelEl = document.getElementById(`${prefix}-xp-level`);
       const metaEl = document.getElementById(`${prefix}-xp-level-meta`);
+      const to20El = document.getElementById(`${prefix}-xp-level-to20`);
       const totalEl = document.getElementById(`${prefix}-xp-total`);
       const fillEl = document.getElementById(`${prefix}-xp-fill`);
       if (levelEl) levelEl.textContent = `Level ${info.level}`;
       if (metaEl) metaEl.textContent = info.level >= 20
-        ? "Odmena Level 20 odomknutá"
-        : `${info.progressXp} / ${info.requiredXp} XP do ďalšieho levelu`;
+        ? "Najvyšší level dosiahnutý"
+        : `${info.progressXp} / ${info.requiredXp} XP · ${info.remainingXp} XP do Levelu ${info.level + 1}`;
+      if (to20El) to20El.textContent = info.level >= 20
+        ? "Level 20 odomknutý · hlavná odmena je dostupná"
+        : `${info.remainingTo20.toLocaleString("sk-SK")} XP do Levelu 20`;
       if (totalEl) totalEl.textContent = `${appState.totalXp} XP`;
-      if (fillEl) fillEl.style.width = `${info.pct}%`;
+      if (fillEl) {
+        fillEl.style.width = `${info.pct}%`;
+        const progress = fillEl.parentElement;
+        progress.setAttribute("aria-valuemin", "0");
+        progress.setAttribute("aria-valuemax", String(info.requiredXp));
+        progress.setAttribute("aria-valuenow", String(info.progressXp));
+        progress.setAttribute("aria-valuetext", `Level ${info.level}: ${info.progressXp} z ${info.requiredXp} XP`);
+      }
     }
 
     function getLevelRewardCardHtml() {
       if (getXpLevel().level < 20) return "";
+      const status = appState.levelRewardConfirmed
+        ? "Učiteľ potvrdil tvoju odmenu."
+        : appState.levelRewardClaimed
+          ? "Žiadosť o hodinu bola odoslaná učiteľovi."
+          : "Odmena odomknutá — môžeš ju teraz uplatniť.";
       return `
         <div class="level-reward-card">
-          <h4>Odmena Level 20</h4>
-          <p>30-minútová online hodina nemčiny zadarmo s Katarínou Pischel.</p>
+          <h4>Level 20 — Hodina nemčiny zadarmo</h4>
+          <p>30-minútová online hodina nemčiny s Katarínou Pischel. <strong>${status}</strong></p>
           <button type="button" class="btn-green" onclick="openLevelReward(false)">Zobraziť odmenu &rarr;</button>
         </div>
       `;
+    }
+
+    function renderRewardsPanel(containerId) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      refreshLevelRewardState();
+      const level = appState.currentLevel;
+      const selectedTheme = APP_THEMES.find((theme) => theme.id === appState.selectedTheme) || APP_THEMES[0];
+      const themeOptions = APP_THEMES.map((theme) => {
+        const available = !theme.rewardId || hasUnlockedReward(theme.rewardId);
+        const selected = theme.id === selectedTheme.id;
+        return `
+          <div class="reward-item ${available ? "" : "is-locked"}">
+            <div>
+              <div class="reward-item-title">${escapeHtml(theme.name)}</div>
+              <div class="reward-item-meta">${available ? selected ? "Aktívny vzhľad" : "Odomknutý vzhľad" : `Odomkne sa na Leveli ${LEVEL_REWARDS.find((reward) => reward.id === theme.rewardId)?.level || "?"}`}</div>
+            </div>
+            ${available ? `<button type="button" class="reward-select-btn" aria-pressed="${selected}" onclick="selectAppTheme('${theme.id}')">${selected ? "Používa sa" : "Použiť"}</button>` : `<span class="reward-status">Zamknuté</span>`}
+          </div>
+        `;
+      }).join("");
+      const cardStyleUnlocked = hasUnlockedReward("card-style-aurora");
+      const cardStyleOptions = `
+        <div class="reward-item">
+          <div><div class="reward-item-title">Klasické kartičky</div><div class="reward-item-meta">Základný štýl</div></div>
+          <button type="button" class="reward-select-btn" aria-pressed="${appState.selectedCardStyle === "classic"}" onclick="selectAppCardStyle('classic')">${appState.selectedCardStyle === "classic" ? "Používa sa" : "Použiť"}</button>
+        </div>
+        <div class="reward-item ${cardStyleUnlocked ? "" : "is-locked"}">
+          <div><div class="reward-item-title">Kartičky Aurora</div><div class="reward-item-meta">${cardStyleUnlocked ? "Jemne žiarivý okraj kariet" : "Odmení sa na Leveli 17"}</div></div>
+          ${cardStyleUnlocked ? `<button type="button" class="reward-select-btn" aria-pressed="${appState.selectedCardStyle === "aurora"}" onclick="selectAppCardStyle('aurora')">${appState.selectedCardStyle === "aurora" ? "Používa sa" : "Použiť"}</button>` : `<span class="reward-status">Zamknuté</span>`}
+        </div>
+      `;
+      const rewards = LEVEL_REWARDS.map((reward) => {
+        const unlocked = hasUnlockedReward(reward.id);
+        let status = unlocked
+          ? "Odomknuté"
+          : `${Math.max(0, (reward.level - 1) * XP_PER_LEVEL - appState.totalXp).toLocaleString("sk-SK")} XP do odomknutia`;
+        if (reward.id === "free-german-lesson" && unlocked) {
+          status = appState.levelRewardConfirmed
+            ? "Učiteľ potvrdil odmenu"
+            : appState.levelRewardClaimed
+              ? "Čaká na potvrdenie učiteľa"
+              : "Odomknutá — môžeš požiadať";
+        }
+        return `
+          <div class="reward-item ${unlocked ? "" : "is-locked"}">
+            <div>
+              <div class="reward-item-title">Level ${reward.level} · ${escapeHtml(reward.title)}</div>
+              <div class="reward-item-meta">${escapeHtml(reward.description)} · ${escapeHtml(status)}</div>
+            </div>
+            ${reward.type === "main" && unlocked ? `<button type="button" class="reward-select-btn" onclick="openLevelReward(false)">Zobraziť</button>` : `<span class="reward-status">${unlocked ? "Odomknuté" : `Level ${reward.level}`}</span>`}
+          </div>
+        `;
+      }).join("");
+      container.innerHTML = `
+        <section class="rewards-panel" aria-labelledby="${containerId}-title">
+          <div>
+            <h3 id="${containerId}-title">Moje odmeny a štýl</h3>
+            <div class="reward-item-meta">Level ${level} · ${appState.unlockedRewards.length} odomknutých odmien</div>
+          </div>
+          <div>
+            <div class="input-label">Farebná téma</div>
+            <div class="reward-theme-options">${themeOptions}</div>
+          </div>
+          <div>
+            <div class="input-label">Štýl kartičiek</div>
+            <div class="reward-theme-options">${cardStyleOptions}</div>
+          </div>
+          <div>
+            <div class="input-label">Odmeny na ceste k Levelu 20</div>
+            <div class="rewards-list">${rewards}</div>
+          </div>
+          <div id="${containerId}-message" class="input-helper" role="status" aria-live="polite" hidden></div>
+        </section>
+      `;
+    }
+
+    function renderAllRewardsPanels() {
+      renderRewardsPanel("progress-rewards-wrap");
+      renderRewardsPanel("profile-rewards-wrap");
+    }
+
+    function applyUserAppearance() {
+      refreshLevelRewardState();
+      const theme = APP_THEMES.find((item) => item.id === appState.selectedTheme);
+      if (!theme || (theme.rewardId && !hasUnlockedReward(theme.rewardId))) {
+        appState.selectedTheme = "green";
+      }
+      if (appState.selectedCardStyle === "aurora" && !hasUnlockedReward("card-style-aurora")) {
+        appState.selectedCardStyle = "classic";
+      }
+      document.documentElement.dataset.theme = appState.selectedTheme;
+      document.documentElement.dataset.cardStyle = appState.selectedCardStyle;
+    }
+
+    function showRewardsSaveMessage(message, isError = false) {
+      ["progress-rewards-wrap", "profile-rewards-wrap"].forEach((containerId) => {
+        const messageEl = document.getElementById(`${containerId}-message`);
+        if (!messageEl) return;
+        messageEl.textContent = message;
+        messageEl.style.color = isError ? "var(--danger)" : "var(--green-dark)";
+        messageEl.hidden = !message;
+      });
+    }
+
+    async function selectAppTheme(themeId) {
+      const theme = APP_THEMES.find((item) => item.id === themeId);
+      if (!theme || (theme.rewardId && !hasUnlockedReward(theme.rewardId))) return;
+      const previousTheme = appState.selectedTheme;
+      appState.selectedTheme = themeId;
+      applyUserAppearance();
+      if (!(await syncStudentProgressToSupabase())) {
+        appState.selectedTheme = previousTheme;
+        applyUserAppearance();
+        renderAllRewardsPanels();
+        showRewardsSaveMessage("Vzhľad sa nepodarilo uložiť do profilu. Skontroluj pripojenie a skús znova.", true);
+        return;
+      }
+      renderAllRewardsPanels();
+      showRewardsSaveMessage(`Vzhľad „${theme.name}“ bol uložený v tvojom profile.`);
+    }
+
+    async function selectAppCardStyle(cardStyle) {
+      if (!["classic", "aurora"].includes(cardStyle)) return;
+      if (cardStyle === "aurora" && !hasUnlockedReward("card-style-aurora")) return;
+      const previousStyle = appState.selectedCardStyle;
+      appState.selectedCardStyle = cardStyle;
+      applyUserAppearance();
+      if (!(await syncStudentProgressToSupabase())) {
+        appState.selectedCardStyle = previousStyle;
+        applyUserAppearance();
+        renderAllRewardsPanels();
+        showRewardsSaveMessage("Štýl kartičiek sa nepodarilo uložiť. Skontroluj pripojenie a skús znova.", true);
+        return;
+      }
+      renderAllRewardsPanels();
+      showRewardsSaveMessage("Štýl kartičiek bol uložený v tvojom profile.");
     }
 
     function createConfetti() {
@@ -5158,10 +5722,30 @@
       }
     }
 
+    function renderLevel20ModalStatus() {
+      const status = document.getElementById("level-reward-confirmation-status");
+      const claimLink = document.getElementById("level-reward-claim-link");
+      if (!status || !claimLink) return;
+      if (appState.levelRewardConfirmed) {
+        status.textContent = "Učiteľ potvrdil tvoju odmenu";
+        claimLink.hidden = true;
+        claimLink.style.display = "none";
+      } else if (appState.levelRewardClaimed) {
+        status.textContent = "Žiadosť bola odoslaná — čaká na potvrdenie učiteľa";
+        claimLink.hidden = true;
+        claimLink.style.display = "none";
+      } else {
+        status.textContent = "Odmena odomknutá";
+        claimLink.hidden = false;
+        claimLink.style.display = "block";
+      }
+    }
+
     function openLevelReward(celebrate) {
       if (getXpLevel().level < 20) return;
       const overlay = document.getElementById("level-reward-overlay");
       if (!overlay) return;
+      renderLevel20ModalStatus();
       overlay.hidden = false;
       if (celebrate) {
         createConfetti();
@@ -5179,20 +5763,30 @@
     }
 
     function checkLevelRewardCelebration() {
+      if (!appState.user) return;
       if (getXpLevel().level < 20) return;
-      readLocalLevelRewardState();
       if (!appState.levelRewardSeen) {
         appState.levelRewardSeen = true;
-        writeLocalLevelRewardState();
         syncStudentProgressToSupabase();
         openLevelReward(true);
       }
     }
 
-    function claimLevelReward() {
+    async function claimLevelReward(event) {
+      if (event) event.preventDefault();
+      if (!appState.user || getXpLevel().level < 20 || appState.levelRewardConfirmed) return;
+      const wasClaimed = appState.levelRewardClaimed;
       appState.levelRewardClaimed = true;
-      writeLocalLevelRewardState();
-      syncStudentProgressToSupabase();
+      const saved = await syncStudentProgressToSupabase();
+      if (!saved) {
+        appState.levelRewardClaimed = wasClaimed;
+        showRewardsSaveMessage("Žiadosť o odmenu sa nepodarilo uložiť. Skontroluj pripojenie a skús znova.", true);
+        renderLevel20ModalStatus();
+        return;
+      }
+      renderLevel20ModalStatus();
+      renderAllRewardsPanels();
+      window.location.href = "mailto:katarina.pischel@redmit.sk?subject=30-min%C5%BAtov%C3%A1%20hodina%20nem%C4%8Diny%20zadarmo%20%E2%80%93%20Level%2020";
     }
 
     function addXpToProgress(pts) {
@@ -5836,6 +6430,7 @@
 
       document.getElementById("welcome-bold-text").textContent = `Vitaj, ${student.name}!`;
       activateScreen("screen-welcome", null);
+      checkLevelRewardCelebration();
     }
 
     async function completeAdminLogin(authUser) {
@@ -5843,6 +6438,9 @@
       appState.isAdmin = true;
       appState.adminAuthUserId = authUser.id;
       appState.onlineMaterialsAccessError = "";
+      appState.selectedTheme = "green";
+      appState.selectedCardStyle = "classic";
+      applyUserAppearance();
       await loadStudentDocumentsFromSupabase();
       openAdminTab("students");
     }
@@ -6134,6 +6732,15 @@
       appState.documentAccessLoadError = "";
       appState.onlineMaterialsAccessError = "";
       appState.adminPreviewMode = false;
+      appState.totalXp = 0;
+      appState.currentLevel = 1;
+      appState.unlockedRewards = [];
+      appState.levelRewardSeen = false;
+      appState.levelRewardClaimed = false;
+      appState.levelRewardConfirmed = false;
+      appState.selectedTheme = "green";
+      appState.selectedCardStyle = "classic";
+      applyUserAppearance();
       document.getElementById("admin-preview-return").hidden = true;
       appState.activeLessonIdForStudent = null;
       pendingSignupEmail = "";
@@ -6323,7 +6930,100 @@
       }
     }
 
+    function getLessonExplanation(lesson) {
+      const explanation = normalizeLessonExplanation(lesson && lesson.explanation, lesson && lesson.id);
+      if (isLessonExplanationComplete(explanation)) return explanation;
+      const questions = appState.exerciseSets[lesson && lesson.id] || [];
+      const inferredExamples = questions
+        .map((question) => {
+          const German = question.lang === "SLOVENČINA"
+            ? question.answer || (Array.isArray(question.words) ? question.words.join(" ") : "")
+            : question.source;
+          const Slovak = question.lang === "SLOVENČINA" ? question.source : question.answer;
+          return { de: String(German || "").trim(), sk: String(Slovak || "").trim() };
+        })
+        .filter((item) => item.de && item.sk)
+        .slice(0, 3);
+      const chapterVocabulary = appState.vocabItems
+        .filter((item) => item.chapterId && lesson && item.chapterId === lesson.chapterId)
+        .map((item) => ({ de: `${item.article || ""} ${item.word || ""}`.trim(), sk: item.sk || "" }))
+        .filter((item) => item.de && item.sk)
+        .slice(0, 8);
+      return {
+        rule: explanation.rule || `V tejto lekcii „${lesson ? lesson.label : "nemčina"}“ si všímaj význam slov, slovosled a členy. Prečítaj si príklady a ich preklad.`,
+        examples: explanation.examples.length ? explanation.examples : inferredExamples,
+        vocabulary: explanation.vocabulary.length ? explanation.vocabulary : chapterVocabulary.length
+          ? chapterVocabulary
+          : inferredExamples
+      };
+    }
+
+    function renderLessonExplanation(lesson) {
+      const panel = document.getElementById("lesson-explanation-panel");
+      if (!panel || !lesson) return;
+      const explanation = getLessonExplanation(lesson);
+      const chapter = appState.chapters.find((item) => item.id === lesson.chapterId);
+      const examplesHtml = explanation.examples.length
+        ? explanation.examples.map((item) => `
+            <div class="lesson-example-item">
+              <strong>${escapeHtml(item.de)}</strong>
+              <span>${escapeHtml(item.sk)}</span>
+            </div>
+          `).join("")
+        : `<p class="input-helper">Príklady doplní učiteľ.</p>`;
+      const vocabularyHtml = explanation.vocabulary.length
+        ? explanation.vocabulary.map((item) => `
+            <div class="lesson-vocabulary-item">
+              <strong>${escapeHtml(item.de)}</strong>
+              <span>${escapeHtml(item.sk)}</span>
+            </div>
+          `).join("")
+        : `<p class="input-helper">Slovíčka doplní učiteľ.</p>`;
+      panel.innerHTML = `
+        <button type="button" class="back-link" onclick="openTab('path')">&lsaquo; Späť na lekcie</button>
+        <div class="profile-lime-tag">${escapeHtml(lesson.level || "A1")} · VYSVETLENIE</div>
+        <div>
+          <h2>${escapeHtml(lesson.label || "Lekcia")}</h2>
+          <p class="screen-sub" style="margin:5px 0 0;">${escapeHtml(chapter ? chapter.title : "Najprv si prečítaj vysvetlenie.")}</p>
+        </div>
+        <h3>Pravidlo</h3>
+        <div class="lesson-explanation-rule">${escapeHtml(explanation.rule)}</div>
+        <h3>Príklady</h3>
+        <div class="lesson-examples-list">${examplesHtml}</div>
+        <h3>Kľúčové slovíčka</h3>
+        <div class="lesson-vocabulary-list">${vocabularyHtml}</div>
+        <button type="button" class="btn-green" onclick="startLessonExercises()">Rozumiem, spustiť cvičenia</button>
+      `;
+    }
+
+    function startLessonExercises() {
+      const lesson = appState.lessons.find((item) => item.id === appState.activeLessonId);
+      if (!lesson) return;
+      document.getElementById("lesson-explanation-panel").hidden = true;
+      if (!appState.activeQuestions.length) {
+        showExerciseEmptyState(true);
+        return;
+      }
+      renderExerciseStep();
+      if (!document.getElementById("screen-exercise").classList.contains("active")) {
+        activateScreen("screen-exercise", null);
+      }
+    }
+
+    function showLessonExplanation() {
+      const lesson = appState.lessons.find((item) => item.id === appState.activeLessonId);
+      if (!lesson) return;
+      renderLessonExplanation(lesson);
+      document.getElementById("exercise-content").hidden = true;
+      document.getElementById("exercise-empty-state").hidden = true;
+      document.getElementById("lesson-explanation-panel").hidden = false;
+      if (!document.getElementById("screen-exercise").classList.contains("active")) {
+        activateScreen("screen-exercise", null);
+      }
+    }
+
     function showExerciseEmptyState(lessonExists) {
+      document.getElementById("lesson-explanation-panel").hidden = true;
       document.getElementById("exercise-content").hidden = true;
       const emptyState = document.getElementById("exercise-empty-state");
       emptyState.querySelector("h3").textContent = lessonExists
@@ -6473,21 +7173,16 @@
       appState.pickedWords = [];
       appState.isChecked = false;
       appState.failedOutOfHearts = false;
-      if (!appState.activeQuestions.length) {
-        showExerciseEmptyState(Boolean(lesson));
-        refreshCommon();
-        activateScreen("screen-exercise", null);
-        return;
-      }
-      document.getElementById("exercise-content").hidden = false;
       document.getElementById("exercise-empty-state").hidden = true;
+      document.getElementById("exercise-content").hidden = true;
+      renderLessonExplanation(lesson);
+      document.getElementById("lesson-explanation-panel").hidden = false;
       if (appState.hearts <= 0) {
         appState.hearts = 5;
         syncStudentProgressToSupabase();
       }
       refreshCommon();
       activateScreen("screen-exercise", null);
-      renderExerciseStep();
     }
 
     function renderExerciseStep() {
@@ -6688,6 +7383,7 @@
         `${appState.selectedLevel || "A1"} · Level ${getXpLevel().level}`;
       renderXpLevelCard("progress");
       document.getElementById("progress-level-reward-wrap").innerHTML = getLevelRewardCardHtml();
+      renderRewardsPanel("progress-rewards-wrap");
       document.getElementById("streak-status-note").textContent =
         todayXp > 0
           ? `Dnes máš zapísaných ${todayXp} XP.`
@@ -7049,6 +7745,7 @@
       document.getElementById("profile-active-chapter-sub").textContent = `${lvl} / Kapitola ${chapNum}${chap ? ` · ${chap.title}` : ""}`;
       renderXpLevelCard("profile");
       document.getElementById("profile-level-reward-wrap").innerHTML = getLevelRewardCardHtml();
+      renderRewardsPanel("profile-rewards-wrap");
       renderProfileSubscription();
       renderProfilePasswordCard();
 
@@ -7404,6 +8101,26 @@
           liveXp = Number(prog.total_xp) || 0;
         }
       } catch (e) {}
+      let levelRewardState = null;
+      let levelRewardStateError = "";
+      try {
+        const { data, error } = await sb.rpc("admin_get_student_level_state", { p_student_id: String(st.id) });
+        if (error) throw new Error(error.message);
+        levelRewardState = data || null;
+        if (levelRewardState) liveXp = Number(levelRewardState.total_xp) || liveXp;
+      } catch (error) {
+        levelRewardStateError = error.message || "Stav levelov sa nepodarilo načítať.";
+      }
+      const currentXpLevel = Math.max(1, Math.min(20, Number(levelRewardState && levelRewardState.current_level) || Math.floor(liveXp / XP_PER_LEVEL) + 1));
+      const level20Claimed = Boolean(levelRewardState && levelRewardState.level_reward_claimed);
+      const level20Confirmed = Boolean(levelRewardState && levelRewardState.level_reward_confirmed);
+      const level20Status = currentXpLevel < 20
+        ? "Odmena Level 20 je zamknutá."
+        : level20Confirmed
+          ? "Učiteľ potvrdil hodinu zadarmo."
+          : level20Claimed
+            ? "Študent požiadal o hodinu — čaká na potvrdenie."
+            : "Odmena je odomknutá; čaká na žiadosť študenta.";
 
       const stDocs = appState.studentDocuments.filter((d) => d.studentId === st.id);
       const stAssigns = appState.assignments.filter((a) => a.studentId === st.id);
@@ -7455,6 +8172,25 @@
             <input id="detail-st-note-input" class="input-box" type="text" value="${st.note || ""}" placeholder="Poznámka / plán" />
             <button type="button" class="btn-green" onclick="updateStudentProfileInfo('${st.id}')">Uložiť údaje žiaka</button>
           </div>
+        </div>
+
+        <div class="admin-card" style="gap:10px;">
+          <div style="font-size:12px; font-weight:800; color:var(--muted); text-transform:uppercase;">Testovanie XP levelu a odmien</div>
+          ${levelRewardStateError
+            ? `<div class="input-helper" style="color:var(--danger);">Stav odmien sa nepodarilo načítať: ${escapeHtml(levelRewardStateError)}. Spusti novú Supabase migráciu.</div>`
+            : `<div style="font-size:13px; font-weight:800;">Level ${currentXpLevel} · ${liveXp.toLocaleString("sk-SK")} XP</div>
+               <div style="font-size:12px; color:var(--muted);">${escapeHtml(level20Status)}</div>`}
+          <label class="input-label" for="detail-test-xp-level">Nastaviť XP level</label>
+          <select id="detail-test-xp-level" class="input-box" ${levelRewardStateError ? "disabled" : ""}>
+            ${Array.from({ length: 20 }, (_, index) => index + 1)
+              .map((level) => `<option value="${level}" ${level === currentXpLevel ? "selected" : ""}>Level ${level}</option>`)
+              .join("")}
+          </select>
+          <button type="button" class="btn-soft" onclick="setStudentTestLevel('${escapeHtml(String(st.id))}')" ${levelRewardStateError ? "disabled" : ""}>Nastaviť level</button>
+          <div class="input-helper">Pre test sa XP nastavia na začiatok zvoleného levelu a odmeny sa prepočítajú. Denné XP sa nemenia.</div>
+          ${currentXpLevel >= 20 && level20Claimed && !level20Confirmed
+            ? `<button type="button" class="btn-green" onclick="confirmStudentLevel20Reward('${escapeHtml(String(st.id))}')">Potvrdiť hodinu zadarmo</button>`
+            : ""}
         </div>
 
         <div class="admin-card" style="gap:8px;">
@@ -7828,6 +8564,39 @@
       return error && error.message ? error.message : "Požiadavka Edge Function zlyhala.";
     }
 
+    async function setStudentTestLevel(studentId) {
+      const selectedLevel = Number(document.getElementById("detail-test-xp-level")?.value);
+      if (!appState.isAdmin || !Number.isInteger(selectedLevel) || selectedLevel < 1 || selectedLevel > 20) {
+        showToast("admin-toast-student-detail", "Vyber platný level od 1 po 20.");
+        return;
+      }
+      try {
+        const { error } = await sb.rpc("admin_set_student_level_for_testing", {
+          p_student_id: String(studentId),
+          p_level: selectedLevel
+        });
+        if (error) throw new Error(error.message);
+        await openStudentDetail(studentId);
+        showToast("admin-toast-student-detail", `Testovací level bol nastavený na Level ${selectedLevel}. XP a odmeny boli prepočítané.`);
+      } catch (error) {
+        showToast("admin-toast-student-detail", `Level sa nepodarilo nastaviť: ${error.message}`);
+      }
+    }
+
+    async function confirmStudentLevel20Reward(studentId) {
+      if (!appState.isAdmin) return;
+      try {
+        const { error } = await sb.rpc("admin_confirm_student_level20_reward", {
+          p_student_id: String(studentId)
+        });
+        if (error) throw new Error(error.message);
+        await openStudentDetail(studentId);
+        showToast("admin-toast-student-detail", "Odmena Level 20 bola potvrdená pre študenta.");
+      } catch (error) {
+        showToast("admin-toast-student-detail", `Odmenu sa nepodarilo potvrdiť: ${error.message}`);
+      }
+    }
+
     async function cycleStudentLevel(studentId) {
       const st = appState.students.find((s) => s.id === studentId);
       if (!st) return;
@@ -7998,8 +8767,9 @@
         chapterId: ch.id,
         label: `Lekcia ${nextIdx}`,
         meta: "Lekcia 3–4 min",
-        status: "published",
+        status: "draft",
         sublessons: ["Základy", "Precvičovanie"],
+        explanation: { rule: "", examples: [], vocabulary: [] },
         isReview: false
       };
       if (!sb) {
@@ -8015,6 +8785,7 @@
           meta: newLesson.meta,
           status: newLesson.status,
           sublessons: newLesson.sublessons,
+          explanation: newLesson.explanation,
           sort_order: appState.lessons.length
         });
         if (error) throw new Error(error.message);
@@ -8125,6 +8896,16 @@
       document.getElementById("edit-lesson-label-input").value = l.label;
       document.getElementById("edit-lesson-time-input").value = l.meta || "Lekcia 3–4 min";
       document.getElementById("edit-lesson-status-select").value = l.status || "published";
+      const lessonExplanation = normalizeLessonExplanation(l.explanation, l.id);
+      document.getElementById("lesson-explanation-rule").value = lessonExplanation.rule;
+      for (let index = 0; index < 3; index += 1) {
+        const example = lessonExplanation.examples[index] || { de: "", sk: "" };
+        document.getElementById(`lesson-example-de-${index + 1}`).value = example.de;
+        document.getElementById(`lesson-example-sk-${index + 1}`).value = example.sk;
+      }
+      document.getElementById("lesson-explanation-vocabulary").value = lessonExplanation.vocabulary
+        .map((item) => `${item.de} — ${item.sk}`)
+        .join("\n");
 
       document.getElementById("editor-sublessons-pills").innerHTML = subs
         .map((s) => {
@@ -8182,6 +8963,11 @@
       const updatedLabel = newLabel || l.label;
       const updatedMeta = document.getElementById("edit-lesson-time-input").value.trim() || "Lekcia 3–4 min";
       const updatedStatus = document.getElementById("edit-lesson-status-select").value;
+      const explanation = normalizeLessonExplanation(l.explanation, l.id);
+      if (updatedStatus === "published" && !isLessonExplanationComplete(explanation)) {
+        showToast("admin-toast-editor", "Pred publikovaním doplň pravidlo, aspoň 2 príklady a kľúčové slovíčka.");
+        return;
+      }
       const lessonIndex = appState.lessons.findIndex((lesson) => lesson.id === l.id);
       try {
         const { error } = await sb.from("lessons").upsert({
@@ -8192,6 +8978,7 @@
           meta: updatedMeta,
           status: updatedStatus,
           sublessons: Array.isArray(l.sublessons) ? l.sublessons : ["Základy"],
+          explanation,
           sort_order: lessonIndex
         });
         if (error) throw new Error(error.message);
@@ -8203,6 +8990,57 @@
         showToast("admin-toast-editor", "Hlavička lekcie uložená.");
       } catch (error) {
         showToast("admin-toast-editor", `Hlavičku lekcie sa nepodarilo uložiť: ${error.message}`);
+      }
+    }
+
+    async function saveLessonExplanation() {
+      const lesson = appState.lessons.find((item) => item.id === appState.editingLessonId);
+      if (!lesson) return;
+      if (!sb) {
+        showToast("admin-toast-editor", "Vysvetlenie sa nepodarilo uložiť: Supabase nie je dostupné.");
+        return;
+      }
+      const rule = document.getElementById("lesson-explanation-rule").value.trim();
+      const examples = [];
+      let incompleteExample = false;
+      for (let index = 1; index <= 3; index += 1) {
+        const de = document.getElementById(`lesson-example-de-${index}`).value.trim();
+        const sk = document.getElementById(`lesson-example-sk-${index}`).value.trim();
+        if (de || sk) {
+          if (!de || !sk) incompleteExample = true;
+          else examples.push({ de, sk });
+        }
+      }
+      const vocabularyLines = document.getElementById("lesson-explanation-vocabulary").value
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter(Boolean);
+      const vocabulary = [];
+      let invalidVocabulary = false;
+      vocabularyLines.forEach((line) => {
+        const separatorIndex = Math.max(line.indexOf("—"), line.indexOf("|"));
+        if (separatorIndex < 1) {
+          invalidVocabulary = true;
+          return;
+        }
+        const de = line.slice(0, separatorIndex).trim();
+        const sk = line.slice(separatorIndex + 1).trim();
+        if (!de || !sk) invalidVocabulary = true;
+        else vocabulary.push({ de, sk });
+      });
+      const explanation = { rule, examples, vocabulary };
+      if (incompleteExample || invalidVocabulary || !isLessonExplanationComplete(explanation)) {
+        showToast("admin-toast-editor", "Vyplň pravidlo, 2–3 úplné príklady a aspoň jedno slovíčko v tvare nemčina — slovenčina.");
+        return;
+      }
+      try {
+        const { error } = await sb.from("lessons").update({ explanation }).eq("id", lesson.id);
+        if (error) throw new Error(error.message);
+        lesson.explanation = explanation;
+        renderLessonEditor();
+        showToast("admin-toast-editor", "Vysvetlenie lekcie bolo uložené.");
+      } catch (error) {
+        showToast("admin-toast-editor", `Vysvetlenie sa nepodarilo uložiť: ${error.message}`);
       }
     }
 
