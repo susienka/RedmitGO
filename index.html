@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="sk" data-theme="christmas" data-card-style="christmas">
+<html lang="sk" data-theme="green" data-card-style="classic" data-season="christmas">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -3583,7 +3583,14 @@
       color: var(--text);
     }
 
-    :root[data-theme="christmas"] {
+    :root[data-season="christmas"] {
+      --christmas-red: #A72D3C;
+      --christmas-burgundy: #711F31;
+      --christmas-gold: #C59A45;
+      --christmas-cream: #F6F2E8;
+    }
+
+    :root[data-theme="green"][data-season="christmas"] {
       color-scheme: light;
       --bg-outer: #11291F;
       --bg-app: #F6F2E8;
@@ -3612,19 +3619,19 @@
       --shadow-phone: 0 24px 60px rgba(8, 29, 20, 0.42);
     }
 
-    :root[data-theme="christmas"] body {
+    :root[data-season="christmas"] body {
       background:
         radial-gradient(circle at 12% 18%, rgba(255, 255, 255, 0.7) 0 1px, transparent 2px),
         radial-gradient(circle at 83% 72%, rgba(213, 180, 94, 0.22) 0 2px, transparent 3px),
         var(--bg-outer);
     }
 
-    :root[data-theme="christmas"] .phone-frame {
+    :root[data-season="christmas"] .phone-frame {
       background: var(--bg-app);
       border-color: var(--christmas-gold);
     }
 
-    :root[data-theme="christmas"] #screen-home {
+    :root[data-theme="green"][data-season="christmas"] #screen-home {
       background:
         radial-gradient(circle, rgba(255, 255, 255, 0.82) 1px, transparent 2px) 8px 12px / 64px 78px,
         radial-gradient(circle, rgba(197, 154, 69, 0.14) 1px, transparent 2px) 32px 38px / 92px 96px,
@@ -3632,141 +3639,135 @@
         linear-gradient(180deg, #F9F6EE 0%, var(--bg-app) 72%);
     }
 
-    :root[data-theme="christmas"] #screen-home .brand-wordmark {
+    :root[data-theme="green"][data-season="christmas"] #screen-home .brand-wordmark {
       color: var(--green-dark);
       text-shadow: 0 1px 0 rgba(197, 154, 69, 0.28);
     }
 
-    :root[data-theme="christmas"] #screen-home .counter-item {
+    :root[data-theme="green"][data-season="christmas"] #screen-home .counter-item {
       border-color: rgba(197, 154, 69, 0.32);
       background: var(--bg-card);
       box-shadow: 0 3px 10px rgba(17, 41, 31, 0.08);
     }
 
-    :root[data-theme="christmas"] #screen-home .home-intro,
-    :root[data-theme="christmas"] #screen-home .goal-card {
+    :root[data-theme="green"][data-season="christmas"] #screen-home .home-intro,
+    :root[data-theme="green"][data-season="christmas"] #screen-home .goal-card {
       border-color: rgba(197, 154, 69, 0.48);
       background: linear-gradient(145deg, var(--bg-card), var(--bg-warm));
       box-shadow: 0 8px 22px rgba(17, 41, 31, 0.08);
     }
 
-    :root[data-theme="christmas"] #screen-home .home-subname {
+    :root[data-theme="green"][data-season="christmas"] #screen-home .home-subname {
       color: var(--christmas-red);
     }
 
-    :root[data-theme="christmas"] #screen-home .home-flag-badge {
+    :root[data-theme="green"][data-season="christmas"] #screen-home .home-flag-badge {
       border-color: rgba(197, 154, 69, 0.6);
       background: linear-gradient(145deg, #FFFCF5, #F3E9C9);
     }
 
-    :root[data-theme="christmas"] #screen-home .menu-tile {
+    :root[data-theme="green"][data-season="christmas"] #screen-home .menu-tile {
       border-color: rgba(197, 154, 69, 0.4);
       background: linear-gradient(145deg, var(--bg-card), #F1EBDD);
       color: var(--text);
       box-shadow: 0 6px 14px rgba(17, 41, 31, 0.09);
     }
 
-    :root[data-theme="christmas"] #screen-home .menu-tile:hover {
+    :root[data-theme="green"][data-season="christmas"] #screen-home .menu-tile:hover {
       border-color: var(--christmas-gold);
       box-shadow: 0 10px 20px rgba(17, 41, 31, 0.14);
     }
 
-    :root[data-theme="christmas"] #screen-home .menu-tile-icon {
+    :root[data-theme="green"][data-season="christmas"] #screen-home .menu-tile-icon {
       background: var(--green-soft);
       color: var(--green-dark);
     }
 
-    :root[data-theme="christmas"] #screen-home .menu-tile:nth-child(2) .menu-tile-icon {
+    :root[data-theme="green"][data-season="christmas"] #screen-home .menu-tile:nth-child(2) .menu-tile-icon {
       background: #F5E3E5;
       color: var(--christmas-burgundy);
     }
 
-    :root[data-theme="christmas"] #screen-home .menu-tile:nth-child(3) .menu-tile-icon {
+    :root[data-theme="green"][data-season="christmas"] #screen-home .menu-tile:nth-child(3) .menu-tile-icon {
       background: var(--lime-soft);
       color: #604615;
     }
 
-    :root[data-theme="christmas"] #screen-home .goal-xp {
+    :root[data-theme="green"][data-season="christmas"] #screen-home .goal-xp {
       background: var(--lime-soft);
       color: #604615;
     }
 
-    :root[data-theme="christmas"] .bar-fill-green,
-    :root[data-theme="christmas"] .xp-progress-fill {
+    :root[data-theme="green"][data-season="christmas"] .bar-fill-green,
+    :root[data-theme="green"][data-season="christmas"] .xp-progress-fill {
       background: linear-gradient(90deg, var(--green), var(--christmas-gold));
     }
 
-    :root[data-theme="christmas"] .btn-green,
-    :root[data-theme="christmas"] .login-form .btn-green {
+    :root[data-theme="green"][data-season="christmas"] .btn-green,
+    :root[data-theme="green"][data-season="christmas"] .login-form .btn-green {
       background: var(--green);
       color: var(--button-text);
       box-shadow: 0 4px 0 var(--green-dark);
     }
 
-    :root[data-theme="christmas"] .btn-green:hover:not(:disabled) {
+    :root[data-theme="green"][data-season="christmas"] .btn-green:hover:not(:disabled) {
       background: #1D6848;
     }
 
-    :root[data-theme="christmas"] .btn-red,
-    :root[data-theme="christmas"] .danger-button {
+    :root[data-theme="green"][data-season="christmas"] .btn-red,
+    :root[data-theme="green"][data-season="christmas"] .danger-button {
       background: var(--christmas-burgundy);
       color: #FFFFFF;
     }
 
-    :root[data-theme="christmas"] .login-lime-hero {
+    :root[data-theme="green"][data-season="christmas"] .login-lime-hero {
       background: linear-gradient(135deg, #15573B 0%, #1D6848 62%, #8B2938 100%);
       border-color: rgba(197, 154, 69, 0.7);
       color: #FFFFFF;
       box-shadow: 0 12px 28px rgba(17, 41, 31, 0.18);
     }
 
-    :root[data-theme="christmas"] .login-lime-hero h2,
-    :root[data-theme="christmas"] .login-lime-hero p {
+    :root[data-theme="green"][data-season="christmas"] .login-lime-hero h2,
+    :root[data-theme="green"][data-season="christmas"] .login-lime-hero p {
       color: #FFFFFF;
     }
 
-    :root[data-theme="christmas"] .free-plan-callout {
+    :root[data-theme="green"][data-season="christmas"] .free-plan-callout {
       border-color: rgba(197, 154, 69, 0.4);
       background: linear-gradient(120deg, #F5EBDD, #FFFCF5);
     }
 
-    :root[data-theme="christmas"] .choice-card.selected,
-    :root[data-theme="christmas"] .question-type-card.selected {
+    :root[data-theme="green"][data-season="christmas"] .choice-card.selected,
+    :root[data-theme="green"][data-season="christmas"] .question-type-card.selected {
       border-color: var(--christmas-gold);
       background: var(--green-soft);
       color: var(--text);
       box-shadow: 0 0 0 2px rgba(197, 154, 69, 0.24);
     }
 
-    :root[data-theme="christmas"] .choice-card.selected .choice-num {
+    :root[data-theme="green"][data-season="christmas"] .choice-card.selected .choice-num {
       background: var(--christmas-red);
       color: #FFFFFF;
     }
 
-    :root[data-theme="christmas"] .bottom-nav {
+    :root[data-theme="green"][data-season="christmas"] .bottom-nav {
       border-top-color: var(--border);
       background: #F8F4EA;
       box-shadow: 0 -6px 18px rgba(17, 41, 31, 0.06);
     }
 
-    :root[data-theme="christmas"] .b-nav-btn.active {
+    :root[data-theme="green"][data-season="christmas"] .b-nav-btn.active {
       color: var(--green-dark);
     }
 
-    :root[data-theme="christmas"] .b-nav-btn.active .b-nav-icon-wrap {
+    :root[data-theme="green"][data-season="christmas"] .b-nav-btn.active .b-nav-icon-wrap {
       background: var(--lime-soft);
       color: #604615;
     }
 
-    :root[data-theme="christmas"] :is(button, a, input, select, textarea):focus-visible {
+    :root[data-theme="green"][data-season="christmas"] :is(button, a, input, select, textarea):focus-visible {
       outline: 3px solid var(--christmas-gold);
       outline-offset: 3px;
-    }
-
-    :root[data-theme="christmas"] .rewards-panel > div:nth-child(2),
-    :root[data-theme="christmas"] .rewards-panel > div:nth-child(3),
-    :root[data-theme="christmas"] .rewards-panel > .appearance-customizer {
-      display: none !important;
     }
 
     @keyframes christmas-screen-snow {
@@ -3781,7 +3782,7 @@
       50% { opacity: 0.62; }
     }
 
-    :root[data-theme="christmas"] .screen:not(#screen-home):not(#screen-login) {
+    :root[data-season="christmas"] .screen:not(#screen-home):not(#screen-login) {
       background-color: var(--bg-app);
       background-image:
         radial-gradient(circle, rgba(255, 255, 255, 0.82) 1px, transparent 2px),
@@ -3790,7 +3791,7 @@
       animation: christmas-screen-snow 18s linear infinite;
     }
 
-    :root[data-theme="christmas"] #screen-login {
+    :root[data-season="christmas"] #screen-login {
       background:
         radial-gradient(circle, rgba(255, 255, 255, 0.8) 1px, transparent 2px) 0 0 / 82px 108px,
         radial-gradient(circle, rgba(197, 154, 69, 0.14) 1px, transparent 2px) 34px 42px / 126px 148px,
@@ -3799,16 +3800,16 @@
       animation: christmas-screen-snow 18s linear infinite;
     }
 
-    :root[data-theme="christmas"] #screen-home {
+    :root[data-season="christmas"] #screen-home {
       animation: christmas-home-snow 18s linear infinite;
     }
 
-    :root[data-theme="christmas"] #screen-home .top-status-bar {
+    :root[data-season="christmas"] #screen-home .top-status-bar {
       position: relative;
       padding-top: 13px;
     }
 
-    :root[data-theme="christmas"] #screen-home .top-status-bar::before {
+    :root[data-season="christmas"] #screen-home .top-status-bar::before {
       position: absolute;
       top: 0;
       left: 8px;
@@ -3820,7 +3821,7 @@
       pointer-events: none;
     }
 
-    :root[data-theme="christmas"] #screen-home .top-status-bar::after {
+    :root[data-season="christmas"] #screen-home .top-status-bar::after {
       position: absolute;
       top: 3px;
       left: 14px;
@@ -3837,27 +3838,27 @@
       pointer-events: none;
     }
 
-    :root[data-theme="christmas"] #screen-home .top-status-bar > * {
+    :root[data-season="christmas"] #screen-home .top-status-bar > * {
       position: relative;
       z-index: 1;
     }
 
-    :root[data-theme="christmas"] #screen-home .home-intro {
+    :root[data-theme="green"][data-season="christmas"] #screen-home .home-intro {
       border-color: var(--christmas-gold);
       background: linear-gradient(118deg, #15573B 0%, #1D6848 57%, #8B2938 100%);
       color: #FFFFFF;
       box-shadow: 0 10px 24px rgba(17, 41, 31, 0.18);
     }
 
-    :root[data-theme="christmas"] #screen-home .home-subname {
+    :root[data-theme="green"][data-season="christmas"] #screen-home .home-subname {
       color: #F2D98F;
     }
 
-    :root[data-theme="christmas"] #screen-home .home-headline {
+    :root[data-theme="green"][data-season="christmas"] #screen-home .home-headline {
       color: #FFFFFF;
     }
 
-    :root[data-theme="christmas"] #screen-home .home-santa-scene {
+    :root[data-season="christmas"] #screen-home .home-santa-scene {
       position: relative;
       display: grid;
       flex: 0 0 98px;
@@ -3866,14 +3867,14 @@
       place-items: center;
     }
 
-    :root[data-theme="christmas"] #screen-home .home-santa-art {
+    :root[data-season="christmas"] #screen-home .home-santa-art {
       display: block;
       width: 88px;
       height: 88px;
       filter: drop-shadow(0 5px 8px rgba(10, 40, 27, 0.22));
     }
 
-    :root[data-theme="christmas"] #screen-home .home-santa-scene .home-flag-badge {
+    :root[data-season="christmas"] #screen-home .home-santa-scene .home-flag-badge {
       position: absolute;
       right: -3px;
       bottom: -2px;
@@ -3888,82 +3889,82 @@
       box-shadow: 0 4px 10px rgba(17, 41, 31, 0.18);
     }
 
-    :root[data-theme="christmas"] #screen-home .home-santa-scene .de-flag-lg {
+    :root[data-season="christmas"] #screen-home .home-santa-scene .de-flag-lg {
       width: 28px;
       height: 19px;
       box-shadow: 0 2px 5px rgba(17, 41, 31, 0.18);
     }
 
-    :root[data-theme="christmas"] #screen-home .menu-tile {
+    :root[data-theme="green"][data-season="christmas"] #screen-home .menu-tile {
       border-top: 3px solid var(--green);
     }
 
-    :root[data-theme="christmas"] #screen-home .menu-tile:nth-child(2) {
+    :root[data-theme="green"][data-season="christmas"] #screen-home .menu-tile:nth-child(2) {
       border-top-color: var(--christmas-red);
     }
 
-    :root[data-theme="christmas"] #screen-home .menu-tile:nth-child(3) {
+    :root[data-theme="green"][data-season="christmas"] #screen-home .menu-tile:nth-child(3) {
       border-top-color: var(--christmas-gold);
     }
 
-    :root[data-theme="christmas"] #screen-home .goal-card {
+    :root[data-theme="green"][data-season="christmas"] #screen-home .goal-card {
       border-top: 3px solid var(--christmas-red);
     }
 
-    :root[data-theme="christmas"] #screen-home .goal-xp {
+    :root[data-theme="green"][data-season="christmas"] #screen-home .goal-xp {
       background: var(--christmas-burgundy);
       color: #FFFFFF;
     }
 
     @media (max-width: 380px) {
-      :root[data-theme="christmas"] #screen-home .home-intro {
+      :root[data-season="christmas"] #screen-home .home-intro {
         gap: 8px;
         padding: 14px;
       }
 
-      :root[data-theme="christmas"] #screen-home .home-santa-scene {
+      :root[data-season="christmas"] #screen-home .home-santa-scene {
         flex-basis: 80px;
         width: 80px;
       }
 
-      :root[data-theme="christmas"] #screen-home .home-santa-art {
+      :root[data-season="christmas"] #screen-home .home-santa-art {
         width: 76px;
         height: 76px;
       }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      :root[data-theme="christmas"] .screen,
-      :root[data-theme="christmas"] #screen-home .top-status-bar::after {
+      :root[data-season="christmas"] .screen,
+      :root[data-season="christmas"] #screen-home .top-status-bar::after {
         animation: none;
       }
     }
 
-    :root[data-theme="christmas"] #screen-login .login-brand {
+    :root[data-theme="green"][data-season="christmas"] #screen-login .login-brand {
       padding-bottom: 12px;
       border-bottom: 1px solid rgba(197, 154, 69, 0.48);
     }
 
-    :root[data-theme="christmas"] #screen-login .login-brand-mark {
+    :root[data-theme="green"][data-season="christmas"] #screen-login .login-brand-mark {
       border: 2px solid var(--christmas-gold);
       box-shadow: 0 7px 16px rgba(17, 41, 31, 0.2);
     }
 
-    :root[data-theme="christmas"] #screen-login .login-brand-head {
+    :root[data-theme="green"][data-season="christmas"] #screen-login .login-brand-head {
       color: var(--green-dark);
     }
 
-    :root[data-theme="christmas"] #screen-login .login-brand-sub {
+    :root[data-theme="green"][data-season="christmas"] #screen-login .login-brand-sub {
       color: var(--christmas-burgundy);
     }
 
-    :root[data-theme="christmas"] #screen-login .login-lime-hero {
+    :root[data-theme="green"][data-season="christmas"] #screen-login .login-lime-hero {
       border: 1px solid var(--christmas-gold);
       background: linear-gradient(125deg, #A72D3C 0%, #7D2634 44%, #15573B 100%);
       box-shadow: 0 12px 28px rgba(92, 26, 40, 0.2);
     }
 
-    :root[data-theme="christmas"] #screen-login .login-lime-hero::before {
+    :root[data-theme="green"][data-season="christmas"] #screen-login .login-lime-hero::before {
       position: absolute;
       inset: 0;
       background:
@@ -3974,47 +3975,47 @@
       pointer-events: none;
     }
 
-    :root[data-theme="christmas"] #screen-login .login-lime-hero::after {
+    :root[data-theme="green"][data-season="christmas"] #screen-login .login-lime-hero::after {
       border-color: rgba(255, 255, 255, 0.2);
     }
 
-    :root[data-theme="christmas"] #screen-login .login-panel {
+    :root[data-theme="green"][data-season="christmas"] #screen-login .login-panel {
       border: 1px solid rgba(197, 154, 69, 0.48);
       border-top: 4px solid var(--christmas-red);
       background: var(--bg-card);
       box-shadow: 0 12px 30px rgba(17, 41, 31, 0.09);
     }
 
-    :root[data-theme="christmas"] #screen-login .login-panel-title {
+    :root[data-theme="green"][data-season="christmas"] #screen-login .login-panel-title {
       color: var(--green-dark);
     }
 
-    :root[data-theme="christmas"] #screen-login .auth-mode-tabs {
+    :root[data-theme="green"][data-season="christmas"] #screen-login .auth-mode-tabs {
       border: 1px solid rgba(197, 154, 69, 0.45);
       background: #EEE7D7;
     }
 
-    :root[data-theme="christmas"] #screen-login .auth-mode-tab.active {
+    :root[data-theme="green"][data-season="christmas"] #screen-login .auth-mode-tab.active {
       background: var(--christmas-burgundy);
       color: #FFFFFF;
       box-shadow: 0 3px 8px rgba(92, 26, 40, 0.2);
     }
 
-    :root[data-theme="christmas"] #screen-login .auth-text-button {
+    :root[data-theme="green"][data-season="christmas"] #screen-login .auth-text-button {
       color: var(--christmas-burgundy);
     }
 
-    :root[data-theme="christmas"] #screen-login .input-box:focus {
+    :root[data-theme="green"][data-season="christmas"] #screen-login .input-box:focus {
       border-color: var(--christmas-gold);
       box-shadow: 0 0 0 4px rgba(197, 154, 69, 0.2);
     }
 
-    :root[data-theme="christmas"] #screen-login input[type="checkbox"],
-    :root[data-theme="christmas"] #screen-login input[type="radio"] {
+    :root[data-theme="green"][data-season="christmas"] #screen-login input[type="checkbox"],
+    :root[data-theme="green"][data-season="christmas"] #screen-login input[type="radio"] {
       accent-color: var(--christmas-red);
     }
 
-    :root[data-theme="christmas"] #screen-profile {
+    :root[data-theme="green"][data-season="christmas"] #screen-profile {
       background:
         radial-gradient(circle, rgba(255, 255, 255, 0.76) 1px, transparent 2px) 0 0 / 82px 108px,
         radial-gradient(circle, rgba(197, 154, 69, 0.12) 1px, transparent 2px) 34px 42px / 126px 148px,
@@ -4022,11 +4023,11 @@
       animation: christmas-screen-snow 18s linear infinite;
     }
 
-    :root[data-theme="christmas"] #screen-profile .screen-title-sm {
+    :root[data-theme="green"][data-season="christmas"] #screen-profile .screen-title-sm {
       color: var(--christmas-burgundy);
     }
 
-    :root[data-theme="christmas"] #screen-profile .screen-title-sm::after {
+    :root[data-theme="green"][data-season="christmas"] #screen-profile .screen-title-sm::after {
       display: block;
       width: 58px;
       height: 3px;
@@ -4036,12 +4037,12 @@
       content: "";
     }
 
-    :root[data-theme="christmas"] #screen-profile .profile-name-green {
+    :root[data-theme="green"][data-season="christmas"] #screen-profile .profile-name-green {
       color: var(--green);
       text-shadow: 0 1px 0 rgba(197, 154, 69, 0.22);
     }
 
-    :root[data-theme="christmas"] #screen-profile .profile-lime-card {
+    :root[data-theme="green"][data-season="christmas"] #screen-profile .profile-lime-card {
       position: relative;
       flex-shrink: 0;
       overflow: hidden;
@@ -4051,12 +4052,12 @@
       color: #FFFFFF;
     }
 
-    :root[data-theme="christmas"] #screen-profile .profile-lime-card > * {
+    :root[data-theme="green"][data-season="christmas"] #screen-profile .profile-lime-card > * {
       position: relative;
       z-index: 1;
     }
 
-    :root[data-theme="christmas"] #screen-profile .profile-lime-card::after {
+    :root[data-theme="green"][data-season="christmas"] #screen-profile .profile-lime-card::after {
       position: absolute;
       top: -34px;
       right: -24px;
@@ -4068,86 +4069,170 @@
       pointer-events: none;
     }
 
-    :root[data-theme="christmas"] #screen-profile .profile-lime-tag {
+    :root[data-theme="green"][data-season="christmas"] #screen-profile .profile-lime-tag {
       color: #F2D98F;
     }
 
-    :root[data-theme="christmas"] #screen-profile .profile-lime-title,
-    :root[data-theme="christmas"] #screen-profile .profile-lime-sub {
+    :root[data-theme="green"][data-season="christmas"] #screen-profile .profile-lime-title,
+    :root[data-theme="green"][data-season="christmas"] #screen-profile .profile-lime-sub {
       color: #FFFFFF;
     }
 
-    :root[data-theme="christmas"] #screen-profile .xp-level-card,
-    :root[data-theme="christmas"] #screen-profile .rewards-panel {
+    :root[data-theme="green"][data-season="christmas"] #screen-profile .xp-level-card,
+    :root[data-theme="green"][data-season="christmas"] #screen-profile .rewards-panel {
       border-color: rgba(197, 154, 69, 0.46);
       background: linear-gradient(145deg, var(--bg-card), #F0E9DA);
       box-shadow: 0 8px 20px rgba(17, 41, 31, 0.08);
     }
 
-    :root[data-theme="christmas"] #screen-profile .xp-level-name,
-    :root[data-theme="christmas"] #screen-profile .rewards-panel h3 {
+    :root[data-theme="green"][data-season="christmas"] #screen-profile .xp-level-name,
+    :root[data-theme="green"][data-season="christmas"] #screen-profile .rewards-panel h3 {
       color: var(--christmas-burgundy);
     }
 
-    :root[data-theme="christmas"] #screen-profile .level-pill {
+    :root[data-theme="green"][data-season="christmas"] #screen-profile .level-pill {
       border: 1px solid var(--christmas-gold);
       background: var(--christmas-burgundy);
       color: #FFFFFF;
     }
 
-    :root[data-theme="christmas"] #screen-profile .xp-progress-track {
+    :root[data-theme="green"][data-season="christmas"] #screen-profile .xp-progress-track {
       background: #E5DDCE;
     }
 
-    :root[data-theme="christmas"] #screen-profile .xp-progress-fill {
+    :root[data-theme="green"][data-season="christmas"] #screen-profile .xp-progress-fill {
       background: linear-gradient(90deg, var(--green), var(--christmas-gold));
     }
 
-    :root[data-theme="christmas"] #screen-profile .level-reward-card {
+    :root[data-theme="green"][data-season="christmas"] #screen-profile .level-reward-card {
       border-color: var(--christmas-gold);
       background: linear-gradient(125deg, #A72D3C 0%, #7D2634 48%, #15573B 100%);
       color: #FFFFFF;
       box-shadow: 0 10px 22px rgba(92, 26, 40, 0.15);
     }
 
-    :root[data-theme="christmas"] #screen-profile .level-reward-card h4,
-    :root[data-theme="christmas"] #screen-profile .level-reward-card p {
+    :root[data-theme="green"][data-season="christmas"] #screen-profile .level-reward-card h4,
+    :root[data-theme="green"][data-season="christmas"] #screen-profile .level-reward-card p {
       color: #FFFFFF;
     }
 
-    :root[data-theme="christmas"] #screen-profile .info-white-card,
-    :root[data-theme="christmas"] #screen-profile .muted-note-card {
+    :root[data-theme="green"][data-season="christmas"] #screen-profile .info-white-card,
+    :root[data-theme="green"][data-season="christmas"] #screen-profile .muted-note-card {
       border: 1px solid rgba(197, 154, 69, 0.42);
       border-left: 4px solid var(--christmas-red);
       background: var(--bg-card);
       box-shadow: 0 6px 16px rgba(17, 41, 31, 0.06);
     }
 
-    :root[data-theme="christmas"] #screen-profile .info-white-card h4,
-    :root[data-theme="christmas"] #screen-profile .muted-note-card h4 {
+    :root[data-theme="green"][data-season="christmas"] #screen-profile .info-white-card h4,
+    :root[data-theme="green"][data-season="christmas"] #screen-profile .muted-note-card h4 {
       color: var(--christmas-burgundy);
     }
 
-    :root[data-theme="christmas"] #screen-profile .teacher-link {
+    :root[data-theme="green"][data-season="christmas"] #screen-profile .teacher-link {
       color: var(--green);
     }
 
-    :root[data-theme="christmas"] #screen-profile .btn-soft {
+    :root[data-theme="green"][data-season="christmas"] #screen-profile .btn-soft {
       border: 1px solid var(--christmas-gold);
       background: var(--lime-soft);
       color: var(--green-dark);
     }
 
-    :root[data-theme="christmas"] #screen-profile .btn-logout {
+    :root[data-theme="green"][data-season="christmas"] #screen-profile .btn-logout {
       border: 1px solid var(--christmas-burgundy);
       background: var(--christmas-burgundy);
       color: #FFFFFF;
     }
 
     @media (prefers-reduced-motion: reduce) {
-      :root[data-theme="christmas"] #screen-profile {
+      :root[data-theme="green"][data-season="christmas"] #screen-profile {
         animation: none;
       }
+    }
+
+    :root[data-theme="dark"][data-season="christmas"] #screen-home {
+      background:
+        radial-gradient(circle, rgba(255, 255, 255, 0.14) 1px, transparent 2px) 8px 12px / 64px 78px,
+        radial-gradient(circle, rgba(197, 154, 69, 0.12) 1px, transparent 2px) 32px 38px / 92px 96px,
+        radial-gradient(ellipse at 92% 4%, rgba(197, 154, 69, 0.1), transparent 32%),
+        var(--bg-app);
+    }
+
+    :root[data-theme="dark"][data-season="christmas"] #screen-home .top-status-bar::before {
+      border-bottom-color: rgba(91, 151, 111, 0.92);
+    }
+
+    :root[data-season="christmas"][data-card-style="aurora"] :is(
+      .xp-level-card,
+      .level-reward-card,
+      .rewards-panel,
+      .reward-item,
+      .choice-card,
+      .word-tile,
+      .ex-prompt-card,
+      .info-white-card,
+      .muted-note-card,
+      .v-card,
+      .week-bars-card,
+      .milestone-card,
+      .step-task-card,
+      .mission-card,
+      .admin-card,
+      .bulk-question-panel,
+      .bulk-question-row,
+      .question-type-card,
+      .question-option-row,
+      .question-preview-card,
+      .lesson-explanation-rule,
+      .lesson-example-item,
+      .lesson-vocabulary-item,
+      .profile-lime-card,
+      .goal-card,
+      #screen-home .home-intro,
+      #screen-home .menu-tile
+    ) {
+      background: linear-gradient(140deg, var(--aurora-start), var(--aurora-end));
+      border-color: color-mix(in srgb, var(--aurora-glow) 42%, var(--border));
+      color: var(--aurora-text);
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--aurora-glow) 18%, transparent),
+        0 7px 20px color-mix(in srgb, var(--aurora-glow) 18%, transparent);
+    }
+
+    :root[data-season="christmas"][data-card-style="aurora"] :is(
+      .choice-card.selected,
+      .question-type-card.selected
+    ) {
+      background: linear-gradient(140deg, var(--aurora-end), var(--aurora-start));
+      border-color: var(--aurora-glow);
+    }
+
+    :root[data-season="christmas"][data-card-style="aurora"] :is(
+      .profile-lime-title,
+      .profile-lime-tag,
+      .profile-lime-sub,
+      .xp-level-name,
+      .xp-level-meta,
+      .xp-level-next-meta,
+      .reward-item-title,
+      .reward-item-meta,
+      .reward-status,
+      .goal-xp,
+      .level-reward-card h4,
+      .level-reward-card p,
+      .lesson-example-item strong,
+      .lesson-vocabulary-item strong,
+      .question-preview-eyebrow,
+      #screen-home .home-headline,
+      #screen-home .home-subname
+    ) {
+      color: var(--aurora-text);
+    }
+
+    :root[data-season="christmas"][data-card-style="aurora"] #screen-home .home-flag-badge {
+      border-color: var(--aurora-glow);
+      background: linear-gradient(140deg, var(--aurora-start), var(--aurora-end));
+      box-shadow: 0 0 14px color-mix(in srgb, var(--aurora-glow) 22%, transparent);
     }
   </style>
 </head>
@@ -6603,7 +6688,7 @@
       container.innerHTML = `
         <section class="rewards-panel" aria-labelledby="${containerId}-title">
           <div>
-            <h3 id="${containerId}-title">Moje odmeny</h3>
+            <h3 id="${containerId}-title">Moje odmeny a štýl</h3>
             <div class="reward-item-meta">Level ${level} · ${appState.unlockedRewards.length} odomknutých odmien</div>
           </div>
           <div>
@@ -6639,8 +6724,49 @@
         "--primary-text", "--accent-text", "--aurora-start", "--aurora-end", "--aurora-glow",
         "--aurora-text", "--aurora-glow-text"
       ].forEach((property) => root.style.removeProperty(property));
-      root.dataset.theme = "christmas";
-      root.dataset.cardStyle = "christmas";
+      const theme = APP_THEMES.find((item) => item.id === appState.selectedTheme);
+      if (!theme || (theme.rewardId && !hasUnlockedReward(theme.rewardId))) {
+        appState.selectedTheme = "green";
+      }
+      if (appState.selectedCardStyle === "aurora" && !hasUnlockedReward("card-style-aurora")) {
+        appState.selectedCardStyle = "classic";
+      }
+      root.dataset.theme = appState.selectedTheme;
+      root.dataset.cardStyle = appState.selectedCardStyle;
+      root.dataset.season = "christmas";
+      if (hasUnlockedReward("custom-app-colors") && appState.customAppColors.enabled) {
+        const colors = normalizeCustomAppColors(appState.customAppColors);
+        root.style.setProperty("--bg-outer", mixHexColors(colors.background, colors.text, 0.2));
+        root.style.setProperty("--bg-app", colors.background);
+        root.style.setProperty("--bg-card", colors.card);
+        root.style.setProperty("--bg-warm", mixHexColors(colors.background, colors.card, 0.5));
+        root.style.setProperty("--green", colors.primary);
+        root.style.setProperty("--green-dark", colors.primary);
+        root.style.setProperty("--green-soft", mixHexColors(colors.card, colors.primary, 0.14));
+        root.style.setProperty("--lime", colors.accent);
+        root.style.setProperty("--lime-soft", mixHexColors(colors.card, colors.accent, 0.28));
+        root.style.setProperty("--text", colors.text);
+        root.style.setProperty("--muted", mixHexColors(colors.text, colors.background, 0.48));
+        root.style.setProperty("--border", mixHexColors(colors.background, colors.text, 0.2));
+        root.style.setProperty("--button-bg", colors.button);
+        root.style.setProperty("--button-text", getReadableTextColor(colors.button));
+        root.style.setProperty("--primary-text", getReadableTextColor(colors.primary));
+        root.style.setProperty("--accent-text", getReadableTextColor(colors.accent));
+      }
+      if (appState.selectedCardStyle === "aurora") {
+        const colors = hasUnlockedReward("aurora-colors")
+          ? normalizeAuroraColors(appState.auroraColors)
+          : DEFAULT_AURORA_COLORS;
+        const cardBackground = normalizeHexColor(getComputedStyle(root).getPropertyValue("--bg-card").trim(), "#FFFFFF");
+        const cardBlend = root.dataset.theme === "dark" ? 0.88 : 0.42;
+        const auroraStart = mixHexColors(colors.start, cardBackground, cardBlend);
+        const auroraEnd = mixHexColors(colors.end, cardBackground, cardBlend);
+        root.style.setProperty("--aurora-start", auroraStart);
+        root.style.setProperty("--aurora-end", auroraEnd);
+        root.style.setProperty("--aurora-glow", colors.glow);
+        root.style.setProperty("--aurora-text", getReadableTextColor(mixHexColors(auroraStart, auroraEnd, 0.5)));
+        root.style.setProperty("--aurora-glow-text", getReadableTextColor(colors.glow));
+      }
     }
 
     function mixHexColors(first, second, ratio) {
