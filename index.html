@@ -3485,6 +3485,103 @@
       background: linear-gradient(140deg, var(--aurora-start), var(--aurora-end));
       box-shadow: 0 0 18px color-mix(in srgb, var(--aurora-glow) 35%, transparent);
     }
+
+    :root[data-theme="dark"][data-card-style="aurora"] {
+      color-scheme: dark;
+    }
+
+    :root[data-theme="dark"][data-card-style="aurora"] :is(
+      .xp-level-card,
+      .level-reward-card,
+      .rewards-panel,
+      .reward-item,
+      .choice-card,
+      .word-tile,
+      .ex-prompt-card,
+      .info-white-card,
+      .muted-note-card,
+      .v-card,
+      .week-bars-card,
+      .milestone-card,
+      .step-task-card,
+      .mission-card,
+      .admin-card,
+      .bulk-question-panel,
+      .bulk-question-row,
+      .question-type-card,
+      .question-option-row,
+      .question-preview-card,
+      .lesson-explanation-rule,
+      .lesson-example-item,
+      .lesson-vocabulary-item,
+      .profile-lime-card,
+      .goal-card,
+      #screen-home .home-intro,
+      #screen-home .menu-tile
+    ) {
+      background: linear-gradient(140deg, var(--aurora-start), var(--aurora-end));
+      border-color: color-mix(in srgb, var(--aurora-glow) 28%, var(--border));
+      color: var(--text);
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--aurora-glow) 8%, transparent),
+        0 7px 18px rgba(0, 0, 0, 0.2);
+    }
+
+    :root[data-theme="dark"][data-card-style="aurora"] :is(
+      .choice-card.selected,
+      .question-type-card.selected
+    ) {
+      background: linear-gradient(140deg, var(--aurora-end), var(--aurora-start));
+    }
+
+    :root[data-theme="dark"][data-card-style="aurora"] :is(
+      .profile-lime-title,
+      .profile-lime-tag,
+      .profile-lime-sub,
+      .xp-level-name,
+      .reward-item-title,
+      .reward-status,
+      .level-reward-card h4,
+      .level-reward-card p,
+      .lesson-example-item strong,
+      .lesson-vocabulary-item strong,
+      #screen-home .home-headline
+    ) {
+      color: var(--text);
+    }
+
+    :root[data-theme="dark"][data-card-style="aurora"] :is(
+      .xp-level-meta,
+      .xp-level-next-meta,
+      .reward-item-meta
+    ) {
+      color: var(--muted);
+    }
+
+    :root[data-theme="dark"][data-card-style="aurora"] #screen-home {
+      background:
+        radial-gradient(ellipse at 92% 4%, rgba(212, 243, 122, 0.08), transparent 30%),
+        var(--bg-app);
+    }
+
+    :root[data-theme="dark"][data-card-style="aurora"] #screen-home .home-subname {
+      color: var(--lime);
+    }
+
+    :root[data-theme="dark"][data-card-style="aurora"] #screen-home .goal-xp {
+      background: var(--lime-soft);
+      color: var(--green-dark);
+    }
+
+    :root[data-theme="dark"][data-card-style="aurora"] #screen-home .home-flag-badge {
+      border-color: color-mix(in srgb, var(--aurora-glow) 28%, var(--border));
+      background: linear-gradient(140deg, var(--aurora-start), var(--aurora-end));
+      box-shadow: 0 0 14px color-mix(in srgb, var(--aurora-glow) 8%, transparent);
+    }
+
+    :root[data-theme="dark"][data-card-style="aurora"] .reward-select-btn[aria-pressed="true"] {
+      background: color-mix(in srgb, var(--aurora-glow) 24%, var(--bg-card));
+      color: var(--text);
+    }
   </style>
 </head>
 <body>
@@ -4528,7 +4625,7 @@
         <p>Dosiahol si Level 20. Tvoja odmena je <strong>30-minútová online hodina nemčiny zadarmo</strong> s Katarínou Pischel.</p>
         <p id="level-reward-confirmation-status" class="reward-status" style="margin:0 auto 12px;">Odmena odomknutá</p>
         <a id="level-reward-claim-link" class="btn-green" href="#" style="display:block; text-align:center; text-decoration:none;" onclick="claimLevelReward(event)">Uplatniť odmenu &rarr;</a>
-        <p class="paywall-teacher-note">Napíš na <strong>katarina.pischel@redmit.sk</strong> a dohodnite si termín.</p>
+        <p class="paywall-teacher-note">Napíš na <strong>info@redmit.eu</strong> a dohodnite si termín.</p>
       </section>
     </div>
 
@@ -5990,8 +6087,9 @@
           ? normalizeAuroraColors(appState.auroraColors)
           : DEFAULT_AURORA_COLORS;
         const cardBackground = normalizeHexColor(getComputedStyle(root).getPropertyValue("--bg-card").trim(), "#FFFFFF");
-        const auroraStart = mixHexColors(colors.start, cardBackground, 0.42);
-        const auroraEnd = mixHexColors(colors.end, cardBackground, 0.42);
+        const cardBlend = root.dataset.theme === "dark" ? 0.88 : 0.42;
+        const auroraStart = mixHexColors(colors.start, cardBackground, cardBlend);
+        const auroraEnd = mixHexColors(colors.end, cardBackground, cardBlend);
         root.style.setProperty("--aurora-start", auroraStart);
         root.style.setProperty("--aurora-end", auroraEnd);
         root.style.setProperty("--aurora-glow", colors.glow);
@@ -6231,7 +6329,7 @@
       }
       renderLevel20ModalStatus();
       renderAllRewardsPanels();
-      window.location.href = "mailto:katarina.pischel@redmit.sk?subject=30-min%C5%BAtov%C3%A1%20hodina%20nem%C4%8Diny%20zadarmo%20%E2%80%93%20Level%2020";
+      window.location.href = "mailto:info@redmit.eu?subject=30-min%C5%BAtov%C3%A1%20hodina%20nem%C4%8Diny%20zadarmo%20%E2%80%93%20Level%2020";
     }
 
     function addXpToProgress(pts) {
