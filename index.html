@@ -29,6 +29,14 @@
       --danger-bg: #FDECEA;
       --ok: #265C2B;
       --ok-bg: #E6F4E7;
+      --button-bg: var(--green);
+      --button-text: #FFFFFF;
+      --primary-text: #FFFFFF;
+      --accent-text: #3E4A20;
+      --aurora-start: #F7B5E5;
+      --aurora-end: #C6B4FF;
+      --aurora-glow: #ED61CC;
+      --aurora-text: #2D1530;
       --shadow-phone: 0 24px 60px rgba(0, 0, 0, 0.45);
     }
 
@@ -45,8 +53,14 @@
       --text: #F1F4ED;
       --muted: #B7C0B5;
       --border: #3B473E;
+      --danger: #FF9388;
+      --danger-bg: #482723;
       --ok: #A8D98A;
       --ok-bg: #26392A;
+      --button-bg: #9BCB7A;
+      --button-text: #152018;
+      --primary-text: #152018;
+      --accent-text: #192415;
     }
 
     :root[data-theme="cafe"] {
@@ -79,13 +93,6 @@
       --border: #D1E0E9;
       --ok: #28644E;
       --ok-bg: #E2F2EA;
-    }
-
-    :root[data-card-style="aurora"] .xp-level-card,
-    :root[data-card-style="aurora"] .level-reward-card,
-    :root[data-card-style="aurora"] .rewards-panel {
-      border-color: var(--green);
-      box-shadow: 0 10px 24px rgba(54, 104, 58, 0.14);
     }
 
     * {
@@ -161,7 +168,7 @@
       padding: 20px;
       border: 1px solid rgba(54, 104, 58, 0.12);
       border-radius: 20px;
-      background: linear-gradient(145deg, #F7F9F0, #EEF3DF);
+      background: linear-gradient(145deg, var(--bg-card), var(--bg-warm));
       color: var(--text);
     }
 
@@ -242,7 +249,7 @@
       place-items: center;
       border-radius: 9px;
       background: var(--green);
-      color: #FFFFFF;
+      color: var(--primary-text);
       font-size: 10px;
       font-weight: 900;
       letter-spacing: -0.05em;
@@ -321,7 +328,7 @@
 
     .chapter-banner {
       background: var(--green);
-      color: #FFFFFF;
+      color: var(--primary-text);
       border-radius: 14px;
       padding: 11px 14px;
       display: flex;
@@ -380,7 +387,7 @@
     .chap-chip.active {
       background: var(--green);
       border-color: var(--green);
-      color: #FFFFFF;
+      color: var(--primary-text);
     }
 
     .locked-track-note {
@@ -426,8 +433,8 @@
 
     .btn-green {
       width: 100%;
-      background: var(--green);
-      color: #FFFFFF;
+      background: var(--button-bg);
+      color: var(--button-text);
       border: none;
       border-radius: 14px;
       padding: 14px 18px;
@@ -442,7 +449,7 @@
     }
 
     .btn-green:hover:not(:disabled) {
-      background: var(--green-dark);
+      background: color-mix(in srgb, var(--button-bg) 86%, #000000);
     }
 
     .btn-green:active:not(:disabled) {
@@ -539,8 +546,8 @@
     }
 
     .menu-tile {
-      background: var(--green);
-      color: #FFFFFF;
+      background: var(--button-bg);
+      color: var(--button-text);
       border: none;
       border-radius: 16px;
       padding: 20px 14px;
@@ -590,7 +597,7 @@
     .bar-track {
       width: 100%;
       height: 8px;
-      background: #E2E5DC;
+      background: var(--bg-warm);
       border-radius: 999px;
       overflow: hidden;
     }
@@ -628,7 +635,7 @@
       width: 25px;
       height: 17px;
       border-radius: 4px;
-      box-shadow: 0 2px 6px rgba(20, 23, 20, 0.15), 0 0 0 2px #FFFFFF;
+      box-shadow: 0 2px 6px rgba(20, 23, 20, 0.15), 0 0 0 2px var(--bg-card);
     }
 
     #screen-home .top-counters {
@@ -644,7 +651,7 @@
       padding: 0 7px;
       border: 1px solid rgba(54, 104, 58, 0.1);
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.86);
+      background: var(--bg-card);
       box-shadow: 0 3px 10px rgba(38, 77, 41, 0.05);
     }
 
@@ -657,7 +664,7 @@
       padding: 17px 18px;
       border: 1px solid rgba(54, 104, 58, 0.1);
       border-radius: 22px;
-      background: linear-gradient(135deg, #FFFFFF 0%, #F4F8E9 100%);
+      background: linear-gradient(135deg, var(--bg-card) 0%, var(--bg-warm) 100%);
       box-shadow: 0 8px 22px rgba(38, 77, 41, 0.06);
     }
 
@@ -683,7 +690,7 @@
       place-items: center;
       border: 1px solid rgba(54, 104, 58, 0.1);
       border-radius: 19px;
-      background: #FFFFFF;
+      background: var(--bg-card);
       box-shadow: 0 6px 15px rgba(38, 77, 41, 0.09);
     }
 
@@ -708,7 +715,7 @@
       padding: 14px;
       border: 1px solid rgba(54, 104, 58, 0.11);
       border-radius: 20px;
-      background: linear-gradient(145deg, #FFFFFF 0%, #F8FAF2 100%);
+      background: linear-gradient(145deg, var(--bg-card) 0%, var(--bg-warm) 100%);
       color: var(--text);
       text-align: left;
       box-shadow: 0 6px 14px rgba(38, 77, 41, 0.07);
@@ -749,7 +756,7 @@
       padding: 17px 18px;
       border: 1px solid rgba(54, 104, 58, 0.12);
       border-radius: 20px;
-      background: linear-gradient(145deg, #FFFFFF 0%, #F4F8E9 100%);
+      background: linear-gradient(145deg, var(--bg-card) 0%, var(--bg-warm) 100%);
       box-shadow: 0 7px 18px rgba(38, 77, 41, 0.06);
     }
 
@@ -782,7 +789,7 @@
     #screen-home .bar-track {
       height: 11px;
       padding: 2px;
-      background: #E5EBDD;
+      background: var(--bg-warm);
     }
 
     #screen-home .bar-fill-green {
@@ -854,7 +861,7 @@
 
     .path-circle.completed {
       background: var(--green);
-      color: #FFFFFF;
+      color: var(--primary-text);
       box-shadow: 0 4px 0 var(--green-dark);
     }
 
@@ -865,8 +872,8 @@
     }
 
     .path-circle.locked {
-      background: #E8E7E0;
-      color: #9C9E96;
+      background: var(--bg-warm);
+      color: var(--muted);
       cursor: not-allowed;
     }
 
@@ -924,7 +931,7 @@
 
     .search-pill {
       width: 100%;
-      background: #ECEBE4;
+      background: var(--bg-warm);
       border: none;
       border-radius: 12px;
       padding: 11px 16px;
@@ -954,11 +961,11 @@
       transition: transform 0.1s ease, box-shadow 0.15s ease;
     }
 
-    .art-pill.pill-all { background: var(--green); color: #FFFFFF; }
+    .art-pill.pill-all { background: var(--green); color: var(--primary-text); }
     .art-pill.pill-der { background: #7EC8E3; color: #0F2B36; }
     .art-pill.pill-die { background: #F28B82; color: #3B120E; }
     .art-pill.pill-das { background: #A8D5A2; color: #163314; }
-    .art-pill.pill-muted { background: #ECEBE4; color: var(--muted); }
+    .art-pill.pill-muted { background: var(--bg-warm); color: var(--muted); }
 
     .art-pill.active-filter {
       box-shadow: 0 0 0 2.5px var(--text);
@@ -971,8 +978,8 @@
     }
 
     .v-card {
-      background: #FAF8EE;
-      border: 1.5px solid #B7C99E;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
       border-radius: 16px;
       padding: 12px;
       display: flex;
@@ -997,8 +1004,8 @@
       width: 28px;
       height: 28px;
       border-radius: 50%;
-      border: 1px solid #C8D6B6;
-      background: #FFFFFF;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
       color: var(--green);
       display: inline-flex;
       align-items: center;
@@ -1025,7 +1032,7 @@
       padding: 7px 9px;
       border: 1px solid rgba(54, 104, 58, 0.18);
       border-radius: 10px;
-      background: #FFFFFF;
+      background: var(--bg-card);
       color: var(--green-dark);
       font: inherit;
       font-size: 11px;
@@ -1034,8 +1041,8 @@
     }
 
     .vocab-practice-btn:disabled {
-      border-color: #D7E4C5;
-      background: #EDF5E0;
+      border-color: var(--border);
+      background: var(--green-soft);
       color: var(--green);
       cursor: default;
     }
@@ -1059,9 +1066,9 @@
 
     .btn-rec {
       width: 100%;
-      background: #FFFFFF;
+      background: var(--bg-card);
       color: var(--text);
-      border: 1.5px solid #C8CCC0;
+      border: 1.5px solid var(--border);
       border-radius: 10px;
       padding: 9px 12px;
       font-size: 13px;
@@ -1173,7 +1180,7 @@
 
     .choice-card {
       width: 100%;
-      background: #FFFFFF;
+      background: var(--bg-card);
       border: 1.5px solid var(--border);
       border-radius: 14px;
       padding: 14px;
@@ -1209,7 +1216,7 @@
 
     .choice-card.selected .choice-num {
       background: var(--green);
-      color: #FFFFFF;
+      color: var(--primary-text);
     }
 
     .sentence-slot {
@@ -1224,7 +1231,7 @@
     }
 
     .word-tile {
-      background: #FFFFFF;
+      background: var(--bg-card);
       border: 1.5px solid var(--border);
       border-radius: 10px;
       padding: 8px 12px;
@@ -1267,7 +1274,7 @@
     }
 
     .level-pill {
-      background: #ECEBE4;
+      background: var(--bg-warm);
       color: var(--text);
       font-size: 12px;
       font-weight: 800;
@@ -1294,19 +1301,19 @@
       font-size: 36px;
       font-weight: 900;
       line-height: 1;
-      color: var(--text);
+      color: var(--accent-text);
     }
 
     .streak-big-label {
       font-size: 18px;
       font-weight: 800;
-      color: var(--text);
+      color: var(--accent-text);
       margin-top: 2px;
     }
 
     .streak-sub-note {
       font-size: 12px;
-      color: #3E4A20;
+      color: var(--accent-text);
       margin-top: 4px;
     }
 
@@ -1335,7 +1342,7 @@
       gap: 4px;
       font-size: 11px;
       font-weight: 700;
-      color: #3E4A20;
+      color: var(--accent-text);
     }
 
     .day-circle-check {
@@ -1343,7 +1350,7 @@
       height: 28px;
       border-radius: 50%;
       background: var(--green);
-      color: #FFFFFF;
+      color: var(--primary-text);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1357,7 +1364,7 @@
     }
 
     .week-bars-card {
-      background: #FFFFFF;
+      background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 16px;
@@ -1386,7 +1393,7 @@
       gap: 8px;
       align-items: end;
       height: 76px;
-      border-bottom: 1px solid #ECEBE4;
+      border-bottom: 1px solid var(--border);
       padding-bottom: 4px;
     }
 
@@ -1401,7 +1408,7 @@
     .bar-rect {
       width: 22px;
       border-radius: 5px 5px 0 0;
-      background: #DCE8D8;
+      background: var(--green-soft);
       min-height: 6px;
     }
 
@@ -1421,7 +1428,7 @@
     }
 
     .milestone-card {
-      background: #FFFFFF;
+      background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 14px;
@@ -1452,16 +1459,17 @@
       margin: 0 0 3px;
       font-size: 18px;
       font-weight: 800;
+      color: var(--accent-text);
     }
 
     .lime-banner-card p {
       margin: 0 0 10px;
       font-size: 12px;
-      color: #3E4A20;
+      color: var(--accent-text);
     }
 
     .step-task-card {
-      background: #FFFFFF;
+      background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 14px 16px;
@@ -1472,7 +1480,7 @@
     }
 
     .step-task-card.done-card {
-      background: #F4F5EF;
+      background: var(--bg-warm);
     }
 
     .step-task-title {
@@ -1503,7 +1511,7 @@
       height: 28px;
       border-radius: 50%;
       background: var(--green);
-      color: #FFFFFF;
+      color: var(--primary-text);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -1513,7 +1521,7 @@
     }
 
     .mission-card {
-      background: #FFFFFF;
+      background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 14px 16px;
@@ -1562,7 +1570,7 @@
       font-size: 10px;
       font-weight: 800;
       letter-spacing: 0.06em;
-      color: #3E4A20;
+      color: var(--accent-text);
       text-transform: uppercase;
     }
 
@@ -1570,17 +1578,17 @@
       font-size: 22px;
       font-weight: 800;
       margin: 4px 0 2px;
-      color: var(--text);
+      color: var(--accent-text);
     }
 
     .profile-lime-sub {
       font-size: 12px;
-      color: #3E4A20;
+      color: var(--accent-text);
       margin-bottom: 14px;
     }
 
     .info-white-card {
-      background: #FFFFFF;
+      background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 14px 16px;
@@ -1609,7 +1617,7 @@
     }
 
     .muted-note-card {
-      background: #F2F1EA;
+      background: var(--bg-warm);
       border-radius: 16px;
       padding: 14px 16px;
     }
@@ -1643,7 +1651,7 @@
       display: grid;
       place-items: center;
       background: var(--green);
-      color: #FFFFFF;
+      color: var(--primary-text);
       font-size: 17px;
       font-weight: 900;
       letter-spacing: -0.05em;
@@ -1724,7 +1732,7 @@
 
     .login-panel {
       padding: 20px;
-      background: rgba(255, 255, 255, 0.92);
+      background: var(--bg-card);
       border: 1px solid rgba(228, 226, 215, 0.9);
       border-radius: 22px;
       box-shadow: 0 12px 30px rgba(28, 36, 27, 0.07);
@@ -1744,7 +1752,7 @@
       padding: 4px;
       border: 1px solid var(--border);
       border-radius: 15px;
-      background: rgba(243, 242, 234, 0.88);
+      background: var(--bg-warm);
     }
 
     .auth-mode-tab {
@@ -1761,7 +1769,7 @@
     }
 
     .auth-mode-tab.active {
-      background: #FFFFFF;
+      background: var(--bg-card);
       color: var(--green);
       box-shadow: 0 2px 8px rgba(20, 23, 20, 0.08);
     }
@@ -1961,13 +1969,13 @@
 
     .login-form .input-box {
       min-height: 48px;
-      background: #FCFCF9;
+      background: var(--bg-app);
       border-radius: 13px;
       transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
     }
 
     .login-form .input-box:focus {
-      background: #FFFFFF;
+      background: var(--bg-card);
       box-shadow: 0 0 0 4px rgba(54, 104, 58, 0.11);
     }
 
@@ -2014,7 +2022,7 @@
       padding: 11px 9px;
       border: 1px solid var(--border);
       border-radius: 15px;
-      background: #FFFFFF;
+      background: var(--bg-card);
       color: var(--text);
       text-align: left;
       cursor: pointer;
@@ -2032,8 +2040,8 @@
     }
 
     .level-access-card.is-locked {
-      background: #F1F0EA;
-      color: #777C73;
+      background: var(--bg-warm);
+      color: var(--muted);
     }
 
     .level-access-name {
@@ -2043,7 +2051,7 @@
     }
 
     .level-access-card.is-locked .level-access-name {
-      color: #676D65;
+      color: var(--muted);
     }
 
     .level-access-meta {
@@ -2072,9 +2080,9 @@
       width: 100%;
       max-width: 370px;
       padding: 23px;
-      border: 1px solid rgba(255, 255, 255, 0.75);
+      border: 1px solid var(--border);
       border-radius: 24px;
-      background: linear-gradient(160deg, #FFFFFF 0%, #F8FAF1 100%);
+      background: linear-gradient(160deg, var(--bg-card) 0%, var(--bg-warm) 100%);
       box-shadow: 0 24px 70px rgba(0, 0, 0, 0.24);
       animation: paywallPop 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
@@ -2136,8 +2144,8 @@
       margin: 13px 0 0;
       padding: 12px;
       border-radius: 13px;
-      background: #F0F5E4;
-      color: #44513A;
+      background: var(--green-soft);
+      color: var(--text);
       font-size: 11px;
       line-height: 1.45;
     }
@@ -2155,7 +2163,7 @@
       padding: 16px;
       border: 1px solid rgba(80, 124, 53, 0.14);
       border-radius: 18px;
-      background: linear-gradient(135deg, #F8FBEF 0%, #EDF7DC 100%);
+      background: linear-gradient(135deg, var(--bg-card) 0%, var(--green-soft) 100%);
     }
 
     .xp-level-row {
@@ -2188,7 +2196,7 @@
       height: 9px;
       overflow: hidden;
       border-radius: 999px;
-      background: #DDE5D2;
+      background: var(--bg-warm);
     }
 
     .xp-progress-fill {
@@ -2204,9 +2212,9 @@
       gap: 10px;
       margin: 12px 0;
       padding: 16px;
-      border: 1px solid #D6E8B9;
+      border: 1px solid var(--border);
       border-radius: 18px;
-      background: linear-gradient(135deg, #F8FBEF 0%, #EAF7CF 100%);
+      background: linear-gradient(135deg, var(--bg-card) 0%, var(--green-soft) 100%);
     }
 
     .level-reward-card h4 {
@@ -2216,7 +2224,7 @@
 
     .level-reward-card p {
       margin: 0;
-      color: #44513A;
+      color: var(--text);
       font-size: 13px;
       line-height: 1.45;
     }
@@ -2289,7 +2297,7 @@
 
     .reward-select-btn[aria-pressed="true"] {
       background: var(--green);
-      color: #FFFFFF;
+      color: var(--primary-text);
     }
 
     .reward-status {
@@ -2402,9 +2410,9 @@
       width: 100%;
       max-width: 370px;
       padding: 24px;
-      border: 1px solid rgba(255, 255, 255, 0.8);
+      border: 1px solid var(--border);
       border-radius: 24px;
-      background: linear-gradient(160deg, #FFFFFF 0%, #F4F9DF 100%);
+      background: linear-gradient(160deg, var(--bg-card) 0%, var(--bg-warm) 100%);
       box-shadow: 0 24px 70px rgba(0, 0, 0, 0.28);
       text-align: center;
       animation: paywallPop 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -2419,7 +2427,7 @@
       border: 6px solid #D8F58F;
       border-radius: 50%;
       background: var(--green);
-      color: #FFFFFF;
+      color: var(--primary-text);
       font-size: 30px;
       font-weight: 900;
       box-shadow: 0 0 0 8px rgba(167, 201, 106, 0.22), 0 12px 30px rgba(80, 124, 53, 0.24);
@@ -2435,7 +2443,7 @@
 
     .level-reward-card-modal p {
       margin: 0 0 16px;
-      color: #44513A;
+      color: var(--text);
       font-size: 14px;
       line-height: 1.45;
     }
@@ -2519,8 +2527,8 @@
 
     .input-box {
       width: 100%;
-      background: #FFFFFF;
-      border: 1.5px solid #D9D8CE;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
       border-radius: 12px;
       padding: 11px 14px;
       font-size: 14px;
@@ -2555,7 +2563,7 @@
     }
 
     .admin-kpi-box {
-      background: #FFFFFF;
+      background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 10px 12px;
@@ -2576,7 +2584,7 @@
     }
 
     .admin-card {
-      background: #FFFFFF;
+      background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 14px 16px;
@@ -2591,7 +2599,7 @@
       gap: 8px;
       padding: 5px;
       border-radius: 16px;
-      background: #ECEDE5;
+      background: var(--bg-warm);
     }
 
     .admin-student-tab {
@@ -2608,7 +2616,7 @@
     }
 
     .admin-student-tab.active {
-      background: #FFFFFF;
+      background: var(--bg-card);
       color: var(--green-dark);
       box-shadow: 0 3px 10px rgba(31, 47, 21, 0.08);
     }
@@ -2617,7 +2625,7 @@
       padding: 14px;
       border: 1px solid var(--border);
       border-radius: 18px;
-      background: #FFFFFF;
+      background: var(--bg-card);
     }
 
     .bulk-question-panel summary {
@@ -2650,7 +2658,7 @@
       padding: 12px;
       border: 1px solid var(--border);
       border-radius: 15px;
-      background: #FAFBF7;
+      background: var(--bg-warm);
     }
 
     .bulk-question-row + .bulk-question-row {
@@ -2687,7 +2695,7 @@
       padding: 15px;
       border: 1.5px solid var(--border);
       border-radius: 16px;
-      background: #FFFFFF;
+      background: var(--bg-card);
       color: var(--text);
       text-align: left;
       cursor: pointer;
@@ -2746,7 +2754,7 @@
       padding: 7px;
       border: 1px solid var(--border);
       border-radius: 12px;
-      background: #FAFBF7;
+      background: var(--bg-warm);
     }
 
     .question-option-select {
@@ -2796,7 +2804,7 @@
       padding: 6px 9px;
       border: 1px solid var(--border);
       border-radius: 9px;
-      background: #FFFFFF;
+      background: var(--bg-card);
       font-weight: 700;
     }
 
@@ -2822,7 +2830,7 @@
       padding: 14px;
       border: 1px solid var(--border);
       border-radius: 18px;
-      background: #F9FAF6;
+      background: var(--bg-card);
       box-shadow: 0 8px 24px rgba(31, 47, 21, 0.08);
     }
 
@@ -2879,18 +2887,18 @@
     }
 
     .plan-badge-free {
-      background: #EEF0E8;
-      color: #59614D;
+      background: var(--bg-warm);
+      color: var(--muted);
     }
 
     .plan-badge-full {
-      background: #E8F4D6;
-      color: #355C2B;
+      background: var(--green-soft);
+      color: var(--green-dark);
     }
 
     .plan-badge-teacher {
-      background: #DDF1E1;
-      color: #245B34;
+      background: var(--ok-bg);
+      color: var(--ok);
     }
 
     .plan-change-btn {
@@ -2986,7 +2994,7 @@
 
     .admin-subtab-btn.active {
       background: var(--green);
-      color: #FFFFFF;
+      color: var(--primary-text);
     }
 
     .welcome-center {
@@ -3016,7 +3024,7 @@
       height: 44px;
       border-radius: 50%;
       background: var(--green);
-      color: #FFFFFF;
+      color: var(--primary-text);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -3194,7 +3202,7 @@
       align-items: center;
       gap: 12px;
       padding: 14px;
-      background: #FFFFFF;
+      background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 16px;
     }
@@ -3270,7 +3278,7 @@
       padding: 10px 8px;
       border: 1px solid var(--border);
       border-radius: 12px;
-      background: #FFFFFF;
+      background: var(--bg-card);
       color: var(--text);
       font: inherit;
       font-size: 13px;
@@ -3286,6 +3294,196 @@
       border-color: var(--green);
       background: var(--green-soft);
       color: var(--green-dark);
+    }
+
+    .appearance-customizer {
+      display: grid;
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--bg-card);
+    }
+
+    .appearance-customizer.is-locked {
+      background: var(--bg-warm);
+    }
+
+    .appearance-customizer h4,
+    .appearance-customizer p {
+      margin: 0;
+    }
+
+    .appearance-customizer h4 {
+      font-size: 13px;
+      font-weight: 850;
+    }
+
+    .appearance-color-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+      gap: 8px;
+    }
+
+    .appearance-customizer .admin-card-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    }
+
+    .appearance-customizer .reward-select-btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    .appearance-color-field {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      padding: 8px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: var(--bg-warm);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 750;
+    }
+
+    .appearance-color-field input[type="color"] {
+      width: 30px;
+      height: 30px;
+      flex: 0 0 30px;
+      padding: 2px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-card);
+      cursor: pointer;
+    }
+
+    .appearance-color-field input[type="color"]:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    .appearance-customizer.is-locked .appearance-color-field {
+      opacity: 0.7;
+    }
+
+    :root[data-theme="dark"] .login-lime-hero {
+      background: linear-gradient(135deg, #26362A, #35472D);
+      border-color: var(--border);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+    }
+
+    :root[data-theme="dark"] .login-lime-hero p,
+    :root[data-theme="dark"] .free-plan-callout strong {
+      color: var(--text);
+    }
+
+    :root[data-theme="dark"] .free-plan-callout {
+      background: linear-gradient(120deg, var(--bg-warm), var(--bg-card));
+      border-color: var(--border);
+    }
+
+    :root[data-theme="dark"] .free-plan-icon {
+      color: var(--text);
+    }
+
+    :root[data-theme="dark"] .path-active-card {
+      background: #202822;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    :root[data-theme="dark"] .path-active-meta {
+      color: var(--muted);
+    }
+
+    :root[data-theme="dark"] .level-reward-badge {
+      border-color: #607844;
+      box-shadow: 0 0 0 8px rgba(167, 201, 106, 0.12), 0 12px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    :root[data-card-style="aurora"] .xp-level-card,
+    :root[data-card-style="aurora"] .level-reward-card,
+    :root[data-card-style="aurora"] .rewards-panel,
+    :root[data-card-style="aurora"] .reward-item,
+    :root[data-card-style="aurora"] .choice-card,
+    :root[data-card-style="aurora"] .word-tile,
+    :root[data-card-style="aurora"] .ex-prompt-card,
+    :root[data-card-style="aurora"] .info-white-card,
+    :root[data-card-style="aurora"] .muted-note-card,
+    :root[data-card-style="aurora"] .v-card,
+    :root[data-card-style="aurora"] .week-bars-card,
+    :root[data-card-style="aurora"] .milestone-card,
+    :root[data-card-style="aurora"] .step-task-card,
+    :root[data-card-style="aurora"] .mission-card,
+    :root[data-card-style="aurora"] .admin-card,
+    :root[data-card-style="aurora"] .bulk-question-panel,
+    :root[data-card-style="aurora"] .bulk-question-row,
+    :root[data-card-style="aurora"] .question-type-card,
+    :root[data-card-style="aurora"] .question-option-row,
+    :root[data-card-style="aurora"] .question-preview-card,
+    :root[data-card-style="aurora"] .lesson-explanation-rule,
+    :root[data-card-style="aurora"] .lesson-example-item,
+    :root[data-card-style="aurora"] .lesson-vocabulary-item,
+    :root[data-card-style="aurora"] .profile-lime-card,
+    :root[data-card-style="aurora"] .goal-card,
+    :root[data-card-style="aurora"] #screen-home .home-intro,
+    :root[data-card-style="aurora"] #screen-home .menu-tile {
+      background: linear-gradient(140deg, var(--aurora-start), var(--aurora-end));
+      border-color: var(--aurora-glow);
+      color: var(--aurora-text);
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--aurora-glow) 28%, transparent),
+        0 8px 22px color-mix(in srgb, var(--aurora-glow) 30%, transparent);
+    }
+
+    :root[data-card-style="aurora"] .choice-card.selected {
+      background: linear-gradient(140deg, var(--aurora-end), var(--aurora-start));
+      border-color: var(--aurora-glow);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--aurora-glow) 45%, transparent),
+        0 0 24px color-mix(in srgb, var(--aurora-glow) 40%, transparent);
+    }
+
+    :root[data-card-style="aurora"] .question-type-card.selected {
+      background: linear-gradient(140deg, var(--aurora-start), var(--aurora-end));
+      border-color: var(--aurora-glow);
+    }
+
+    :root[data-card-style="aurora"] .profile-lime-title,
+    :root[data-card-style="aurora"] .profile-lime-tag,
+    :root[data-card-style="aurora"] .profile-lime-sub,
+    :root[data-card-style="aurora"] .xp-level-name,
+    :root[data-card-style="aurora"] .xp-level-meta,
+    :root[data-card-style="aurora"] .xp-level-next-meta,
+    :root[data-card-style="aurora"] .reward-item-title,
+    :root[data-card-style="aurora"] .reward-item-meta,
+    :root[data-card-style="aurora"] .reward-status,
+    :root[data-card-style="aurora"] .goal-xp,
+    :root[data-card-style="aurora"] .level-reward-card h4,
+    :root[data-card-style="aurora"] .level-reward-card p,
+    :root[data-card-style="aurora"] .lesson-example-item strong,
+    :root[data-card-style="aurora"] .lesson-vocabulary-item strong,
+    :root[data-card-style="aurora"] .question-preview-eyebrow,
+    :root[data-card-style="aurora"] #screen-home .home-subname {
+      color: var(--aurora-text);
+    }
+
+    :root[data-card-style="aurora"] .reward-select-btn {
+      border-color: var(--aurora-glow);
+      background: var(--bg-card);
+      color: var(--aurora-text);
+    }
+
+    :root[data-card-style="aurora"] .reward-select-btn[aria-pressed="true"] {
+      background: var(--aurora-glow);
+      color: var(--aurora-glow-text);
+    }
+
+    :root[data-card-style="aurora"] #screen-home .home-flag-badge {
+      border-color: var(--aurora-glow);
+      background: linear-gradient(140deg, var(--aurora-start), var(--aurora-end));
+      box-shadow: 0 0 18px color-mix(in srgb, var(--aurora-glow) 35%, transparent);
     }
   </style>
 </head>
@@ -4505,6 +4703,8 @@
       { id: "theme-nordic", level: 10, type: "theme", theme: "nordic", title: "Severská modrá", description: "Chladné modré akcenty a čisté pozadie." },
       { id: "badge-wordsmith", level: 14, type: "badge", title: "Odznak Jazykový nadšenec", description: "Odznak za vytrvalosť pri učení." },
       { id: "card-style-aurora", level: 17, type: "card-style", cardStyle: "aurora", title: "Štýl kartičiek Aurora", description: "Jemne žiarivý okraj kariet s postupom." },
+      { id: "aurora-colors", level: 18, type: "card-style", title: "Vlastné farby Aurora", description: "Vyber si tri odtiene svietiacich kartičiek." },
+      { id: "custom-app-colors", level: 19, type: "theme", title: "Vlastné farby aplikácie", description: "Prispôsob si farby celej aplikácie." },
       { id: "free-german-lesson", level: 20, type: "main", title: "Hodina nemčiny zadarmo", description: "30-minútová online hodina s Katarínou Pischel." }
     ];
 
@@ -4514,6 +4714,48 @@
       { id: "cafe", name: "Teplá kaviareň", rewardId: "theme-cafe" },
       { id: "nordic", name: "Severská modrá", rewardId: "theme-nordic" }
     ];
+
+    const DEFAULT_AURORA_COLORS = Object.freeze({
+      start: "#F7B5E5",
+      end: "#C6B4FF",
+      glow: "#ED61CC"
+    });
+
+    const DEFAULT_APP_COLORS = Object.freeze({
+      enabled: false,
+      primary: "#36683A",
+      accent: "#D4F37A",
+      background: "#FAF9F3",
+      card: "#FFFFFF",
+      text: "#141714",
+      button: "#36683A"
+    });
+
+    function normalizeHexColor(value, fallback) {
+      return typeof value === "string" && /^#[0-9A-Fa-f]{6}$/.test(value) ? value.toUpperCase() : fallback;
+    }
+
+    function normalizeAuroraColors(value) {
+      const source = value && typeof value === "object" && !Array.isArray(value) ? value : {};
+      return {
+        start: normalizeHexColor(source.start, DEFAULT_AURORA_COLORS.start),
+        end: normalizeHexColor(source.end, DEFAULT_AURORA_COLORS.end),
+        glow: normalizeHexColor(source.glow, DEFAULT_AURORA_COLORS.glow)
+      };
+    }
+
+    function normalizeCustomAppColors(value) {
+      const source = value && typeof value === "object" && !Array.isArray(value) ? value : {};
+      return {
+        enabled: source.enabled === true,
+        primary: normalizeHexColor(source.primary, DEFAULT_APP_COLORS.primary),
+        accent: normalizeHexColor(source.accent, DEFAULT_APP_COLORS.accent),
+        background: normalizeHexColor(source.background, DEFAULT_APP_COLORS.background),
+        card: normalizeHexColor(source.card, DEFAULT_APP_COLORS.card),
+        text: normalizeHexColor(source.text, DEFAULT_APP_COLORS.text),
+        button: normalizeHexColor(source.button, DEFAULT_APP_COLORS.button)
+      };
+    }
 
     const DEFAULT_EXERCISE_SETS = {
       lesson1: [
@@ -4667,6 +4909,8 @@
       unlockedRewards: [],
       selectedTheme: "green",
       selectedCardStyle: "classic",
+      auroraColors: normalizeAuroraColors(DEFAULT_AURORA_COLORS),
+      customAppColors: normalizeCustomAppColors(DEFAULT_APP_COLORS),
       dailyGoal: 15,
       hearts: 5,
       completedLessons: [],
@@ -5057,6 +5301,8 @@
           unlocked_rewards: appState.unlockedRewards,
           selected_theme: appState.selectedTheme,
           selected_card_style: appState.selectedCardStyle,
+          aurora_colors: appState.auroraColors,
+          custom_app_colors: appState.customAppColors,
           level_reward_seen: appState.levelRewardSeen,
           level_reward_claimed: appState.levelRewardClaimed,
           level_reward_confirmed: appState.levelRewardConfirmed,
@@ -5108,6 +5354,8 @@
       appState.exercisesCompletedCount = 0;
       appState.selectedTheme = "green";
       appState.selectedCardStyle = "classic";
+      appState.auroraColors = normalizeAuroraColors(DEFAULT_AURORA_COLORS);
+      appState.customAppColors = normalizeCustomAppColors(DEFAULT_APP_COLORS);
       let shouldSyncMissionProgress = false;
       let shouldSyncRewardState = false;
       let progressData = null;
@@ -5126,6 +5374,8 @@
             ? data.selected_theme
             : "green";
           appState.selectedCardStyle = data.selected_card_style === "aurora" ? "aurora" : "classic";
+          appState.auroraColors = normalizeAuroraColors(data.aurora_colors);
+          appState.customAppColors = normalizeCustomAppColors(data.custom_app_colors);
           appState.dailyGoal = Number(data.daily_goal) || 15;
           appState.hearts = typeof data.hearts === "number" ? data.hearts : 5;
           appState.completedLessons = Array.isArray(data.completed_lessons) ? data.completed_lessons : [];
@@ -5152,6 +5402,8 @@
             JSON.stringify(storedRewards) !== JSON.stringify(appState.unlockedRewards) ||
             !APP_THEMES.some((theme) => theme.id === data.selected_theme) ||
             !["classic", "aurora"].includes(data.selected_card_style) ||
+            JSON.stringify(normalizeAuroraColors(data.aurora_colors)) !== JSON.stringify(appState.auroraColors) ||
+            JSON.stringify(normalizeCustomAppColors(data.custom_app_colors)) !== JSON.stringify(appState.customAppColors) ||
             Boolean(data.level_reward_confirmed) !== appState.levelRewardConfirmed;
         } else {
           shouldSyncMissionProgress = Object.keys(appState.missionProgress).length > 0;
@@ -5162,6 +5414,8 @@
           appState.levelRewardConfirmed = false;
           appState.selectedTheme = "green";
           appState.selectedCardStyle = "classic";
+          appState.auroraColors = normalizeAuroraColors(DEFAULT_AURORA_COLORS);
+          appState.customAppColors = normalizeCustomAppColors(DEFAULT_APP_COLORS);
           refreshLevelRewardState();
         }
       } catch (e) {
@@ -5573,10 +5827,12 @@
       if (!container) return;
       refreshLevelRewardState();
       const level = appState.currentLevel;
+      const appColorsUnlocked = hasUnlockedReward("custom-app-colors");
+      const customColorsActive = appColorsUnlocked && appState.customAppColors.enabled;
       const selectedTheme = APP_THEMES.find((theme) => theme.id === appState.selectedTheme) || APP_THEMES[0];
       const themeOptions = APP_THEMES.map((theme) => {
         const available = !theme.rewardId || hasUnlockedReward(theme.rewardId);
-        const selected = theme.id === selectedTheme.id;
+        const selected = !customColorsActive && theme.id === selectedTheme.id;
         return `
           <div class="reward-item ${available ? "" : "is-locked"}">
             <div>
@@ -5596,6 +5852,48 @@
         <div class="reward-item ${cardStyleUnlocked ? "" : "is-locked"}">
           <div><div class="reward-item-title">Kartičky Aurora</div><div class="reward-item-meta">${cardStyleUnlocked ? "Jemne žiarivý okraj kariet" : "Odmení sa na Leveli 17"}</div></div>
           ${cardStyleUnlocked ? `<button type="button" class="reward-select-btn" aria-pressed="${appState.selectedCardStyle === "aurora"}" onclick="selectAppCardStyle('aurora')">${appState.selectedCardStyle === "aurora" ? "Používa sa" : "Použiť"}</button>` : `<span class="reward-status">Zamknuté</span>`}
+        </div>
+      `;
+      const auroraColorsUnlocked = hasUnlockedReward("aurora-colors");
+      const renderColorPicker = (label, value, disabled, onchange) => `
+        <label class="appearance-color-field">
+          <span>${escapeHtml(label)}</span>
+          <input type="color" value="${escapeHtml(value)}" ${disabled ? "disabled" : ""} onchange="${onchange}">
+        </label>
+      `;
+      const auroraColorControls = `
+        <div class="appearance-customizer ${auroraColorsUnlocked ? "" : "is-locked"}">
+          <div>
+            <h4>Vlastné farby Aurora</h4>
+            <p class="reward-item-meta">${auroraColorsUnlocked ? "Uprav tri odtiene svietiacich kartičiek." : "Odomkne sa na Leveli 18."}</p>
+          </div>
+          <div class="appearance-color-grid">
+            ${renderColorPicker("Základný odtieň", appState.auroraColors.start, !auroraColorsUnlocked, "updateAuroraColor('start', this.value)")}
+            ${renderColorPicker("Druhý odtieň", appState.auroraColors.end, !auroraColorsUnlocked, "updateAuroraColor('end', this.value)")}
+            ${renderColorPicker("Žiara a okraj", appState.auroraColors.glow, !auroraColorsUnlocked, "updateAuroraColor('glow', this.value)")}
+          </div>
+        </div>
+      `;
+      const customAppColorControls = `
+        <div class="appearance-customizer ${appColorsUnlocked ? "" : "is-locked"}">
+          <div>
+            <h4>Vlastné farby celej aplikácie</h4>
+            <p class="reward-item-meta">${appColorsUnlocked ? "Zmeny sa použijú v celej aplikácii." : "Odomkne sa na Leveli 19."}</p>
+          </div>
+          <div class="appearance-color-grid">
+            ${renderColorPicker("Hlavná farba", appState.customAppColors.primary, !appColorsUnlocked, "updateCustomAppColor('primary', this.value)")}
+            ${renderColorPicker("Akcentná farba", appState.customAppColors.accent, !appColorsUnlocked, "updateCustomAppColor('accent', this.value)")}
+            ${renderColorPicker("Pozadie", appState.customAppColors.background, !appColorsUnlocked, "updateCustomAppColor('background', this.value)")}
+            ${renderColorPicker("Kartičky", appState.customAppColors.card, !appColorsUnlocked, "updateCustomAppColor('card', this.value)")}
+            ${renderColorPicker("Text", appState.customAppColors.text, !appColorsUnlocked, "updateCustomAppColor('text', this.value)")}
+            ${renderColorPicker("Tlačidlá", appState.customAppColors.button, !appColorsUnlocked, "updateCustomAppColor('button', this.value)")}
+          </div>
+          <div class="admin-card-row">
+            <button type="button" class="reward-select-btn" ${appColorsUnlocked ? "" : "disabled"} aria-pressed="${customColorsActive}" onclick="setCustomAppColorsEnabled(${!customColorsActive})">
+              ${customColorsActive ? "Vlastné farby sú aktívne" : "Použiť vlastné farby"}
+            </button>
+            <button type="button" class="reward-select-btn" ${appColorsUnlocked ? "" : "disabled"} onclick="resetAppAppearance()">Obnoviť predvolenú tému</button>
+          </div>
         </div>
       `;
       const rewards = LEVEL_REWARDS.map((reward) => {
@@ -5634,6 +5932,8 @@
             <div class="input-label">Štýl kartičiek</div>
             <div class="reward-theme-options">${cardStyleOptions}</div>
           </div>
+          ${auroraColorControls}
+          ${customAppColorControls}
           <div>
             <div class="input-label">Odmeny na ceste k Levelu 20</div>
             <div class="rewards-list">${rewards}</div>
@@ -5650,6 +5950,13 @@
 
     function applyUserAppearance() {
       refreshLevelRewardState();
+      const root = document.documentElement;
+      [
+        "--bg-outer", "--bg-app", "--bg-card", "--bg-warm", "--green", "--green-dark", "--green-soft",
+        "--lime", "--lime-soft", "--text", "--muted", "--border", "--button-bg", "--button-text",
+        "--primary-text", "--accent-text", "--aurora-start", "--aurora-end", "--aurora-glow",
+        "--aurora-text", "--aurora-glow-text"
+      ].forEach((property) => root.style.removeProperty(property));
       const theme = APP_THEMES.find((item) => item.id === appState.selectedTheme);
       if (!theme || (theme.rewardId && !hasUnlockedReward(theme.rewardId))) {
         appState.selectedTheme = "green";
@@ -5657,8 +5964,60 @@
       if (appState.selectedCardStyle === "aurora" && !hasUnlockedReward("card-style-aurora")) {
         appState.selectedCardStyle = "classic";
       }
-      document.documentElement.dataset.theme = appState.selectedTheme;
-      document.documentElement.dataset.cardStyle = appState.selectedCardStyle;
+      root.dataset.theme = appState.selectedTheme;
+      root.dataset.cardStyle = appState.selectedCardStyle;
+      if (hasUnlockedReward("custom-app-colors") && appState.customAppColors.enabled) {
+        const colors = normalizeCustomAppColors(appState.customAppColors);
+        root.style.setProperty("--bg-outer", mixHexColors(colors.background, colors.text, 0.2));
+        root.style.setProperty("--bg-app", colors.background);
+        root.style.setProperty("--bg-card", colors.card);
+        root.style.setProperty("--bg-warm", mixHexColors(colors.background, colors.card, 0.5));
+        root.style.setProperty("--green", colors.primary);
+        root.style.setProperty("--green-dark", colors.primary);
+        root.style.setProperty("--green-soft", mixHexColors(colors.card, colors.primary, 0.14));
+        root.style.setProperty("--lime", colors.accent);
+        root.style.setProperty("--lime-soft", mixHexColors(colors.card, colors.accent, 0.28));
+        root.style.setProperty("--text", colors.text);
+        root.style.setProperty("--muted", mixHexColors(colors.text, colors.background, 0.48));
+        root.style.setProperty("--border", mixHexColors(colors.background, colors.text, 0.2));
+        root.style.setProperty("--button-bg", colors.button);
+        root.style.setProperty("--button-text", getReadableTextColor(colors.button));
+        root.style.setProperty("--primary-text", getReadableTextColor(colors.primary));
+        root.style.setProperty("--accent-text", getReadableTextColor(colors.accent));
+      }
+      if (appState.selectedCardStyle === "aurora") {
+        const colors = hasUnlockedReward("aurora-colors")
+          ? normalizeAuroraColors(appState.auroraColors)
+          : DEFAULT_AURORA_COLORS;
+        const cardBackground = normalizeHexColor(getComputedStyle(root).getPropertyValue("--bg-card").trim(), "#FFFFFF");
+        const auroraStart = mixHexColors(colors.start, cardBackground, 0.42);
+        const auroraEnd = mixHexColors(colors.end, cardBackground, 0.42);
+        root.style.setProperty("--aurora-start", auroraStart);
+        root.style.setProperty("--aurora-end", auroraEnd);
+        root.style.setProperty("--aurora-glow", colors.glow);
+        root.style.setProperty("--aurora-text", getReadableTextColor(mixHexColors(auroraStart, auroraEnd, 0.5)));
+        root.style.setProperty("--aurora-glow-text", getReadableTextColor(colors.glow));
+      }
+    }
+
+    function mixHexColors(first, second, ratio) {
+      const left = first.match(/^#([0-9A-F]{6})$/i);
+      const right = second.match(/^#([0-9A-F]{6})$/i);
+      if (!left || !right) return first;
+      const a = left[1].match(/.{2}/g).map((part) => parseInt(part, 16));
+      const b = right[1].match(/.{2}/g).map((part) => parseInt(part, 16));
+      const amount = Math.max(0, Math.min(1, ratio));
+      return `#${a.map((value, index) => Math.round(value * (1 - amount) + b[index] * amount).toString(16).padStart(2, "0")).join("")}`.toUpperCase();
+    }
+
+    function getReadableTextColor(hex) {
+      const color = hex.match(/^#([0-9A-F]{6})$/i);
+      if (!color) return "#FFFFFF";
+      const channels = color[1].match(/.{2}/g).map((part) => parseInt(part, 16) / 255);
+      const luminance = channels
+        .map((channel) => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4)
+        .reduce((sum, channel, index) => sum + channel * [0.2126, 0.7152, 0.0722][index], 0);
+      return luminance > 0.179 ? "#0B0710" : "#FFFFFF";
     }
 
     function showRewardsSaveMessage(message, isError = false) {
@@ -5675,10 +6034,13 @@
       const theme = APP_THEMES.find((item) => item.id === themeId);
       if (!theme || (theme.rewardId && !hasUnlockedReward(theme.rewardId))) return;
       const previousTheme = appState.selectedTheme;
+      const previousCustomEnabled = appState.customAppColors.enabled;
       appState.selectedTheme = themeId;
+      appState.customAppColors.enabled = false;
       applyUserAppearance();
       if (!(await syncStudentProgressToSupabase())) {
         appState.selectedTheme = previousTheme;
+        appState.customAppColors.enabled = previousCustomEnabled;
         applyUserAppearance();
         renderAllRewardsPanels();
         showRewardsSaveMessage("Vzhľad sa nepodarilo uložiť do profilu. Skontroluj pripojenie a skús znova.", true);
@@ -5686,6 +6048,89 @@
       }
       renderAllRewardsPanels();
       showRewardsSaveMessage(`Vzhľad „${theme.name}“ bol uložený v tvojom profile.`);
+    }
+
+    async function updateAuroraColor(colorKey, value) {
+      if (!hasUnlockedReward("aurora-colors") || !["start", "end", "glow"].includes(colorKey)) return;
+      const color = normalizeHexColor(value, "");
+      if (!color) return;
+      const previousColors = { ...appState.auroraColors };
+      appState.auroraColors[colorKey] = color;
+      applyUserAppearance();
+      if (!(await syncStudentProgressToSupabase())) {
+        appState.auroraColors = previousColors;
+        applyUserAppearance();
+        renderAllRewardsPanels();
+        showRewardsSaveMessage("Farbu Aurora sa nepodarilo uložiť. Skontroluj pripojenie a skús znova.", true);
+        return;
+      }
+      renderAllRewardsPanels();
+      showRewardsSaveMessage("Farby Aurora boli uložené v tvojom profile.");
+    }
+
+    async function updateCustomAppColor(colorKey, value) {
+      if (!hasUnlockedReward("custom-app-colors") ||
+        !["primary", "accent", "background", "card", "text", "button"].includes(colorKey)) return;
+      const color = normalizeHexColor(value, "");
+      if (!color) return;
+      const previousColors = { ...appState.customAppColors };
+      appState.customAppColors[colorKey] = color;
+      appState.customAppColors.enabled = true;
+      applyUserAppearance();
+      if (!(await syncStudentProgressToSupabase())) {
+        appState.customAppColors = previousColors;
+        applyUserAppearance();
+        renderAllRewardsPanels();
+        showRewardsSaveMessage("Farbu aplikácie sa nepodarilo uložiť. Skontroluj pripojenie a skús znova.", true);
+        return;
+      }
+      renderAllRewardsPanels();
+      showRewardsSaveMessage("Vlastné farby aplikácie boli uložené v tvojom profile.");
+    }
+
+    async function setCustomAppColorsEnabled(enabled) {
+      if (!hasUnlockedReward("custom-app-colors")) return;
+      const previous = appState.customAppColors.enabled;
+      appState.customAppColors.enabled = Boolean(enabled);
+      applyUserAppearance();
+      if (!(await syncStudentProgressToSupabase())) {
+        appState.customAppColors.enabled = previous;
+        applyUserAppearance();
+        renderAllRewardsPanels();
+        showRewardsSaveMessage("Nastavenie farieb sa nepodarilo uložiť. Skontroluj pripojenie a skús znova.", true);
+        return;
+      }
+      renderAllRewardsPanels();
+      showRewardsSaveMessage(appState.customAppColors.enabled
+        ? "Vlastné farby aplikácie sú teraz aktívne."
+        : "Vrátili sa farby vybranej témy.");
+    }
+
+    async function resetAppAppearance() {
+      if (!hasUnlockedReward("custom-app-colors") || !confirm("Obnoviť predvolenú zelenú tému a farby Aurora?")) return;
+      const previous = {
+        selectedTheme: appState.selectedTheme,
+        selectedCardStyle: appState.selectedCardStyle,
+        auroraColors: { ...appState.auroraColors },
+        customAppColors: { ...appState.customAppColors }
+      };
+      appState.selectedTheme = "green";
+      appState.selectedCardStyle = "classic";
+      appState.auroraColors = normalizeAuroraColors(DEFAULT_AURORA_COLORS);
+      appState.customAppColors = normalizeCustomAppColors(DEFAULT_APP_COLORS);
+      applyUserAppearance();
+      if (!(await syncStudentProgressToSupabase())) {
+        appState.selectedTheme = previous.selectedTheme;
+        appState.selectedCardStyle = previous.selectedCardStyle;
+        appState.auroraColors = previous.auroraColors;
+        appState.customAppColors = previous.customAppColors;
+        applyUserAppearance();
+        renderAllRewardsPanels();
+        showRewardsSaveMessage("Predvolený vzhľad sa nepodarilo uložiť. Skontroluj pripojenie a skús znova.", true);
+        return;
+      }
+      renderAllRewardsPanels();
+      showRewardsSaveMessage("Predvolený vzhľad bol obnovený.");
     }
 
     async function selectAppCardStyle(cardStyle) {
@@ -5797,6 +6242,7 @@
 
     function awardXp(pts) {
       addXpToProgress(pts);
+      applyUserAppearance();
       syncStudentProgressToSupabase();
       checkLevelRewardCelebration();
       if (document.getElementById("screen-progress").classList.contains("active")) renderProgressScreen();
@@ -8164,7 +8610,7 @@
             </div>
             <button type="button" class="admin-mini-btn" onclick="toggleStudentInfoEdit()">Upraviť údaje</button>
           </div>
-          <div style="margin-top:8px;"><span class="level-pill" style="background:#FFFFFF;">${st.level}</span></div>
+          <div style="margin-top:8px;"><span class="level-pill" style="background:var(--bg-card);">${st.level}</span></div>
           <div id="detail-st-info-form" style="display:none; margin-top:10px; flex-direction:column; gap:8px;">
             <input id="detail-st-name-input" class="input-box" type="text" value="${st.name}" placeholder="Meno a priezvisko" />
             <input id="detail-st-user-input" class="input-box" type="text" value="${st.username}" placeholder="Používateľské meno" />
@@ -8846,7 +9292,7 @@
                         return `
                           <div style="background:var(--bg-warm); border-radius:12px; padding:10px 12px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
                             <div style="display:flex; align-items:center; gap:10px;">
-                              <div class="admin-num-badge" style="width:32px; height:32px; font-size:12px; background:#FFFFFF;">${String(lIdx + 1).padStart(2, "0")}</div>
+                              <div class="admin-num-badge" style="width:32px; height:32px; font-size:12px; background:var(--bg-card);">${String(lIdx + 1).padStart(2, "0")}</div>
                               <div>
                                 <div style="font-size:14px; font-weight:800;">${l.label}</div>
                                 <div style="font-size:11px; color:var(--muted);">${subs.length} podlekcie · ${exCount} cvičení · <span class="${isPub ? "admin-status-pub" : "admin-status-draft"}">${isPub ? "Publikované" : "Koncept"}</span></div>
