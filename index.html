@@ -4087,7 +4087,7 @@
         <button type="button" class="art-pill pill-das" data-art="das" onclick="pickVocabArt('das', this)">das</button>
       </div>
 
-      <p id="vocab-practice-status" class="vocab-practice-status" role="status" aria-live="polite" hidden></p>
+      <div id="vocab-practice-status" class="vocab-practice-status" role="status" aria-live="polite" hidden></div>
       <div id="vocab-cards-container" class="vocab-cards-grid"></div>
     </section>
 
@@ -5595,11 +5595,183 @@
       activeAudioPlayer.play().catch(() => {});
     }
 
-    /* ================= SUPABASE SYNC (SAFE & ERROR-FREE) ================= */
+    /* ================= SUPABASE SYNC ================= */
+    const CURRICULUM_LEVEL_ORDER = ["A1", "A2", "B1", "B2", "C1", "C2"];
+
+    function compareLevelNames(a, b) {
+      const aLevel = String(a || "").toUpperCase();
+      const bLevel = String(b || "").toUpperCase();
+      const aRank = CURRICULUM_LEVEL_ORDER.indexOf(aLevel);
+      const bRank = CURRICULUM_LEVEL_ORDER.indexOf(bLevel);
+      if (aRank !== -1 || bRank !== -1) {
+        return (aRank === -1 ? CURRICULUM_LEVEL_ORDER.length : aRank) -
+          (bRank === -1 ? CURRICULUM_LEVEL_ORDER.length : bRank);
+      }
+      return aLevel.localeCompare(bLevel, "sk");
+    }
+
+    function getCurriculumNumber(value) {
+      const match = String(value ?? "").match(/\d+/);
+      return match ? Number(match[0]) : null;
+    }
+
+    function compareCurriculumNumbers(a, b) {
+      if (a === null && b === null) return 0;
+      if (a === null) return 1;
+      if (b === null) return -1;
+      return a - b;
+    }
+
+    function getChapterOrderNumber(chapter) {
+      const explicitNumber = Number(chapter && chapter.number);
+      return chapter && chapter.number !== null && chapter.number !== "" && Number.isFinite(explicitNumber)
+        ? explicitNumber
+        : getCurriculumNumber(chapter && chapter.title);
+    }
+
+    function compareChapterRecords(a, b) {
+      const levelOrder = compareLevelNames(a && a.level, b && b.level);
+      if (levelOrder) return levelOrder;
+      const numberOrder = compareCurriculumNumbers(getChapterOrderNumber(a), getChapterOrderNumber(b));
+      if (numberOrder) return numberOrder;
+      return String(a && a.title || "").localeCompare(String(b && b.title || ""), "sk");
+    }
+
+    function getLessonOrderNumber(lesson) {
+      const explicitOrder = lesson && (lesson.sortOrder ?? lesson.sort_order);
+      if (explicitOrder !== null && explicitOrder !== undefined && explicitOrder !== "" && Number.isFinite(Number(explicitOrder))) {
+        return Number(explicitOrder);
+      }
+      return getCurriculumNumber(lesson && lesson.label);
+    }
+
+    function compareLessonRecords(a, b, chaptersById) {
+      const levelOrder = compareLevelNames(a && a.level, b && b.level);
+      if (levelOrder) return levelOrder;
+
+      const aChapterId = a && (a.chapterId ?? a.chapter_id);
+      const bChapterId = b && (b.chapterId ?? b.chapter_id);
+      const aChapter = chaptersById.get(String(aChapterId));
+      const bChapter = chaptersById.get(String(bChapterId));
+      const chapterOrder = compareCurriculumNumbers(
+        getChapterOrderNumber(aChapter),
+        getChapterOrderNumber(bChapter)
+      );
+      if (chapterOrder) return chapterOrder;
+      if (String(aChapterId ?? "") !== String(bChapterId ?? "")) {
+        const titleOrder = String(aChapter && aChapter.title || "").localeCompare(
+          String(bChapter && bChapter.title || ""),
+          "sk"
+        );
+        if (titleOrder) return titleOrder;
+      }
+
+      const lessonOrder = compareCurriculumNumbers(getLessonOrderNumber(a), getLessonOrderNumber(b));
+      if (lessonOrder) return lessonOrder;
+      const lessonNumberOrder = compareCurriculumNumbers(
+        getCurriculumNumber(a && a.label),
+        getCurriculumNumber(b && b.label)
+      );
+      if (lessonNumberOrder) return lessonNumberOrder;
+      return String(a && a.label || "").localeCompare(String(b && b.label || ""), "sk");
+    }
+
+    function getSortedCurriculumLessons(lessons) {
+      const chaptersById = new Map(appState.chapters.map((chapter) => [String(chapter.id), chapter]));
+      return lessons.slice().sort((a, b) => compareLessonRecords(a, b, chaptersById));
+    }
+
+    let studentProgressSyncError = null;
+
+    function getStudentProgressRepairSql(error) {
+      const message = String(error && error.message || error || "");
+      if (/row-level security|permission denied|violates .*policy/i.test(message)) {
+        return `alter table public.student_progress enable row level security;
+grant select, insert, update on public.student_progress to authenticated;
+
+drop policy if exists student_progress_select_own on public.student_progress;
+create policy student_progress_select_own
+  on public.student_progress for select to authenticated
+  using (
+    exists (
+      select 1 from public.students as student
+      where student.id::text = student_progress.student_id::text
+        and student.auth_user_id = (select auth.uid())
+    )
+  );
+
+drop policy if exists student_progress_insert_own on public.student_progress;
+create policy student_progress_insert_own
+  on public.student_progress for insert to authenticated
+  with check (
+    exists (
+      select 1 from public.students as student
+      where student.id::text = student_progress.student_id::text
+        and student.auth_user_id = (select auth.uid())
+    )
+  );
+
+drop policy if exists student_progress_update_own on public.student_progress;
+create policy student_progress_update_own
+  on public.student_progress for update to authenticated
+  using (
+    exists (
+      select 1 from public.students as student
+      where student.id::text = student_progress.student_id::text
+        and student.auth_user_id = (select auth.uid())
+    )
+  )
+  with check (
+    exists (
+      select 1 from public.students as student
+      where student.id::text = student_progress.student_id::text
+        and student.auth_user_id = (select auth.uid())
+    )
+  );`;
+      }
+
+      const columnMatch = message.match(/['"]([a-z_][a-z0-9_]*)['"]\s+column/i) ||
+        message.match(/column\s+(?:[a-z_][a-z0-9_]*\.)?['"]?([a-z_][a-z0-9_]*)['"]?/i);
+      const column = columnMatch && columnMatch[1];
+      const columnSql = {
+        mission_progress: "alter table public.student_progress add column if not exists mission_progress jsonb not null default '{}'::jsonb;",
+        total_xp: "alter table public.student_progress add column if not exists total_xp integer not null default 0;",
+        current_level: "alter table public.student_progress add column if not exists current_level integer not null default 1;",
+        unlocked_rewards: "alter table public.student_progress add column if not exists unlocked_rewards jsonb not null default '[]'::jsonb;",
+        selected_theme: "alter table public.student_progress add column if not exists selected_theme text not null default 'green';",
+        selected_card_style: "alter table public.student_progress add column if not exists selected_card_style text not null default 'classic';",
+        level_reward_seen: "alter table public.student_progress add column if not exists level_reward_seen boolean not null default false;",
+        level_reward_claimed: "alter table public.student_progress add column if not exists level_reward_claimed boolean not null default false;",
+        level_reward_confirmed: "alter table public.student_progress add column if not exists level_reward_confirmed boolean not null default false;",
+        daily_goal: "alter table public.student_progress add column if not exists daily_goal integer not null default 15;",
+        hearts: "alter table public.student_progress add column if not exists hearts integer not null default 5;",
+        completed_lessons: "alter table public.student_progress add column if not exists completed_lessons jsonb not null default '[]'::jsonb;",
+        xp_by_date: "alter table public.student_progress add column if not exists xp_by_date jsonb not null default '{}'::jsonb;",
+        vocab_reviewed_count: "alter table public.student_progress add column if not exists vocab_reviewed_count integer not null default 0;",
+        audio_played_count: "alter table public.student_progress add column if not exists audio_played_count integer not null default 0;",
+        exercises_completed_count: "alter table public.student_progress add column if not exists exercises_completed_count integer not null default 0;",
+        updated_at: "alter table public.student_progress add column if not exists updated_at timestamptz not null default now();",
+        aurora_colors: `alter table public.student_progress add column if not exists aurora_colors jsonb not null default '{"start":"#F7B5E5","end":"#C6B4FF","glow":"#ED61CC"}'::jsonb;`,
+        custom_app_colors: `alter table public.student_progress add column if not exists custom_app_colors jsonb not null default '{"enabled":false,"primary":"#36683A","accent":"#D4F37A","background":"#FAF9F3","card":"#FFFFFF","text":"#141714","button":"#36683A"}'::jsonb;`
+      };
+      return columnSql[column] || "";
+    }
+
+    function formatStudentProgressSyncError(error) {
+      if (!error) return "Supabase nevrátil podrobnosti chyby.";
+      if (typeof error === "string") return error;
+      return [
+        error.code ? `Kód: ${error.code}` : "",
+        error.message || "",
+        error.details ? `Podrobnosti: ${error.details}` : "",
+        error.hint ? `Návrh Supabase: ${error.hint}` : ""
+      ].filter(Boolean).join("\n");
+    }
+
     function getChaptersForLevel(level) {
       return appState.chapters
         .filter((c) => c.level === level)
-        .sort((a, b) => (Number(a.number) || 0) - (Number(b.number) || 0));
+        .sort(compareChapterRecords);
     }
 
     function ensureSelectedChapterForLevel(level) {
@@ -5615,7 +5787,7 @@
     }
 
     function getLessonsInChapter(chapterId) {
-      return appState.lessons.filter((l) => l.chapterId === chapterId && !l.isReview);
+      return getSortedCurriculumLessons(appState.lessons.filter((l) => l.chapterId === chapterId && !l.isReview));
     }
 
     function getAlternatingPos(regularIndex) {
@@ -5657,7 +5829,15 @@
     }
 
     async function syncStudentProgressToSupabase() {
-      if (!sb || !appState.user || !appState.user.studentId) return false;
+      studentProgressSyncError = null;
+      if (!sb) {
+        studentProgressSyncError = new Error("Supabase klient nie je dostupný.");
+        return false;
+      }
+      if (!appState.user || !appState.user.studentId) {
+        studentProgressSyncError = new Error("Prihlásený používateľ nemá priradené ID študenta (student_id).");
+        return false;
+      }
       try {
         refreshLevelRewardState();
         const { error } = await sb.from("student_progress").upsert({
@@ -5681,8 +5861,8 @@
           audio_played_count: appState.audioPlayedCount,
           exercises_completed_count: appState.exercisesCompletedCount,
           updated_at: new Date().toISOString()
-        });
-        if (error) throw new Error(error.message);
+        }, { onConflict: "student_id" });
+        if (error) throw error;
 
         const st = appState.students.find((s) => s.id === appState.user.studentId);
         if (st) {
@@ -5699,6 +5879,7 @@
         }
         return true;
       } catch (error) {
+        studentProgressSyncError = error;
         console.error("Pokrok používateľa sa nepodarilo uložiť do Supabase.", error);
         return false;
       }
@@ -6028,7 +6209,8 @@
             number: c.number,
             title: c.title
           }));
-          appState.levels = Array.from(new Set([...DEFAULT_LEVELS, ...appState.chapters.map((c) => c.level)]));
+          appState.levels = Array.from(new Set([...DEFAULT_LEVELS, ...appState.chapters.map((c) => c.level)]))
+            .sort(compareLevelNames);
         }
 
         if (Array.isArray(lessonRes.data)) {
@@ -6037,6 +6219,7 @@
             level: l.level,
             chapterId: l.chapter_id,
             label: l.label,
+            sortOrder: l.sort_order,
             meta: l.meta || "Lekcia 3–4 min",
             status: l.status || "published",
             sublessons: Array.isArray(l.sublessons) ? l.sublessons : ["Základy"],
@@ -7615,7 +7798,7 @@
       if (!container) return;
       container.replaceChildren();
 
-      appState.levels.forEach((level) => {
+      appState.levels.slice().sort(compareLevelNames).forEach((level) => {
         const isAccessible = canAccessLevel(level);
         const card = document.createElement("button");
         card.type = "button";
@@ -7901,11 +8084,19 @@
       const remoteSaved = await syncStudentProgressToSupabase();
       const status = document.getElementById("vocab-practice-status");
       if (status) {
-        if (!remoteSaved && !localSaved) {
-          status.textContent = "Pokrok sa nepodarilo uložiť. Skontroluj pripojenie a skús to znova.";
-          status.hidden = false;
-        } else if (!remoteSaved) {
-          status.textContent = "Pokrok je uložený v tomto zariadení; synchronizácia so serverom sa nepodarila.";
+        if (!remoteSaved) {
+          const errorText = formatStudentProgressSyncError(studentProgressSyncError);
+          const repairSql = getStudentProgressRepairSql(studentProgressSyncError);
+          status.innerHTML = `
+            <div>${localSaved
+              ? "Pokrok je uložený v tomto zariadení; synchronizácia so serverom sa nepodarila."
+              : "Pokrok sa nepodarilo uložiť. Synchronizácia so serverom aj lokálne uloženie zlyhali."}</div>
+            <div style="margin-top:6px;"><strong>Presná chyba Supabase:</strong></div>
+            <pre style="white-space:pre-wrap; overflow-wrap:anywhere; margin:4px 0;">${escapeHtml(errorText)}</pre>
+            ${repairSql
+              ? `<details style="margin-top:6px;"><summary>SQL opravy pre Supabase</summary><p>Vlož tento príkaz do Supabase Dashboard → SQL Editor a spusti ho:</p><pre style="white-space:pre-wrap; overflow-wrap:anywhere;">${escapeHtml(repairSql)}</pre></details>`
+              : `<div>Skontroluj, či je účet prepojený s riadkom študenta a či tabuľka používa stĺpec <code>student_id</code>.</div>`}
+          `;
           status.hidden = false;
         } else {
           status.textContent = missionCompleted
@@ -8644,7 +8835,7 @@
     function populateLevelSelect(selectId, selectedVal) {
       const sel = document.getElementById(selectId);
       if (!sel) return;
-      sel.innerHTML = appState.levels
+      sel.innerHTML = appState.levels.slice().sort(compareLevelNames)
         .map((lvl) => `<option value="${lvl}" ${lvl === selectedVal ? "selected" : ""}>${lvl}</option>`)
         .join("");
     }
@@ -8672,7 +8863,7 @@
       const chaps = getChaptersForLevel(lvl);
       const chapIds = new Set(chaps.map((c) => c.id));
       const matching = appState.lessons.filter((l) => !l.isReview && (chapIds.has(l.chapterId) || l.level === lvl));
-      const pool = matching.length ? matching : appState.lessons.filter((l) => !l.isReview);
+      const pool = getSortedCurriculumLessons(matching.length ? matching : appState.lessons.filter((l) => !l.isReview));
       lsSel.innerHTML = pool
         .map((l) => {
           const ch = appState.chapters.find((c) => c.id === l.chapterId);
@@ -8820,7 +9011,10 @@
       const previousSublesson = automationSelectedSublesson;
       const sublessonSelect = document.getElementById("automation-sublesson-select");
       const chaptersById = new Map(automationSupabaseData.chapters.map((chapter) => [String(chapter.id), chapter]));
-      select.innerHTML = automationSupabaseData.lessons
+      const sortedLessons = automationSupabaseData.lessons
+        .slice()
+        .sort((a, b) => compareLessonRecords(a, b, chaptersById));
+      select.innerHTML = sortedLessons
         .map((lesson) => {
           const chapter = chaptersById.get(String(lesson.chapter_id));
           const chapterLabel = chapter ? ` · Kap. ${chapter.number || ""} ${chapter.title || ""}` : "";
@@ -8844,12 +9038,12 @@
         return;
       }
 
-      automationSelectedLessonId = automationSupabaseData.lessons.some(
+      automationSelectedLessonId = sortedLessons.some(
         (lesson) => String(lesson.id) === previousId
-      ) ? previousId : String(automationSupabaseData.lessons[0].id);
+      ) ? previousId : String(sortedLessons[0].id);
       select.value = automationSelectedLessonId;
       select.disabled = false;
-      const lesson = automationSupabaseData.lessons.find(
+      const lesson = sortedLessons.find(
         (item) => String(item.id) === automationSelectedLessonId
       );
       const sublessons = getAutomationLessonSublessons(lesson);
@@ -9488,6 +9682,7 @@ create policy redmitgo_automation_admin_insert_questions
           level: lesson.level || "A1",
           chapterId: lesson.chapter_id,
           label: lesson.label || String(lesson.id),
+          sortOrder: lesson.sort_order,
           meta: lesson.meta || "Lekcia 3–4 min",
           status: lesson.status || "published",
           sublessons: Array.isArray(lesson.sublessons) ? lesson.sublessons : ["Základy"],
@@ -9915,7 +10110,7 @@ create policy redmitgo_automation_admin_insert_questions
       const stAssigns = appState.assignments.filter((a) => a.studentId === st.id);
       const latestAssign = stAssigns[0] || null;
 
-      const lessonOptionsHtml = appState.lessons
+      const lessonOptionsHtml = getSortedCurriculumLessons(appState.lessons)
         .filter((l) => !l.isReview)
         .map((l) => {
           const ch = appState.chapters.find((c) => c.id === l.chapterId);
@@ -10477,6 +10672,7 @@ create policy redmitgo_automation_admin_insert_questions
       const lvl = raw.trim().toUpperCase();
       if (!appState.levels.includes(lvl)) {
         appState.levels.push(lvl);
+        appState.levels.sort(compareLevelNames);
       }
       appState.adminLevel = lvl;
       if (!getChaptersForLevel(lvl).length) {
@@ -10550,11 +10746,13 @@ create policy redmitgo_automation_admin_insert_questions
       const existingLessons = getLessonsInChapter(chapterId);
       const nextIdx = existingLessons.length + 1;
       const newLessonId = `lesson_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+      const sortOrder = appState.lessons.length;
       const newLesson = {
         id: newLessonId,
         level: ch.level,
         chapterId: ch.id,
         label: `Lekcia ${nextIdx}`,
+        sortOrder,
         meta: "Lekcia 3–4 min",
         status: "draft",
         sublessons: ["Základy", "Precvičovanie"],
@@ -10575,7 +10773,7 @@ create policy redmitgo_automation_admin_insert_questions
           status: newLesson.status,
           sublessons: newLesson.sublessons,
           explanation: newLesson.explanation,
-          sort_order: appState.lessons.length
+          sort_order: sortOrder
         });
         if (error) throw new Error(error.message);
         appState.lessons.push(newLesson);
@@ -10588,7 +10786,7 @@ create policy redmitgo_automation_admin_insert_questions
 
     function renderAdminCurriculum() {
       const lvlPills = document.getElementById("admin-level-pills");
-      lvlPills.innerHTML = appState.levels
+      lvlPills.innerHTML = appState.levels.slice().sort(compareLevelNames)
         .map(
           (lvl) =>
             `<button type="button" class="chap-chip ${lvl === appState.adminLevel ? "active" : ""}" onclick="setAdminLevel('${lvl}')">${lvl}</button>`
