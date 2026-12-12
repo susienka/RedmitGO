@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<html lang="sk" data-theme="green" data-card-style="classic" data-season="christmas">
+<html lang="sk" data-theme="green" data-card-style="classic">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#15573B" />
+  <meta name="theme-color" content="#36683A" />
   <meta name="apple-mobile-web-app-title" content="RedmitGO" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <link rel="apple-touch-icon" sizes="180x180" href="logo.png" />
   <link rel="icon" type="image/png" href="logo.png" />
   <link rel="manifest" href="manifest.json" />
-  <title>Vianočné RedmitGO – Nemčina</title>
+  <title>RedmitGO – Nemčina</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -1607,6 +1607,26 @@
       line-height: 1.4;
     }
 
+    .student-documents-card {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .student-document-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .student-document-empty {
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
     .teacher-link {
       display: inline-block;
       margin: 6px 0 4px;
@@ -2240,11 +2260,51 @@
       background: var(--bg-card);
     }
 
+    .rewards-panel {
+      gap: 10px;
+      padding: 14px;
+    }
+
     .rewards-panel h3,
     .lesson-explanation-panel h2,
     .lesson-explanation-panel h3,
     .lesson-explanation-panel p {
       margin: 0;
+    }
+
+    .rewards-panel-section {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .rewards-panel-section h4 {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 850;
+    }
+
+    .rewards-panel-summary {
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.4;
+    }
+
+    .rewards-details {
+      border-top: 1px solid var(--border);
+      padding-top: 9px;
+    }
+
+    .rewards-details summary {
+      color: var(--green-dark);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .rewards-details .rewards-list {
+      margin-top: 9px;
     }
 
     .rewards-list,
@@ -3150,7 +3210,7 @@
     }
 
     .bottom-nav.admin-mode {
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
     }
 
     .b-nav-btn {
@@ -3268,6 +3328,76 @@
       gap: 8px;
     }
 
+    .automation-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .automation-summary-item,
+    .automation-existing-item {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-warm);
+    }
+
+    .automation-summary-item strong,
+    .automation-existing-item strong {
+      display: block;
+      font-size: 12px;
+    }
+
+    .automation-summary-item span,
+    .automation-existing-item span {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+
+    .automation-existing-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 280px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    .automation-json-example {
+      max-height: 260px;
+      overflow: auto;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--bg-warm);
+      color: var(--text);
+      font-size: 11px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .automation-preview-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .automation-preview-section h3 {
+      margin: 0;
+      font-size: 14px;
+    }
+
+    .automation-preview-section p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
     .install-platform-options {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3317,6 +3447,33 @@
     .appearance-customizer h4 {
       font-size: 13px;
       font-weight: 850;
+    }
+
+    .appearance-customizer-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .appearance-customizer > summary {
+      list-style: none;
+      cursor: pointer;
+    }
+
+    .appearance-customizer > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .appearance-customizer > summary::after {
+      content: "+";
+      flex: 0 0 auto;
+      color: var(--green-dark);
+      font-weight: 900;
+    }
+
+    .appearance-customizer[open] > summary::after {
+      content: "-";
     }
 
     .appearance-color-grid {
@@ -3582,658 +3739,6 @@
       background: color-mix(in srgb, var(--aurora-glow) 24%, var(--bg-card));
       color: var(--text);
     }
-
-    :root[data-season="christmas"] {
-      --christmas-red: #A72D3C;
-      --christmas-burgundy: #711F31;
-      --christmas-gold: #C59A45;
-      --christmas-cream: #F6F2E8;
-    }
-
-    :root[data-theme="green"][data-season="christmas"] {
-      color-scheme: light;
-      --bg-outer: #11291F;
-      --bg-app: #F6F2E8;
-      --bg-card: #FFFCF5;
-      --bg-warm: #EEE7D7;
-      --green: #18583C;
-      --green-dark: #0F402C;
-      --green-soft: #E3EEE5;
-      --lime: #D5B45E;
-      --lime-soft: #F3E9C9;
-      --text: #202922;
-      --muted: #5D695F;
-      --border: #D8C8A6;
-      --danger: #A72836;
-      --danger-bg: #FBEAEC;
-      --ok: #1B6244;
-      --ok-bg: #E4F1E8;
-      --button-bg: #15573B;
-      --button-text: #FFFFFF;
-      --primary-text: #FFFFFF;
-      --accent-text: #503513;
-      --christmas-red: #A72D3C;
-      --christmas-burgundy: #711F31;
-      --christmas-gold: #C59A45;
-      --christmas-cream: #F6F2E8;
-      --shadow-phone: 0 24px 60px rgba(8, 29, 20, 0.42);
-    }
-
-    :root[data-season="christmas"] body {
-      background:
-        radial-gradient(circle at 12% 18%, rgba(255, 255, 255, 0.7) 0 1px, transparent 2px),
-        radial-gradient(circle at 83% 72%, rgba(213, 180, 94, 0.22) 0 2px, transparent 3px),
-        var(--bg-outer);
-    }
-
-    :root[data-season="christmas"] .phone-frame {
-      background: var(--bg-app);
-      border-color: var(--christmas-gold);
-    }
-
-    :root[data-theme="green"][data-season="christmas"] #screen-home {
-      background:
-        radial-gradient(circle, rgba(255, 255, 255, 0.82) 1px, transparent 2px) 8px 12px / 64px 78px,
-        radial-gradient(circle, rgba(197, 154, 69, 0.14) 1px, transparent 2px) 32px 38px / 92px 96px,
-        radial-gradient(ellipse at 92% 4%, rgba(197, 154, 69, 0.16), transparent 32%),
-        linear-gradient(180deg, #F9F6EE 0%, var(--bg-app) 72%);
-    }
-
-    :root[data-theme="green"][data-season="christmas"] #screen-home .brand-wordmark {
-      color: var(--green-dark);
-      text-shadow: 0 1px 0 rgba(197, 154, 69, 0.28);
-    }
-
-    :root[data-theme="green"][data-season="christmas"] #screen-home .counter-item {
-      border-color: rgba(197, 154, 69, 0.32);
-      background: var(--bg-card);
-      box-shadow: 0 3px 10px rgba(17, 41, 31, 0.08);
-    }
-
-    :root[data-theme="green"][data-season="christmas"] #screen-home .home-intro,
-    :root[data-theme="green"][data-season="christmas"] #screen-home .goal-card {
-      border-color: rgba(197, 154, 69, 0.48);
-      background: linear-gradient(145deg, var(--bg-card), var(--bg-warm));
-      box-shadow: 0 8px 22px rgba(17, 41, 31, 0.08);
-    }
-
-    :root[data-theme="green"][data-season="christmas"] #screen-home .home-subname {
-      color: var(--christmas-red);
-    }
-
-    :root[data-theme="green"][data-season="christmas"] #screen-home .home-flag-badge {
-      border-color: rgba(197, 154, 69, 0.6);
-      background: linear-gradient(145deg, #FFFCF5, #F3E9C9);
-    }
-
-    :root[data-theme="green"][data-season="christmas"] #screen-home .menu-tile {
-      border-color: rgba(197, 154, 69, 0.4);
-      background: linear-gradient(145deg, var(--bg-card), #F1EBDD);
-      color: var(--text);
-      box-shadow: 0 6px 14px rgba(17, 41, 31, 0.09);
-    }
-
-    :root[data-theme="green"][data-season="christmas"] #screen-home .menu-tile:hover {
-      border-color: var(--christmas-gold);
-      box-shadow: 0 10px 20px rgba(17, 41, 31, 0.14);
-    }
-
-    :root[data-theme="green"][data-season="christmas"] #screen-home .menu-tile-icon {
-      background: var(--green-soft);
-      color: var(--green-dark);
-    }
-
-    :root[data-theme="green"][data-season="christmas"] #screen-home .menu-tile:nth-child(2) .menu-tile-icon {
-      background: #F5E3E5;
-      color: var(--christmas-burgundy);
-    }
-
-    :root[data-theme="green"][data-season="christmas"] #screen-home .menu-tile:nth-child(3) .menu-tile-icon {
-      background: var(--lime-soft);
-      color: #604615;
-    }
-
-    :root[data-theme="green"][data-season="christmas"] #screen-home .goal-xp {
-      background: var(--lime-soft);
-      color: #604615;
-    }
-
-    :root[data-theme="green"][data-season="christmas"] .bar-fill-green,
-    :root[data-theme="green"][data-season="christmas"] .xp-progress-fill {
-      background: linear-gradient(90deg, var(--green), var(--christmas-gold));
-    }
-
-    :root[data-theme="green"][data-season="christmas"] .btn-green,
-    :root[data-theme="green"][data-season="christmas"] .login-form .btn-green {
-      background: var(--green);
-      color: var(--button-text);
-      box-shadow: 0 4px 0 var(--green-dark);
-    }
-
-    :root[data-theme="green"][data-season="christmas"] .btn-green:hover:not(:disabled) {
-      background: #1D6848;
-    }
-
-    :root[data-theme="green"][data-season="christmas"] .btn-red,
-    :root[data-theme="green"][data-season="christmas"] .danger-button {
-      background: var(--christmas-burgundy);
-      color: #FFFFFF;
-    }
-
-    :root[data-theme="green"][data-season="christmas"] .login-lime-hero {
-      background: linear-gradient(135deg, #15573B 0%, #1D6848 62%, #8B2938 100%);
-      border-color: rgba(197, 154, 69, 0.7);
-      color: #FFFFFF;
-      box-shadow: 0 12px 28px rgba(17, 41, 31, 0.18);
-    }
-
-    :root[data-theme="green"][data-season="christmas"] .login-lime-hero h2,
-    :root[data-theme="green"][data-season="christmas"] .login-lime-hero p {
-      color: #FFFFFF;
-    }
-
-    :root[data-theme="green"][data-season="christmas"] .free-plan-callout {
-      border-color: rgba(197, 154, 69, 0.4);
-      background: linear-gradient(120deg, #F5EBDD, #FFFCF5);
-    }
-
-    :root[data-theme="green"][data-season="christmas"] .choice-card.selected,
-    :root[data-theme="green"][data-season="christmas"] .question-type-card.selected {
-      border-color: var(--christmas-gold);
-      background: var(--green-soft);
-      color: var(--text);
-      box-shadow: 0 0 0 2px rgba(197, 154, 69, 0.24);
-    }
-
-    :root[data-theme="green"][data-season="christmas"] .choice-card.selected .choice-num {
-      background: var(--christmas-red);
-      color: #FFFFFF;
-    }
-
-    :root[data-theme="green"][data-season="christmas"] .bottom-nav {
-      border-top-color: var(--border);
-      background: #F8F4EA;
-      box-shadow: 0 -6px 18px rgba(17, 41, 31, 0.06);
-    }
-
-    :root[data-theme="green"][data-season="christmas"] .b-nav-btn.active {
-      color: var(--green-dark);
-    }
-
-    :root[data-theme="green"][data-season="christmas"] .b-nav-btn.active .b-nav-icon-wrap {
-      background: var(--lime-soft);
-      color: #604615;
-    }
-
-    :root[data-theme="green"][data-season="christmas"] :is(button, a, input, select, textarea):focus-visible {
-      outline: 3px solid var(--christmas-gold);
-      outline-offset: 3px;
-    }
-
-    @keyframes christmas-screen-snow {
-      to { background-position: 0 132px, 40px 188px; }
-    }
-
-    @keyframes christmas-home-snow {
-      to { background-position: 8px 118px, 32px 166px, 92% 4%, 0 0; }
-    }
-
-    @keyframes christmas-light-twinkle {
-      50% { opacity: 0.62; }
-    }
-
-    :root[data-season="christmas"] .screen:not(#screen-home):not(#screen-login) {
-      background-color: var(--bg-app);
-      background-image:
-        radial-gradient(circle, rgba(255, 255, 255, 0.82) 1px, transparent 2px),
-        radial-gradient(circle, rgba(197, 154, 69, 0.14) 1px, transparent 2px);
-      background-size: 87px 113px, 137px 161px;
-      animation: christmas-screen-snow 18s linear infinite;
-    }
-
-    :root[data-season="christmas"] #screen-login {
-      background:
-        radial-gradient(circle, rgba(255, 255, 255, 0.8) 1px, transparent 2px) 0 0 / 82px 108px,
-        radial-gradient(circle, rgba(197, 154, 69, 0.14) 1px, transparent 2px) 34px 42px / 126px 148px,
-        radial-gradient(ellipse at 94% 7%, rgba(167, 45, 60, 0.09), transparent 32%),
-        var(--bg-app);
-      animation: christmas-screen-snow 18s linear infinite;
-    }
-
-    :root[data-season="christmas"] #screen-home {
-      animation: christmas-home-snow 18s linear infinite;
-    }
-
-    :root[data-season="christmas"] #screen-home .top-status-bar {
-      position: relative;
-      padding-top: 13px;
-    }
-
-    :root[data-season="christmas"] #screen-home .top-status-bar::before {
-      position: absolute;
-      top: 0;
-      left: 8px;
-      right: 8px;
-      height: 17px;
-      border-bottom: 3px solid rgba(21, 87, 59, 0.9);
-      border-radius: 0 0 50% 50%;
-      content: "";
-      pointer-events: none;
-    }
-
-    :root[data-season="christmas"] #screen-home .top-status-bar::after {
-      position: absolute;
-      top: 3px;
-      left: 14px;
-      right: 14px;
-      height: 9px;
-      background:
-        radial-gradient(circle at 8% 50%, #A72D3C 0 3px, transparent 3.6px),
-        radial-gradient(circle at 29% 50%, #F0CC72 0 3px, transparent 3.6px),
-        radial-gradient(circle at 50% 50%, #A72D3C 0 3px, transparent 3.6px),
-        radial-gradient(circle at 71% 50%, #F0CC72 0 3px, transparent 3.6px),
-        radial-gradient(circle at 92% 50%, #A72D3C 0 3px, transparent 3.6px);
-      animation: christmas-light-twinkle 2.4s ease-in-out infinite;
-      content: "";
-      pointer-events: none;
-    }
-
-    :root[data-season="christmas"] #screen-home .top-status-bar > * {
-      position: relative;
-      z-index: 1;
-    }
-
-    :root[data-theme="green"][data-season="christmas"] #screen-home .home-intro {
-      border-color: var(--christmas-gold);
-      background: linear-gradient(118deg, #15573B 0%, #1D6848 57%, #8B2938 100%);
-      color: #FFFFFF;
-      box-shadow: 0 10px 24px rgba(17, 41, 31, 0.18);
-    }
-
-    :root[data-theme="green"][data-season="christmas"] #screen-home .home-subname {
-      color: #F2D98F;
-    }
-
-    :root[data-theme="green"][data-season="christmas"] #screen-home .home-headline {
-      color: #FFFFFF;
-    }
-
-    :root[data-season="christmas"] #screen-home .home-santa-scene {
-      position: relative;
-      display: grid;
-      flex: 0 0 98px;
-      width: 98px;
-      height: 94px;
-      place-items: center;
-    }
-
-    :root[data-season="christmas"] #screen-home .home-santa-art {
-      display: block;
-      width: 88px;
-      height: 88px;
-      filter: drop-shadow(0 5px 8px rgba(10, 40, 27, 0.22));
-    }
-
-    :root[data-season="christmas"] #screen-home .home-santa-scene .home-flag-badge {
-      position: absolute;
-      right: -3px;
-      bottom: -2px;
-      display: grid;
-      flex: 0 0 42px;
-      width: 42px;
-      height: 42px;
-      place-items: center;
-      border: 2px solid var(--christmas-gold);
-      border-radius: 14px;
-      background: #FFFCF5;
-      box-shadow: 0 4px 10px rgba(17, 41, 31, 0.18);
-    }
-
-    :root[data-season="christmas"] #screen-home .home-santa-scene .de-flag-lg {
-      width: 28px;
-      height: 19px;
-      box-shadow: 0 2px 5px rgba(17, 41, 31, 0.18);
-    }
-
-    :root[data-theme="green"][data-season="christmas"] #screen-home .menu-tile {
-      border-top: 3px solid var(--green);
-    }
-
-    :root[data-theme="green"][data-season="christmas"] #screen-home .menu-tile:nth-child(2) {
-      border-top-color: var(--christmas-red);
-    }
-
-    :root[data-theme="green"][data-season="christmas"] #screen-home .menu-tile:nth-child(3) {
-      border-top-color: var(--christmas-gold);
-    }
-
-    :root[data-theme="green"][data-season="christmas"] #screen-home .goal-card {
-      border-top: 3px solid var(--christmas-red);
-    }
-
-    :root[data-theme="green"][data-season="christmas"] #screen-home .goal-xp {
-      background: var(--christmas-burgundy);
-      color: #FFFFFF;
-    }
-
-    @media (max-width: 380px) {
-      :root[data-season="christmas"] #screen-home .home-intro {
-        gap: 8px;
-        padding: 14px;
-      }
-
-      :root[data-season="christmas"] #screen-home .home-santa-scene {
-        flex-basis: 80px;
-        width: 80px;
-      }
-
-      :root[data-season="christmas"] #screen-home .home-santa-art {
-        width: 76px;
-        height: 76px;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      :root[data-season="christmas"] .screen,
-      :root[data-season="christmas"] #screen-home .top-status-bar::after {
-        animation: none;
-      }
-    }
-
-    :root[data-theme="green"][data-season="christmas"] #screen-login .login-brand {
-      padding-bottom: 12px;
-      border-bottom: 1px solid rgba(197, 154, 69, 0.48);
-    }
-
-    :root[data-theme="green"][data-season="christmas"] #screen-login .login-brand-mark {
-      border: 2px solid var(--christmas-gold);
-      box-shadow: 0 7px 16px rgba(17, 41, 31, 0.2);
-    }
-
-    :root[data-theme="green"][data-season="christmas"] #screen-login .login-brand-head {
-      color: var(--green-dark);
-    }
-
-    :root[data-theme="green"][data-season="christmas"] #screen-login .login-brand-sub {
-      color: var(--christmas-burgundy);
-    }
-
-    :root[data-theme="green"][data-season="christmas"] #screen-login .login-lime-hero {
-      border: 1px solid var(--christmas-gold);
-      background: linear-gradient(125deg, #A72D3C 0%, #7D2634 44%, #15573B 100%);
-      box-shadow: 0 12px 28px rgba(92, 26, 40, 0.2);
-    }
-
-    :root[data-theme="green"][data-season="christmas"] #screen-login .login-lime-hero::before {
-      position: absolute;
-      inset: 0;
-      background:
-        radial-gradient(circle, rgba(255, 255, 255, 0.68) 1px, transparent 2px) 0 0 / 28px 30px,
-        radial-gradient(circle, rgba(240, 204, 114, 0.72) 1px, transparent 2px) 14px 15px / 42px 38px;
-      content: "";
-      opacity: 0.28;
-      pointer-events: none;
-    }
-
-    :root[data-theme="green"][data-season="christmas"] #screen-login .login-lime-hero::after {
-      border-color: rgba(255, 255, 255, 0.2);
-    }
-
-    :root[data-theme="green"][data-season="christmas"] #screen-login .login-panel {
-      border: 1px solid rgba(197, 154, 69, 0.48);
-      border-top: 4px solid var(--christmas-red);
-      background: var(--bg-card);
-      box-shadow: 0 12px 30px rgba(17, 41, 31, 0.09);
-    }
-
-    :root[data-theme="green"][data-season="christmas"] #screen-login .login-panel-title {
-      color: var(--green-dark);
-    }
-
-    :root[data-theme="green"][data-season="christmas"] #screen-login .auth-mode-tabs {
-      border: 1px solid rgba(197, 154, 69, 0.45);
-      background: #EEE7D7;
-    }
-
-    :root[data-theme="green"][data-season="christmas"] #screen-login .auth-mode-tab.active {
-      background: var(--christmas-burgundy);
-      color: #FFFFFF;
-      box-shadow: 0 3px 8px rgba(92, 26, 40, 0.2);
-    }
-
-    :root[data-theme="green"][data-season="christmas"] #screen-login .auth-text-button {
-      color: var(--christmas-burgundy);
-    }
-
-    :root[data-theme="green"][data-season="christmas"] #screen-login .input-box:focus {
-      border-color: var(--christmas-gold);
-      box-shadow: 0 0 0 4px rgba(197, 154, 69, 0.2);
-    }
-
-    :root[data-theme="green"][data-season="christmas"] #screen-login input[type="checkbox"],
-    :root[data-theme="green"][data-season="christmas"] #screen-login input[type="radio"] {
-      accent-color: var(--christmas-red);
-    }
-
-    :root[data-theme="green"][data-season="christmas"] #screen-profile {
-      background:
-        radial-gradient(circle, rgba(255, 255, 255, 0.76) 1px, transparent 2px) 0 0 / 82px 108px,
-        radial-gradient(circle, rgba(197, 154, 69, 0.12) 1px, transparent 2px) 34px 42px / 126px 148px,
-        linear-gradient(180deg, #F9F6EE 0%, var(--bg-app) 70%);
-      animation: christmas-screen-snow 18s linear infinite;
-    }
-
-    :root[data-theme="green"][data-season="christmas"] #screen-profile .screen-title-sm {
-      color: var(--christmas-burgundy);
-    }
-
-    :root[data-theme="green"][data-season="christmas"] #screen-profile .screen-title-sm::after {
-      display: block;
-      width: 58px;
-      height: 3px;
-      margin-top: 7px;
-      border-radius: 999px;
-      background: linear-gradient(90deg, var(--christmas-red), var(--christmas-gold), var(--green));
-      content: "";
-    }
-
-    :root[data-theme="green"][data-season="christmas"] #screen-profile .profile-name-green {
-      color: var(--green);
-      text-shadow: 0 1px 0 rgba(197, 154, 69, 0.22);
-    }
-
-    :root[data-theme="green"][data-season="christmas"] #screen-profile .profile-lime-card {
-      position: relative;
-      flex-shrink: 0;
-      overflow: hidden;
-      border: 1px solid var(--christmas-gold);
-      background: linear-gradient(120deg, #15573B 0%, #1D6848 58%, #8B2938 100%);
-      box-shadow: 0 10px 24px rgba(17, 41, 31, 0.16);
-      color: #FFFFFF;
-    }
-
-    :root[data-theme="green"][data-season="christmas"] #screen-profile .profile-lime-card > * {
-      position: relative;
-      z-index: 1;
-    }
-
-    :root[data-theme="green"][data-season="christmas"] #screen-profile .profile-lime-card::after {
-      position: absolute;
-      top: -34px;
-      right: -24px;
-      width: 108px;
-      height: 108px;
-      border: 10px solid rgba(255, 255, 255, 0.12);
-      border-radius: 50%;
-      content: "";
-      pointer-events: none;
-    }
-
-    :root[data-theme="green"][data-season="christmas"] #screen-profile .profile-lime-tag {
-      color: #F2D98F;
-    }
-
-    :root[data-theme="green"][data-season="christmas"] #screen-profile .profile-lime-title,
-    :root[data-theme="green"][data-season="christmas"] #screen-profile .profile-lime-sub {
-      color: #FFFFFF;
-    }
-
-    :root[data-theme="green"][data-season="christmas"] #screen-profile .xp-level-card,
-    :root[data-theme="green"][data-season="christmas"] #screen-profile .rewards-panel {
-      border-color: rgba(197, 154, 69, 0.46);
-      background: linear-gradient(145deg, var(--bg-card), #F0E9DA);
-      box-shadow: 0 8px 20px rgba(17, 41, 31, 0.08);
-    }
-
-    :root[data-theme="green"][data-season="christmas"] #screen-profile .xp-level-name,
-    :root[data-theme="green"][data-season="christmas"] #screen-profile .rewards-panel h3 {
-      color: var(--christmas-burgundy);
-    }
-
-    :root[data-theme="green"][data-season="christmas"] #screen-profile .level-pill {
-      border: 1px solid var(--christmas-gold);
-      background: var(--christmas-burgundy);
-      color: #FFFFFF;
-    }
-
-    :root[data-theme="green"][data-season="christmas"] #screen-profile .xp-progress-track {
-      background: #E5DDCE;
-    }
-
-    :root[data-theme="green"][data-season="christmas"] #screen-profile .xp-progress-fill {
-      background: linear-gradient(90deg, var(--green), var(--christmas-gold));
-    }
-
-    :root[data-theme="green"][data-season="christmas"] #screen-profile .level-reward-card {
-      border-color: var(--christmas-gold);
-      background: linear-gradient(125deg, #A72D3C 0%, #7D2634 48%, #15573B 100%);
-      color: #FFFFFF;
-      box-shadow: 0 10px 22px rgba(92, 26, 40, 0.15);
-    }
-
-    :root[data-theme="green"][data-season="christmas"] #screen-profile .level-reward-card h4,
-    :root[data-theme="green"][data-season="christmas"] #screen-profile .level-reward-card p {
-      color: #FFFFFF;
-    }
-
-    :root[data-theme="green"][data-season="christmas"] #screen-profile .info-white-card,
-    :root[data-theme="green"][data-season="christmas"] #screen-profile .muted-note-card {
-      border: 1px solid rgba(197, 154, 69, 0.42);
-      border-left: 4px solid var(--christmas-red);
-      background: var(--bg-card);
-      box-shadow: 0 6px 16px rgba(17, 41, 31, 0.06);
-    }
-
-    :root[data-theme="green"][data-season="christmas"] #screen-profile .info-white-card h4,
-    :root[data-theme="green"][data-season="christmas"] #screen-profile .muted-note-card h4 {
-      color: var(--christmas-burgundy);
-    }
-
-    :root[data-theme="green"][data-season="christmas"] #screen-profile .teacher-link {
-      color: var(--green);
-    }
-
-    :root[data-theme="green"][data-season="christmas"] #screen-profile .btn-soft {
-      border: 1px solid var(--christmas-gold);
-      background: var(--lime-soft);
-      color: var(--green-dark);
-    }
-
-    :root[data-theme="green"][data-season="christmas"] #screen-profile .btn-logout {
-      border: 1px solid var(--christmas-burgundy);
-      background: var(--christmas-burgundy);
-      color: #FFFFFF;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      :root[data-theme="green"][data-season="christmas"] #screen-profile {
-        animation: none;
-      }
-    }
-
-    :root[data-theme="dark"][data-season="christmas"] #screen-home {
-      background:
-        radial-gradient(circle, rgba(255, 255, 255, 0.14) 1px, transparent 2px) 8px 12px / 64px 78px,
-        radial-gradient(circle, rgba(197, 154, 69, 0.12) 1px, transparent 2px) 32px 38px / 92px 96px,
-        radial-gradient(ellipse at 92% 4%, rgba(197, 154, 69, 0.1), transparent 32%),
-        var(--bg-app);
-    }
-
-    :root[data-theme="dark"][data-season="christmas"] #screen-home .top-status-bar::before {
-      border-bottom-color: rgba(91, 151, 111, 0.92);
-    }
-
-    :root[data-season="christmas"][data-card-style="aurora"] :is(
-      .xp-level-card,
-      .level-reward-card,
-      .rewards-panel,
-      .reward-item,
-      .choice-card,
-      .word-tile,
-      .ex-prompt-card,
-      .info-white-card,
-      .muted-note-card,
-      .v-card,
-      .week-bars-card,
-      .milestone-card,
-      .step-task-card,
-      .mission-card,
-      .admin-card,
-      .bulk-question-panel,
-      .bulk-question-row,
-      .question-type-card,
-      .question-option-row,
-      .question-preview-card,
-      .lesson-explanation-rule,
-      .lesson-example-item,
-      .lesson-vocabulary-item,
-      .profile-lime-card,
-      .goal-card,
-      #screen-home .home-intro,
-      #screen-home .menu-tile
-    ) {
-      background: linear-gradient(140deg, var(--aurora-start), var(--aurora-end));
-      border-color: color-mix(in srgb, var(--aurora-glow) 42%, var(--border));
-      color: var(--aurora-text);
-      box-shadow: 0 0 0 1px color-mix(in srgb, var(--aurora-glow) 18%, transparent),
-        0 7px 20px color-mix(in srgb, var(--aurora-glow) 18%, transparent);
-    }
-
-    :root[data-season="christmas"][data-card-style="aurora"] :is(
-      .choice-card.selected,
-      .question-type-card.selected
-    ) {
-      background: linear-gradient(140deg, var(--aurora-end), var(--aurora-start));
-      border-color: var(--aurora-glow);
-    }
-
-    :root[data-season="christmas"][data-card-style="aurora"] :is(
-      .profile-lime-title,
-      .profile-lime-tag,
-      .profile-lime-sub,
-      .xp-level-name,
-      .xp-level-meta,
-      .xp-level-next-meta,
-      .reward-item-title,
-      .reward-item-meta,
-      .reward-status,
-      .goal-xp,
-      .level-reward-card h4,
-      .level-reward-card p,
-      .lesson-example-item strong,
-      .lesson-vocabulary-item strong,
-      .question-preview-eyebrow,
-      #screen-home .home-headline,
-      #screen-home .home-subname
-    ) {
-      color: var(--aurora-text);
-    }
-
-    :root[data-season="christmas"][data-card-style="aurora"] #screen-home .home-flag-badge {
-      border-color: var(--aurora-glow);
-      background: linear-gradient(140deg, var(--aurora-start), var(--aurora-end));
-      box-shadow: 0 0 14px color-mix(in srgb, var(--aurora-glow) 22%, transparent);
-    }
   </style>
 </head>
 <body>
@@ -4442,26 +3947,8 @@
           <div id="home-user-sub" class="home-subname">Ahoj!</div>
           <h1 class="home-headline">Malý krok. Veľký pokrok.</h1>
         </div>
-        <div class="home-santa-scene">
-          <svg class="home-santa-art" viewBox="0 0 112 112" role="img" aria-labelledby="home-santa-title">
-            <title id="home-santa-title">Santa Claus</title>
-            <circle cx="56" cy="56" r="53" fill="#F3E9C9" />
-            <circle cx="56" cy="56" r="47" fill="#E3EEE5" />
-            <path d="M18 111c3-22 17-35 38-35s35 13 38 35" fill="#A72D3C" />
-            <path d="M30 98c8-8 17-12 26-12s18 4 26 12v13H30z" fill="#FFFCF5" />
-            <circle cx="56" cy="56" r="29" fill="#F0BE98" />
-            <path d="M31 57c5-10 13-15 25-15s20 5 25 15l-2 23c-4 14-13 22-23 23-10-1-19-9-23-23z" fill="#FFFCF5" />
-            <path d="M30 47c1-20 15-33 33-33 15 0 28 10 32 27-12-8-26-11-40-7-10 3-17 8-25 16z" fill="#A72D3C" />
-            <path d="M29 47c8-8 17-12 27-12 14-1 25 4 36 11l-2 8c-13-8-25-10-38-6-9 2-16 7-22 13z" fill="#FFFCF5" />
-            <circle cx="91" cy="28" r="9" fill="#FFFCF5" />
-            <path d="M41 57c2-2 5-2 7 0M64 57c2-2 5-2 7 0" fill="none" stroke="#304436" stroke-linecap="round" stroke-width="3" />
-            <path d="M39 65c4-5 10-5 16 0 6-5 12-5 18 0-3 7-8 10-18 7-9 3-14 0-16-7z" fill="#FFFCF5" />
-            <ellipse cx="56" cy="68" rx="4" ry="3.5" fill="#D98D72" />
-            <circle cx="56" cy="96" r="2.5" fill="#C59A45" />
-          </svg>
-          <div class="home-flag-badge" aria-label="Nemecká vlajka">
-            <span class="de-flag-lg" aria-hidden="true"><span></span><span></span><span></span></span>
-          </div>
+        <div class="home-flag-badge" aria-label="Nemecká vlajka">
+          <span class="de-flag-lg" aria-hidden="true"><span></span><span></span><span></span></span>
         </div>
       </div>
 
@@ -4796,8 +4283,6 @@
           <div id="profile-xp-fill" class="xp-progress-fill" style="width:0%;"></div>
         </div>
       </div>
-      <div id="profile-level-reward-wrap"></div>
-      <div id="profile-rewards-wrap"></div>
 
       <div id="student-profile-docs-wrap" style="display:none; flex-direction:column; gap:8px;"></div>
       <div id="profile-subscription-wrap"></div>
@@ -5024,6 +4509,89 @@
 
         <div id="admin-vocab-list" style="display:flex; flex-direction:column; gap:8px;"></div>
       </div>
+    </section>
+
+    <!-- ADMIN: AUTOMATIZACIE -->
+    <section id="screen-admin-automations" class="screen">
+      <div class="top-status-bar">
+        <span class="brand-wordmark">
+          <span class="brand-logo-mark" aria-hidden="true"><img src="logo.png" alt="" decoding="async" onload="this.parentElement.classList.add('has-logo')" onerror="this.remove()" /><span class="brand-logo-fallback">RG</span></span>
+          <span>RedmitGO</span>
+        </span>
+        <span class="admin-pill-badge">ADMIN</span>
+      </div>
+
+      <div>
+        <h1 class="screen-title">Automatizácie</h1>
+        <p class="screen-sub">Načítaj obsah, vyber lekciu a skontroluj návrh z AI.</p>
+      </div>
+
+      <div class="info-white-card" style="display:flex; flex-direction:column; gap:8px;">
+        <h4>Iba čítanie a náhľad</h4>
+        <p>Táto sekcia načítava dáta zo Supabase a kontroluje vložený JSON. Nič sa tu neukladá ani nemení; finálne úpravy urobíš v manuálnom editore obsahu.</p>
+      </div>
+
+      <div class="admin-card">
+        <div class="admin-card-row">
+          <div>
+            <h2 style="margin:0; font-size:15px;">Existujúci obsah</h2>
+            <p class="input-helper" style="margin:4px 0 0;">Lekcie a otázky z databázy; slovíčka priradené ku kapitole vybranej lekcie.</p>
+          </div>
+          <button id="automation-refresh-button" type="button" class="admin-mini-btn" onclick="loadAutomationSupabaseData()">Načítať / obnoviť</button>
+        </div>
+        <div id="automation-data-status" class="auth-message" role="status" aria-live="polite" hidden></div>
+        <label class="input-label" for="automation-lesson-select">Lekcia pre kontrolu</label>
+        <select id="automation-lesson-select" class="input-box" onchange="selectAutomationLesson()" disabled>
+          <option value="">Najprv načítaj obsah zo Supabase</option>
+        </select>
+        <div id="automation-existing-data" style="display:flex; flex-direction:column; gap:10px;">
+          <p class="input-helper">Načítaj dáta zo Supabase, aby sa zobrazil existujúci obsah.</p>
+        </div>
+      </div>
+
+      <div class="admin-card">
+        <div>
+          <h2 style="margin:0; font-size:15px;">Vložiť JSON z AI</h2>
+          <p class="input-helper">Vlož vysvetlenie, nové slovíčka a otázky pre vybranú lekciu. Nižšie je podporovaný formát.</p>
+        </div>
+        <details>
+          <summary class="admin-link-btn" style="cursor:pointer;">Zobraziť príklad formátu</summary>
+          <pre class="automation-json-example">{
+  "explanation": {
+    "rule": "Krátke vysvetlenie gramatického pravidla.",
+    "examples": [
+      { "de": "Ich lerne Deutsch.", "sk": "Učím sa po nemecky." }
+    ],
+    "vocabulary": [
+      { "de": "lernen", "sk": "učiť sa" }
+    ]
+  },
+  "vocabulary": [
+    { "article": "das", "word": "Buch", "sk": "kniha", "ex": "Das Buch ist neu." }
+  ],
+  "questions": [
+    {
+      "type": "choice",
+      "sublesson": "Základy",
+      "title": "Vyber správny preklad",
+      "sub": "Ako sa povie kniha?",
+      "lang": "NEMČINA",
+      "source": "das Buch",
+      "topic": "Slovná zásoba",
+      "options": ["kniha", "stôl"],
+      "answer": "kniha",
+      "tip": "Buch znamená kniha."
+    }
+  ]
+}</pre>
+        </details>
+        <label class="input-label" for="automation-json-input">JSON návrh</label>
+        <textarea id="automation-json-input" class="input-box" rows="12" spellcheck="false" placeholder="Vlož celý JSON objekt podľa príkladu vyššie."></textarea>
+        <button type="button" class="btn-green" onclick="processAutomationJson()">Spracovať</button>
+        <div id="automation-json-message" class="auth-message" role="status" aria-live="polite" hidden></div>
+      </div>
+
+      <div id="automation-preview" class="admin-card" hidden aria-live="polite"></div>
     </section>
 
     <!-- ADMIN: OBSAH LEKCIE (EDITOR LEKCIE) -->
@@ -5723,6 +5291,16 @@
       editingVocabOldAudioUrl: "",
       removeExistingVocabAudio: false
     };
+
+    let automationSupabaseData = {
+      chapters: [],
+      lessons: [],
+      questions: [],
+      vocabItems: [],
+      loadedAt: null
+    };
+
+    let automationSelectedLessonId = "";
 
     function hasFullAccess(user = appState.user) {
       return Boolean(user && user.plan === "full");
@@ -6600,13 +6178,14 @@
       const themeOptions = APP_THEMES.map((theme) => {
         const available = !theme.rewardId || hasUnlockedReward(theme.rewardId);
         const selected = !customColorsActive && theme.id === selectedTheme.id;
+        const rewardLevel = LEVEL_REWARDS.find((reward) => reward.id === theme.rewardId)?.level;
         return `
           <div class="reward-item ${available ? "" : "is-locked"}">
             <div>
               <div class="reward-item-title">${escapeHtml(theme.name)}</div>
-              <div class="reward-item-meta">${available ? selected ? "Aktívny vzhľad" : "Odomknutý vzhľad" : `Odomkne sa na Leveli ${LEVEL_REWARDS.find((reward) => reward.id === theme.rewardId)?.level || "?"}`}</div>
+              <div class="reward-item-meta">${available ? selected ? "Aktívny vzhľad" : "Odomknutý vzhľad" : `Odomkne sa na Leveli ${rewardLevel || "?"}`}</div>
             </div>
-            ${available ? `<button type="button" class="reward-select-btn" aria-pressed="${selected}" onclick="selectAppTheme('${theme.id}')">${selected ? "Používa sa" : "Použiť"}</button>` : `<span class="reward-status">Zamknuté</span>`}
+            ${available ? `<button type="button" class="reward-select-btn" aria-pressed="${selected}" onclick="selectAppTheme('${theme.id}')">${selected ? "Používa sa" : "Použiť"}</button>` : `<span class="reward-status">Level ${rewardLevel || "?"}</span>`}
           </div>
         `;
       }).join("");
@@ -6617,8 +6196,8 @@
           <button type="button" class="reward-select-btn" aria-pressed="${appState.selectedCardStyle === "classic"}" onclick="selectAppCardStyle('classic')">${appState.selectedCardStyle === "classic" ? "Používa sa" : "Použiť"}</button>
         </div>
         <div class="reward-item ${cardStyleUnlocked ? "" : "is-locked"}">
-          <div><div class="reward-item-title">Kartičky Aurora</div><div class="reward-item-meta">${cardStyleUnlocked ? "Jemne žiarivý okraj kariet" : "Odmení sa na Leveli 17"}</div></div>
-          ${cardStyleUnlocked ? `<button type="button" class="reward-select-btn" aria-pressed="${appState.selectedCardStyle === "aurora"}" onclick="selectAppCardStyle('aurora')">${appState.selectedCardStyle === "aurora" ? "Používa sa" : "Použiť"}</button>` : `<span class="reward-status">Zamknuté</span>`}
+          <div><div class="reward-item-title">Kartičky Aurora</div><div class="reward-item-meta">${cardStyleUnlocked ? "Jemne žiarivý okraj kariet" : "Odomknú sa na Leveli 17"}</div></div>
+          ${cardStyleUnlocked ? `<button type="button" class="reward-select-btn" aria-pressed="${appState.selectedCardStyle === "aurora"}" onclick="selectAppCardStyle('aurora')">${appState.selectedCardStyle === "aurora" ? "Používa sa" : "Použiť"}</button>` : `<span class="reward-status">Level 17</span>`}
         </div>
       `;
       const auroraColorsUnlocked = hasUnlockedReward("aurora-colors");
@@ -6629,24 +6208,26 @@
         </label>
       `;
       const auroraColorControls = `
-        <div class="appearance-customizer ${auroraColorsUnlocked ? "" : "is-locked"}">
-          <div>
+        <details class="appearance-customizer ${auroraColorsUnlocked ? "" : "is-locked"}">
+          <summary class="appearance-customizer-title-row">
             <h4>Vlastné farby Aurora</h4>
-            <p class="reward-item-meta">${auroraColorsUnlocked ? "Uprav tri odtiene svietiacich kartičiek." : "Odomkne sa na Leveli 18."}</p>
-          </div>
+            <span class="reward-status">${auroraColorsUnlocked ? "Odomknuté" : "Level 18"}</span>
+          </summary>
+          <p class="reward-item-meta">${auroraColorsUnlocked ? "Uprav tri odtiene svietiacich kartičiek." : "Odomkne sa na Leveli 18."}</p>
           <div class="appearance-color-grid">
             ${renderColorPicker("Základný odtieň", appState.auroraColors.start, !auroraColorsUnlocked, "updateAuroraColor('start', this.value)")}
             ${renderColorPicker("Druhý odtieň", appState.auroraColors.end, !auroraColorsUnlocked, "updateAuroraColor('end', this.value)")}
             ${renderColorPicker("Žiara a okraj", appState.auroraColors.glow, !auroraColorsUnlocked, "updateAuroraColor('glow', this.value)")}
           </div>
-        </div>
+        </details>
       `;
       const customAppColorControls = `
-        <div class="appearance-customizer ${appColorsUnlocked ? "" : "is-locked"}">
-          <div>
+        <details class="appearance-customizer ${appColorsUnlocked ? "" : "is-locked"}">
+          <summary class="appearance-customizer-title-row">
             <h4>Vlastné farby celej aplikácie</h4>
-            <p class="reward-item-meta">${appColorsUnlocked ? "Zmeny sa použijú v celej aplikácii." : "Odomkne sa na Leveli 19."}</p>
-          </div>
+            <span class="reward-status">${appColorsUnlocked ? "Odomknuté" : "Level 19"}</span>
+          </summary>
+          <p class="reward-item-meta">${appColorsUnlocked ? "Zmeny sa použijú v celej aplikácii." : "Odomkne sa na Leveli 19."}</p>
           <div class="appearance-color-grid">
             ${renderColorPicker("Hlavná farba", appState.customAppColors.primary, !appColorsUnlocked, "updateCustomAppColor('primary', this.value)")}
             ${renderColorPicker("Akcentná farba", appState.customAppColors.accent, !appColorsUnlocked, "updateCustomAppColor('accent', this.value)")}
@@ -6661,7 +6242,7 @@
             </button>
             <button type="button" class="reward-select-btn" ${appColorsUnlocked ? "" : "disabled"} onclick="resetAppAppearance()">Obnoviť predvolenú tému</button>
           </div>
-        </div>
+        </details>
       `;
       const rewards = LEVEL_REWARDS.map((reward) => {
         const unlocked = hasUnlockedReward(reward.id);
@@ -6689,22 +6270,23 @@
         <section class="rewards-panel" aria-labelledby="${containerId}-title">
           <div>
             <h3 id="${containerId}-title">Moje odmeny a štýl</h3>
-            <div class="reward-item-meta">Level ${level} · ${appState.unlockedRewards.length} odomknutých odmien</div>
+            <div class="rewards-panel-summary">Level ${level} · ${appState.unlockedRewards.length} odomknutých odmien</div>
+            <div class="rewards-panel-summary">Uprav si vzhľad a pozri, ktoré odmeny ťa čakajú ďalej.</div>
           </div>
-          <div>
-            <div class="input-label">Farebná téma</div>
+          <div class="rewards-panel-section">
+            <h4>Farebné témy</h4>
             <div class="reward-theme-options">${themeOptions}</div>
           </div>
-          <div>
-            <div class="input-label">Štýl kartičiek</div>
+          <div class="rewards-panel-section">
+            <h4>Štýl kartičiek</h4>
             <div class="reward-theme-options">${cardStyleOptions}</div>
           </div>
           ${auroraColorControls}
           ${customAppColorControls}
-          <div>
-            <div class="input-label">Odmeny na ceste k Levelu 20</div>
+          <details class="rewards-details">
+            <summary>Odmeny na ceste k Levelu 20</summary>
             <div class="rewards-list">${rewards}</div>
-          </div>
+          </details>
           <div id="${containerId}-message" class="input-helper" role="status" aria-live="polite" hidden></div>
         </section>
       `;
@@ -6712,7 +6294,6 @@
 
     function renderAllRewardsPanels() {
       renderRewardsPanel("progress-rewards-wrap");
-      renderRewardsPanel("profile-rewards-wrap");
     }
 
     function applyUserAppearance() {
@@ -6733,7 +6314,6 @@
       }
       root.dataset.theme = appState.selectedTheme;
       root.dataset.cardStyle = appState.selectedCardStyle;
-      root.dataset.season = "christmas";
       if (hasUnlockedReward("custom-app-colors") && appState.customAppColors.enabled) {
         const colors = normalizeCustomAppColors(appState.customAppColors);
         root.style.setProperty("--bg-outer", mixHexColors(colors.background, colors.text, 0.2));
@@ -6790,13 +6370,11 @@
     }
 
     function showRewardsSaveMessage(message, isError = false) {
-      ["progress-rewards-wrap", "profile-rewards-wrap"].forEach((containerId) => {
-        const messageEl = document.getElementById(`${containerId}-message`);
-        if (!messageEl) return;
-        messageEl.textContent = message;
-        messageEl.style.color = isError ? "var(--danger)" : "var(--green-dark)";
-        messageEl.hidden = !message;
-      });
+      const messageEl = document.getElementById("progress-rewards-wrap-message");
+      if (!messageEl) return;
+      messageEl.textContent = message;
+      messageEl.style.color = isError ? "var(--danger)" : "var(--green-dark)";
+      messageEl.hidden = !message;
     }
 
     async function selectAppTheme(themeId) {
@@ -6923,7 +6501,7 @@
       const overlay = document.getElementById("level-reward-overlay");
       if (!overlay) return;
       overlay.querySelectorAll(".confetti-piece").forEach((piece) => piece.remove());
-      const colors = ["#15573B", "#A72D3C", "#C59A45", "#FFFFFF", "#711F31"];
+      const colors = ["#A7C96A", "#506F3A", "#F7C84B", "#FFFFFF", "#E98FA4"];
       for (let i = 0; i < 42; i++) {
         const piece = document.createElement("span");
         piece.className = "confetti-piece";
@@ -7102,6 +6680,12 @@
               <svg class="svg-ic" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
             </span>
             <span>Obsah</span>
+          </button>
+          <button type="button" class="b-nav-btn ${appState.adminTab === "automations" ? "active" : ""}" onclick="openAdminTab('automations')">
+            <span class="b-nav-icon-wrap">
+              <svg class="svg-ic" viewBox="0 0 24 24"><path d="M4 7h6m4 0h6M4 17h6m4 0h6"/><circle cx="12" cy="7" r="2"/><circle cx="12" cy="17" r="2"/><path d="M7 4v6m10 4v6"/></svg>
+            </span>
+            <span>Automatizácie</span>
           </button>
           <button type="button" class="b-nav-btn ${appState.adminTab === "system" ? "active" : ""}" onclick="openAdminTab('system')">
             <span class="b-nav-icon-wrap">
@@ -8785,7 +8369,7 @@
 
     function renderProfilePasswordCard() {
       const wrap = document.getElementById("profile-password-wrap");
-      if (!appState.user || appState.user.accountType !== "self_registered") {
+      if (!appState.user || !appState.user.authUserId) {
         wrap.innerHTML = "";
         return;
       }
@@ -8796,7 +8380,7 @@
           <h4>Zmena hesla</h4>
           <p style="margin:0;">${pendingRecoveryEmail
             ? `6-miestny kód bol odoslaný na ${escapeHtml(pendingRecoveryEmail)}.`
-            : `Na e-mail ${email || "priradený k účtu"} pošleme 6-miestny overovací kód.`}</p>
+            : `Na e-mail ${email || "priradený k účtu"} pošleme 6-miestny overovací kód. Po jeho overení si nastavíš vlastné heslo.`}</p>
           <button id="profile-password-reset-button" type="button" class="btn-soft" onclick="sendPasswordResetCode()" style="${pendingRecoveryEmail ? "display:none;" : ""}">Poslať kód na e-mail</button>
           <div id="profile-password-message" class="auth-message" role="status" aria-live="polite" hidden></div>
           <div id="profile-password-code-panel" class="email-code-panel" hidden>
@@ -8826,7 +8410,7 @@
 
     async function sendPasswordResetCode() {
       const button = document.getElementById("profile-password-reset-button");
-      if (!button || !appState.user || appState.user.accountType !== "self_registered") return;
+      if (!button || !appState.user || !appState.user.authUserId) return;
       if (!sb) {
         setAuthMessage("profile-password-message", "Zmena hesla momentálne nie je dostupná. Skús to neskôr.", "error");
         return;
@@ -8876,6 +8460,14 @@
         setAuthMessage("profile-password-message", "Zadaj celý 6-miestny kód z e-mailu.", "error");
         return;
       }
+      if (password.length < 6) {
+        setAuthMessage("profile-password-message", "Nové heslo musí mať aspoň 6 znakov.", "error");
+        return;
+      }
+      if (password !== confirmation) {
+        setAuthMessage("profile-password-message", "Zadané heslá sa nezhodujú.", "error");
+        return;
+      }
       if (!sb) {
         setAuthMessage("profile-password-message", "Zmena hesla momentálne nie je dostupná. Skús to neskôr.", "error");
         return;
@@ -8899,15 +8491,6 @@
             return;
           }
           recoveryOtpVerifiedEmail = pendingRecoveryEmail;
-        }
-
-        if (password.length < 6) {
-          setAuthMessage("profile-password-message", "Nové heslo musí mať aspoň 6 znakov.", "error");
-          return;
-        }
-        if (password !== confirmation) {
-          setAuthMessage("profile-password-message", "Zadané heslá sa nezhodujú.", "error");
-          return;
         }
 
         phase = "update";
@@ -8959,8 +8542,6 @@
       document.getElementById("profile-active-lesson-title").textContent = curObj ? curObj.label : "Žiadna lekcia";
       document.getElementById("profile-active-chapter-sub").textContent = `${lvl} / Kapitola ${chapNum}${chap ? ` · ${chap.title}` : ""}`;
       renderXpLevelCard("profile");
-      document.getElementById("profile-level-reward-wrap").innerHTML = getLevelRewardCardHtml();
-      renderRewardsPanel("profile-rewards-wrap");
       renderProfileSubscription();
       renderProfilePasswordCard();
 
@@ -8969,11 +8550,11 @@
         if (!hasOnlineMaterialsAccess()) {
           docsWrap.style.display = "flex";
           docsWrap.innerHTML = `
-            <div class="info-white-card" style="display:flex; flex-direction:column; gap:8px;">
+            <div class="info-white-card student-documents-card">
               <h4>Dokumenty a materiály</h4>
               <p>Materiály sú vyhradené pre študentov online hodín.</p>
               ${appState.onlineMaterialsAccessError
-                ? `<small>Oprávnenie sa nepodarilo overiť: ${escapeHtml(appState.onlineMaterialsAccessError)}</small>`
+                ? `<p>Oprávnenie sa nepodarilo overiť: ${escapeHtml(appState.onlineMaterialsAccessError)}</p>`
                 : ""}
               <div id="profile-docs-message" class="auth-message" role="status" aria-live="polite" hidden></div>
             </div>
@@ -8981,7 +8562,7 @@
         } else if (appState.documentAccessLoadError) {
           docsWrap.style.display = "flex";
           docsWrap.innerHTML = `
-            <div class="info-white-card">
+            <div class="info-white-card student-documents-card">
               <h4>Dokumenty a materiály</h4>
               <p>${escapeHtml(appState.documentAccessLoadError)}</p>
             </div>
@@ -8992,19 +8573,20 @@
           );
           docsWrap.style.display = "flex";
           docsWrap.innerHTML = `
-            <div class="info-white-card" style="display:flex; flex-direction:column; gap:8px;">
-              <h4>Tvoje dokumenty od učiteľa</h4>
+            <div class="info-white-card student-documents-card">
+              <h4>Dokumenty a materiály</h4>
+              <p>Materiály, ktoré ti sprístupnil učiteľ.</p>
               <div id="profile-docs-message" class="auth-message" role="status" aria-live="polite" hidden></div>
               ${myDocs
                 .map(
                   (d) => `
-                  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding-top:4px;">
+                  <div class="student-document-row">
                     <span style="font-size:13px; font-weight:700;">${escapeHtml(d.title)}</span>
                     <button type="button" class="doc-link-chip" data-open-student-document="${escapeHtml(String(d.id))}">Otvoriť &rarr;</button>
                   </div>
                 `
                 )
-                .join("") || `<p>Zatiaľ nemáš pridelené žiadne dokumenty.</p>`}
+                .join("") || `<p class="student-document-empty">Zatiaľ nemáš pridelené žiadne dokumenty.</p>`}
             </div>
           `;
           docsWrap.querySelectorAll("[data-open-student-document]").forEach((button) => {
@@ -9101,7 +8683,523 @@
         switchContentBuilderTab(appState.builderTab === "vocab" ? "vocab" : "curriculum");
       } else if (tab === "system") {
         activateScreen("screen-admin-system", "admin");
+      } else if (tab === "automations") {
+        activateScreen("screen-admin-automations", "admin");
+        loadAutomationSupabaseData();
       }
+    }
+
+    function setAutomationMessage(elementId, message, state = "") {
+      const element = document.getElementById(elementId);
+      if (!element) return;
+      element.textContent = message;
+      element.dataset.state = state;
+      element.hidden = !message;
+    }
+
+    async function loadAutomationSupabaseData() {
+      const button = document.getElementById("automation-refresh-button");
+      const lessonSelect = document.getElementById("automation-lesson-select");
+      if (!appState.isAdmin) {
+        setAutomationMessage("automation-data-status", "Načítanie je dostupné iba v admin paneli.", "error");
+        return;
+      }
+      if (!sb) {
+        setAutomationMessage("automation-data-status", "Supabase momentálne nie je dostupné.", "error");
+        return;
+      }
+
+      if (button) button.disabled = true;
+      automationSupabaseData = { chapters: [], lessons: [], questions: [], vocabItems: [], loadedAt: null };
+      automationSelectedLessonId = "";
+      if (lessonSelect) {
+        lessonSelect.disabled = true;
+        lessonSelect.innerHTML = `<option value="">Načítavam lekcie...</option>`;
+      }
+      document.getElementById("automation-existing-data").innerHTML =
+        `<p class="input-helper">Načítavam existujúce dáta zo Supabase.</p>`;
+      document.getElementById("automation-preview").hidden = true;
+      setAutomationMessage("automation-json-message", "", "");
+      setAutomationMessage("automation-data-status", "Načítavam existujúce dáta zo Supabase...");
+
+      try {
+        const [chaptersResult, lessonsResult, questionsResult, vocabResult] = await Promise.all([
+          sb.from("chapters").select("*").order("number", { ascending: true }),
+          sb.from("lessons").select("*").order("sort_order", { ascending: true }),
+          sb.from("questions").select("*").order("sort_order", { ascending: true }),
+          sb.from("vocab_items").select("*").order("id", { ascending: true })
+        ]);
+        const failedResult = [chaptersResult, lessonsResult, questionsResult, vocabResult].find((result) => result.error);
+        if (failedResult) throw new Error(failedResult.error.message);
+
+        automationSupabaseData = {
+          chapters: chaptersResult.data || [],
+          lessons: lessonsResult.data || [],
+          questions: questionsResult.data || [],
+          vocabItems: vocabResult.data || [],
+          loadedAt: new Date()
+        };
+        renderAutomationLessonOptions();
+        renderAutomationExistingData();
+        setAutomationMessage(
+          "automation-data-status",
+          `Načítané iba na čítanie: ${automationSupabaseData.lessons.length} lekcií, ${automationSupabaseData.questions.length} otázok a ${automationSupabaseData.vocabItems.length} slovíčok · ${automationSupabaseData.loadedAt.toLocaleTimeString("sk-SK")}.`,
+          "success"
+        );
+      } catch (error) {
+        console.error("Dáta pre automatizácie sa nepodarilo načítať zo Supabase.", error);
+        setAutomationMessage(
+          "automation-data-status",
+          `Dáta sa nepodarilo načítať: ${error.message || error}`,
+          "error"
+        );
+        if (lessonSelect) lessonSelect.innerHTML = `<option value="">Načítanie zlyhalo</option>`;
+        document.getElementById("automation-existing-data").innerHTML =
+          `<p class="input-helper">Skontroluj pripojenie a oprávnenia Supabase a skús načítať dáta znova.</p>`;
+      } finally {
+        if (button) button.disabled = false;
+      }
+    }
+
+    function renderAutomationLessonOptions() {
+      const select = document.getElementById("automation-lesson-select");
+      if (!select) return;
+      const previousId = automationSelectedLessonId;
+      const chaptersById = new Map(automationSupabaseData.chapters.map((chapter) => [String(chapter.id), chapter]));
+      select.innerHTML = automationSupabaseData.lessons
+        .map((lesson) => {
+          const chapter = chaptersById.get(String(lesson.chapter_id));
+          const chapterLabel = chapter ? ` · Kap. ${chapter.number || ""} ${chapter.title || ""}` : "";
+          const questionCount = automationSupabaseData.questions.filter(
+            (question) => String(question.lesson_id) === String(lesson.id)
+          ).length;
+          const label = `${lesson.level || "A1"}${chapterLabel} · ${lesson.label || lesson.id} · ${questionCount} otázok`;
+          return `<option value="${escapeHtml(String(lesson.id))}">${escapeHtml(label)}</option>`;
+        })
+        .join("");
+
+      if (!automationSupabaseData.lessons.length) {
+        select.innerHTML = `<option value="">V Supabase sa nenašli žiadne lekcie</option>`;
+        select.disabled = true;
+        automationSelectedLessonId = "";
+        return;
+      }
+
+      automationSelectedLessonId = automationSupabaseData.lessons.some(
+        (lesson) => String(lesson.id) === previousId
+      ) ? previousId : String(automationSupabaseData.lessons[0].id);
+      select.value = automationSelectedLessonId;
+      select.disabled = false;
+    }
+
+    function selectAutomationLesson() {
+      const select = document.getElementById("automation-lesson-select");
+      automationSelectedLessonId = select ? select.value : "";
+      document.getElementById("automation-preview").hidden = true;
+      setAutomationMessage("automation-json-message", "Lekcia sa zmenila. Spracuj JSON znova, aby sa kontroloval voči jej obsahu.", "");
+      renderAutomationExistingData();
+    }
+
+    function renderAutomationExistingData() {
+      const container = document.getElementById("automation-existing-data");
+      if (!container) return;
+      const lesson = automationSupabaseData.lessons.find(
+        (item) => String(item.id) === automationSelectedLessonId
+      );
+      if (!automationSupabaseData.loadedAt || !lesson) {
+        container.innerHTML = `<p class="input-helper">${automationSupabaseData.loadedAt
+          ? "Vyber lekciu, aby sa zobrazil jej existujúci obsah."
+          : "Najprv načítaj obsah zo Supabase."}</p>`;
+        return;
+      }
+
+      const chapter = automationSupabaseData.chapters.find(
+        (item) => String(item.id) === String(lesson.chapter_id)
+      );
+      const questions = automationSupabaseData.questions.filter(
+        (item) => String(item.lesson_id) === String(lesson.id)
+      );
+      const vocabulary = automationSupabaseData.vocabItems.filter(
+        (item) => String(item.chapter_id) === String(lesson.chapter_id)
+      );
+      const explanation = lesson.explanation && typeof lesson.explanation === "object"
+        ? JSON.stringify(lesson.explanation, null, 2)
+        : String(lesson.explanation || "Vysvetlenie zatiaľ nie je vyplnené.");
+      const questionItems = questions.length
+        ? questions.map((question) => `
+            <div class="automation-existing-item">
+              <strong>${escapeHtml(question.title || question.source_text || "Otázka bez nadpisu")}</strong>
+              <span>${escapeHtml(question.q_type || "choice")} · ${escapeHtml(question.source_text || "Bez zadania")} · Správne: ${escapeHtml(question.correct_answer || "neuvedené")}</span>
+            </div>
+          `).join("")
+        : `<p class="input-helper">K tejto lekcii zatiaľ nie sú uložené otázky.</p>`;
+      const vocabularyItems = vocabulary.length
+        ? vocabulary.map((word) => `
+            <div class="automation-existing-item">
+              <strong>${escapeHtml([word.article, word.word].filter(Boolean).join(" "))} — ${escapeHtml(word.sk_translation || "bez prekladu")}</strong>
+              <span>${escapeHtml(word.example_sentence || "Bez príkladovej vety")}</span>
+            </div>
+          `).join("")
+        : `<p class="input-helper">V kapitole zatiaľ nie sú uložené slovíčka.</p>`;
+
+      container.innerHTML = `
+        <div class="automation-summary-grid">
+          <div class="automation-summary-item">
+            <strong>${escapeHtml(lesson.level || "A1")} · ${escapeHtml(lesson.label || lesson.id)}</strong>
+            <span>${escapeHtml(chapter ? chapter.title : "Kapitola bez názvu")} · ${escapeHtml(lesson.status || "published")}</span>
+          </div>
+          <div class="automation-summary-item">
+            <strong>${questions.length} otázok</strong>
+            <span>Existujúce otázky tejto lekcie</span>
+          </div>
+          <div class="automation-summary-item">
+            <strong>${vocabulary.length} slovíčok</strong>
+            <span>Existujúce slovíčka v kapitole</span>
+          </div>
+        </div>
+        <details>
+          <summary class="admin-link-btn" style="cursor:pointer;">Vysvetlenie, príklady a slovíčka v lekcii</summary>
+          <pre class="automation-json-example">${escapeHtml(explanation)}</pre>
+        </details>
+        <details>
+          <summary class="admin-link-btn" style="cursor:pointer;">Otázky v lekcii (${questions.length})</summary>
+          <div class="automation-existing-list">${questionItems}</div>
+        </details>
+        <details>
+          <summary class="admin-link-btn" style="cursor:pointer;">Slovíčka v kapitole (${vocabulary.length})</summary>
+          <div class="automation-existing-list">${vocabularyItems}</div>
+        </details>
+      `;
+    }
+
+    function normalizeAutomationText(value) {
+      return String(value ?? "")
+        .normalize("NFC")
+        .toLocaleLowerCase("sk")
+        .replace(/ß/g, "ss")
+        .replace(/[^\p{L}\p{N}]+/gu, " ")
+        .trim()
+        .replace(/\s+/g, " ");
+    }
+
+    function normalizeAutomationVocabularyWord(value) {
+      return normalizeAutomationText(value).replace(/^(der|die|das)\s+/, "");
+    }
+
+    function areAutomationTextsSimilar(first, second) {
+      const left = normalizeAutomationText(first);
+      const right = normalizeAutomationText(second);
+      if (!left || !right) return false;
+      if (left === right) return true;
+      const leftWords = new Set(left.split(" ").filter((word) => word.length > 1));
+      const rightWords = new Set(right.split(" ").filter((word) => word.length > 1));
+      if (!leftWords.size || !rightWords.size) return false;
+      const overlap = [...leftWords].filter((word) => rightWords.has(word)).length;
+      return overlap / new Set([...leftWords, ...rightWords]).size >= 0.8;
+    }
+
+    function parseAutomationVocabularyItem(item, index, label, issues) {
+      if (!item || typeof item !== "object" || Array.isArray(item)) {
+        issues.push(`${label} ${index + 1}: očakáva sa objekt.`);
+        return null;
+      }
+      const word = String(item.word || item.de || item.german || "").trim();
+      const translation = String(item.sk || item.translation || item.sk_translation || "").trim();
+      if (!word || !translation) {
+        issues.push(`${label} ${index + 1}: vyplň nemecké slovo (word/de) aj slovenský preklad (sk).`);
+        return null;
+      }
+      return {
+        article: String(item.article || "").trim(),
+        word,
+        translation,
+        example: String(item.ex || item.example || item.example_sentence || "").trim()
+      };
+    }
+
+    function parseAutomationQuestion(item, index, issues) {
+      if (!item || typeof item !== "object" || Array.isArray(item)) {
+        issues.push(`Otázka ${index + 1}: očakáva sa objekt.`);
+        return null;
+      }
+      const rawType = String(item.type || item.q_type || "choice").trim().toLowerCase().replace(/[\s-]+/g, "_");
+      const type = ["sentence", "word_order", "sentence_order"].includes(rawType)
+        ? "sentence"
+        : ["choice", "multiple_choice"].includes(rawType)
+          ? "choice"
+          : "";
+      if (!type) {
+        issues.push(`Otázka ${index + 1}: typ musí byť "choice" alebo "sentence".`);
+        return null;
+      }
+      const source = String(item.source || item.source_text || item.prompt || "").trim();
+      const answer = String(item.answer || item.correct_answer || item.correctAnswer || "").trim();
+      const options = Array.isArray(item.options)
+        ? item.options.map((option) => String(
+            option && typeof option === "object" ? option.text || option.value || "" : option
+          ).trim()).filter(Boolean)
+        : [];
+      if (!source) issues.push(`Otázka ${index + 1}: vyplň zadanie (source).`);
+      if (!answer) issues.push(`Otázka ${index + 1}: vyplň správnu odpoveď (answer).`);
+      if (type === "choice" && options.length < 2) {
+        issues.push(`Otázka ${index + 1}: typ choice potrebuje aspoň dve možnosti odpovede.`);
+      }
+      if (type === "choice" && answer && options.length && !options.some(
+        (option) => normalizeAutomationText(option) === normalizeAutomationText(answer)
+      )) {
+        issues.push(`Otázka ${index + 1}: správna odpoveď musí byť uvedená medzi možnosťami.`);
+      }
+      return {
+        type,
+        sublesson: String(item.sublesson || "Základy").trim(),
+        title: String(item.title || (type === "choice" ? "Vyber správnu odpoveď" : "Poskladaj vetu")).trim(),
+        subtitle: String(item.sub || item.subtitle || "").trim(),
+        lang: String(item.lang || "NEMČINA").trim(),
+        source,
+        topic: String(item.topic || "").trim(),
+        options,
+        answer,
+        words: Array.isArray(item.words) ? item.words.map((word) => String(word).trim()).filter(Boolean) : answer.split(/\s+/).filter(Boolean),
+        tip: String(item.tip || "").trim()
+      };
+    }
+
+    function renderAutomationPreview(preview) {
+      const container = document.getElementById("automation-preview");
+      if (!container) return;
+      const explanation = preview.explanation;
+      const examples = explanation ? explanation.examples.map((example) => `
+        <div class="automation-existing-item">
+          <strong>${escapeHtml(example.de)}</strong>
+          <span>${escapeHtml(example.sk)}</span>
+        </div>
+      `).join("") : "";
+      const newVocabulary = preview.newVocabulary.length
+        ? preview.newVocabulary.map((item) => `
+            <div class="automation-existing-item">
+              <strong>${escapeHtml([item.article, item.word].filter(Boolean).join(" "))} — ${escapeHtml(item.translation)}</strong>
+              <span>${escapeHtml(item.example || "Bez príkladovej vety")}</span>
+            </div>
+          `).join("")
+        : `<p>Nové slovíčka neboli navrhnuté.</p>`;
+      const duplicateVocabulary = preview.duplicateVocabulary.length
+        ? preview.duplicateVocabulary.map((item) => `
+            <div class="automation-existing-item">
+              <strong>${escapeHtml(item.proposed.word)} — ${escapeHtml(item.proposed.translation)}</strong>
+              <span>${item.source === "supabase"
+                ? `Už existuje podobné slovíčko: ${escapeHtml([item.existing.article, item.existing.word].filter(Boolean).join(" "))} — ${escapeHtml(item.existing.sk_translation || "")}`
+                : "Rovnaké slovíčko sa opakuje vo vloženom JSON-e."}</span>
+            </div>
+          `).join("")
+        : `<p>Žiadne podobné slovíčka sa nenašli.</p>`;
+      const newQuestions = preview.newQuestions.length
+        ? preview.newQuestions.map((item) => `
+            <div class="automation-existing-item">
+              <strong>${escapeHtml(item.title)} · ${item.type === "choice" ? "Výber odpovede" : "Poskladanie vety"}</strong>
+              <span>${escapeHtml(item.source)} · Správne: ${escapeHtml(item.answer)}</span>
+              ${item.options.length ? `<span>Možnosti: ${item.options.map(escapeHtml).join(" · ")}</span>` : ""}
+              ${item.tip ? `<span>Vysvetlenie: ${escapeHtml(item.tip)}</span>` : ""}
+            </div>
+          `).join("")
+        : `<p>Nové otázky neboli navrhnuté.</p>`;
+      const duplicateQuestions = preview.duplicateQuestions.length
+        ? preview.duplicateQuestions.map((item) => `
+            <div class="automation-existing-item">
+              <strong>${escapeHtml(item.proposed.title)} · ${escapeHtml(item.proposed.source)}</strong>
+              <span>${item.source === "supabase"
+                ? `Podobná otázka už existuje: ${escapeHtml(item.existing.title || item.existing.source_text || "Bez nadpisu")} · ${escapeHtml(item.existing.source_text || "")}`
+                : "Podobná otázka sa opakuje vo vloženom JSON-e."}</span>
+            </div>
+          `).join("")
+        : `<p>Žiadne podobné otázky sa nenašli.</p>`;
+
+      container.innerHTML = `
+        <h2 style="margin:0; font-size:15px;">Náhľad pre ${escapeHtml(preview.lessonLabel)}</h2>
+        <div class="input-helper">Návrh sa iba zobrazuje v tomto prehliadači; databáza nebola zmenená.</div>
+        <section class="automation-preview-section">
+          <h3>Vysvetlenie lekcie</h3>
+          ${explanation
+            ? `<p>${escapeHtml(explanation.rule || "Bez textu pravidla.")}</p>${examples ? `<div class="automation-existing-list">${examples}</div>` : `<p>Bez príkladov.</p>`}`
+            : `<p>V JSON-e nie je uvedené vysvetlenie.</p>`}
+        </section>
+        <section class="automation-preview-section">
+          <h3>Nové slovíčka (${preview.newVocabulary.length})</h3>
+          <div class="automation-existing-list">${newVocabulary}</div>
+        </section>
+        <section class="automation-preview-section">
+          <h3>Podobné / už existujúce slovíčka (${preview.duplicateVocabulary.length})</h3>
+          <div class="automation-existing-list">${duplicateVocabulary}</div>
+        </section>
+        <section class="automation-preview-section">
+          <h3>Nové otázky (${preview.newQuestions.length})</h3>
+          <div class="automation-existing-list">${newQuestions}</div>
+        </section>
+        <section class="automation-preview-section">
+          <h3>Podobné / už existujúce otázky (${preview.duplicateQuestions.length})</h3>
+          <div class="automation-existing-list">${duplicateQuestions}</div>
+        </section>
+      `;
+      container.hidden = false;
+    }
+
+    function processAutomationJson() {
+      const previewContainer = document.getElementById("automation-preview");
+      previewContainer.hidden = true;
+      previewContainer.innerHTML = "";
+      setAutomationMessage("automation-json-message", "", "");
+      if (!automationSupabaseData.loadedAt) {
+        setAutomationMessage("automation-json-message", "Najprv načítaj aktuálne dáta zo Supabase.", "error");
+        return;
+      }
+      const lesson = automationSupabaseData.lessons.find(
+        (item) => String(item.id) === automationSelectedLessonId
+      );
+      if (!lesson) {
+        setAutomationMessage("automation-json-message", "Vyber lekciu, voči ktorej sa má JSON skontrolovať.", "error");
+        return;
+      }
+
+      let parsed;
+      try {
+        parsed = JSON.parse(document.getElementById("automation-json-input").value);
+      } catch (error) {
+        setAutomationMessage("automation-json-message", `JSON sa nepodarilo načítať: ${error.message}`, "error");
+        return;
+      }
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+        setAutomationMessage("automation-json-message", "Vlož JSON objekt s vysvetlením, slovíčkami alebo otázkami.", "error");
+        return;
+      }
+
+      const issues = [];
+      const explanationValue = parsed.explanation;
+      let explanation = null;
+      const rawVocabulary = [];
+      if (explanationValue !== undefined && explanationValue !== null) {
+        if (typeof explanationValue !== "object" || Array.isArray(explanationValue)) {
+          issues.push("Pole explanation musí byť objekt.");
+        } else {
+          const rawExamples = explanationValue.examples === undefined ? [] : explanationValue.examples;
+          const explanationVocabulary = explanationValue.vocabulary === undefined ? [] : explanationValue.vocabulary;
+          if (!Array.isArray(rawExamples)) issues.push("explanation.examples musí byť pole objektov de/sk.");
+          if (!Array.isArray(explanationVocabulary)) issues.push("explanation.vocabulary musí byť pole slovíčok de/sk.");
+          const examples = Array.isArray(rawExamples) ? rawExamples.map((example, index) => {
+            if (!example || typeof example !== "object" || Array.isArray(example) ||
+              !String(example.de || "").trim() || !String(example.sk || "").trim()) {
+              issues.push(`Príklad ${index + 1}: vyplň de aj sk.`);
+              return null;
+            }
+            return { de: String(example.de).trim(), sk: String(example.sk).trim() };
+          }).filter(Boolean) : [];
+          if (Array.isArray(explanationVocabulary)) {
+            explanationVocabulary.forEach((item, index) => {
+              rawVocabulary.push(parseAutomationVocabularyItem(item, index, "Slovíčko vo vysvetlení", issues));
+            });
+          }
+          explanation = {
+            rule: String(explanationValue.rule || "").trim(),
+            examples
+          };
+        }
+      }
+
+      if (parsed.vocabulary !== undefined && !Array.isArray(parsed.vocabulary)) {
+        issues.push("Pole vocabulary musí byť pole slovíčok.");
+      } else if (Array.isArray(parsed.vocabulary)) {
+        parsed.vocabulary.forEach((item, index) => {
+          rawVocabulary.push(parseAutomationVocabularyItem(item, index, "Slovíčko", issues));
+        });
+      }
+
+      const rawQuestions = parsed.questions === undefined ? [] : parsed.questions;
+      if (!Array.isArray(rawQuestions)) {
+        issues.push("Pole questions musí byť pole otázok.");
+      }
+      const proposedQuestions = Array.isArray(rawQuestions)
+        ? rawQuestions.map((item, index) => parseAutomationQuestion(item, index, issues)).filter(Boolean)
+        : [];
+      const proposedVocabulary = rawVocabulary.filter(Boolean);
+      if (!explanation && !proposedVocabulary.length && !proposedQuestions.length) {
+        issues.push("JSON neobsahuje žiadne vysvetlenie, slovíčka ani otázky na náhľad.");
+      }
+      if (issues.length) {
+        setAutomationMessage("automation-json-message", issues.join(" "), "error");
+        return;
+      }
+
+      const existingVocabulary = automationSupabaseData.vocabItems.filter(
+        (item) => String(item.chapter_id) === String(lesson.chapter_id)
+      );
+      const seenVocabulary = new Set();
+      const newVocabulary = [];
+      const duplicateVocabulary = [];
+      proposedVocabulary.forEach((item) => {
+        const key = normalizeAutomationVocabularyWord(item.word);
+        const existing = existingVocabulary.find(
+          (word) => normalizeAutomationVocabularyWord(word.word) === key
+        );
+        if (existing) {
+          duplicateVocabulary.push({ proposed: item, existing, source: "supabase" });
+        } else if (seenVocabulary.has(key)) {
+          duplicateVocabulary.push({
+            proposed: item,
+            existing: { article: "", word: item.word, sk_translation: item.translation },
+            source: "json"
+          });
+        } else {
+          seenVocabulary.add(key);
+          newVocabulary.push(item);
+        }
+      });
+
+      const existingQuestions = automationSupabaseData.questions.filter(
+        (item) => String(item.lesson_id) === String(lesson.id)
+      );
+      const seenQuestions = [];
+      const newQuestions = [];
+      const duplicateQuestions = [];
+      proposedQuestions.forEach((question) => {
+        const existing = existingQuestions.find((candidate) => {
+          const sameType = String(candidate.q_type || "choice").toLowerCase() === question.type;
+          const sourceSimilar = areAutomationTextsSimilar(candidate.source_text, question.source);
+          const sameTitleAndAnswer = areAutomationTextsSimilar(candidate.title, question.title) &&
+            normalizeAutomationText(candidate.correct_answer) === normalizeAutomationText(question.answer);
+          return sameType && (sourceSimilar || sameTitleAndAnswer);
+        });
+        const repeatedProposal = seenQuestions.find((candidate) =>
+          candidate.type === question.type &&
+          (areAutomationTextsSimilar(candidate.source, question.source) ||
+            (areAutomationTextsSimilar(candidate.title, question.title) &&
+              normalizeAutomationText(candidate.answer) === normalizeAutomationText(question.answer)))
+        );
+        if (existing) {
+          duplicateQuestions.push({ proposed: question, existing, source: "supabase" });
+        } else if (repeatedProposal) {
+          duplicateQuestions.push({
+            proposed: question,
+            existing: { title: repeatedProposal.title, source_text: repeatedProposal.source },
+            source: "json"
+          });
+        } else {
+          seenQuestions.push(question);
+          newQuestions.push(question);
+        }
+      });
+
+      const preview = {
+        lessonLabel: `${lesson.level || "A1"} · ${lesson.label || lesson.id}`,
+        explanation,
+        newVocabulary,
+        duplicateVocabulary,
+        newQuestions,
+        duplicateQuestions
+      };
+      renderAutomationPreview(preview);
+      setAutomationMessage(
+        "automation-json-message",
+        `Náhľad pripravený: ${newVocabulary.length} nových slovíčok, ${newQuestions.length} nových otázok a ${duplicateVocabulary.length + duplicateQuestions.length} podobných položiek. Nič sa nezapísalo do Supabase.`,
+        "success"
+      );
     }
 
     function openAdminSub(screenId) {
