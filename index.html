@@ -4527,8 +4527,8 @@
       </div>
 
       <div class="info-white-card" style="display:flex; flex-direction:column; gap:8px;">
-        <h4>Iba čítanie a náhľad</h4>
-        <p>Táto sekcia načítava dáta zo Supabase a kontroluje vložený JSON. Nič sa tu neukladá ani nemení; finálne úpravy urobíš v manuálnom editore obsahu.</p>
+        <h4>Zápis až po tvojom potvrdení</h4>
+        <p>„Spracovať“ pripraví iba náhľad. Zápis do Supabase nastane až po kliknutí na tlačidlo uloženia; potom môžeš lekciu ďalej upravovať v manuálnom editore.</p>
       </div>
 
       <div class="admin-card">
@@ -4586,9 +4586,14 @@
 }</pre>
         </details>
         <label class="input-label" for="automation-json-input">JSON návrh</label>
-        <textarea id="automation-json-input" class="input-box" rows="12" spellcheck="false" placeholder="Vlož celý JSON objekt podľa príkladu vyššie."></textarea>
+        <textarea id="automation-json-input" class="input-box" rows="12" spellcheck="false" oninput="invalidateAutomationPreview()" placeholder="Vlož celý JSON objekt podľa príkladu vyššie."></textarea>
         <button type="button" class="btn-green" onclick="processAutomationJson()">Spracovať</button>
         <div id="automation-json-message" class="auth-message" role="status" aria-live="polite" hidden></div>
+        <details id="automation-sql-container" hidden>
+          <summary class="admin-link-btn" style="cursor:pointer;">SQL opravy / oprávnení pre Supabase</summary>
+          <p class="input-helper">V Supabase Dashboard otvor SQL Editor, vlož SQL nižšie a stlač Run. Potom skús uložiť znova.</p>
+          <pre id="automation-sql-instructions" class="automation-json-example"></pre>
+        </details>
       </div>
 
       <div id="automation-preview" class="admin-card" hidden aria-live="polite"></div>
@@ -5301,6 +5306,7 @@
     };
 
     let automationSelectedLessonId = "";
+    let automationPreparedPreview = null;
 
     function hasFullAccess(user = appState.user) {
       return Boolean(user && user.plan === "full");
@@ -5879,6 +5885,7 @@
             await sb.from("vocab_items").insert(
               appState.vocabItems.map((v) => ({
                 chapter_id: v.chapterId && validChapSet.has(v.chapterId) ? v.chapterId : null,
+                ...(v.lessonId && validLessonSet.has(v.lessonId) ? { lesson_id: v.lessonId } : {}),
                 level: v.level || "A1",
                 article: v.article,
                 word: v.word,
@@ -6051,6 +6058,7 @@
           appState.vocabItems = vocabRes.data.map((v) => ({
             level: v.level || "A1",
             chapterId: v.chapter_id,
+            lessonId: v.lesson_id || null,
             article: v.article,
             word: v.word,
             sk: v.sk_translation,
@@ -8697,6 +8705,25 @@
       element.hidden = !message;
     }
 
+    function setAutomationSqlInstructions(sql) {
+      const container = document.getElementById("automation-sql-container");
+      const instructions = document.getElementById("automation-sql-instructions");
+      if (!container || !instructions) return;
+      instructions.textContent = sql;
+      container.hidden = !sql;
+      container.open = Boolean(sql);
+    }
+
+    function invalidateAutomationPreview() {
+      automationPreparedPreview = null;
+      const preview = document.getElementById("automation-preview");
+      if (preview) {
+        preview.hidden = true;
+        preview.innerHTML = "";
+      }
+      setAutomationMessage("automation-json-message", "JSON sa zmenil. Pred uložením ho znova spracuj.", "");
+    }
+
     async function loadAutomationSupabaseData() {
       const button = document.getElementById("automation-refresh-button");
       const lessonSelect = document.getElementById("automation-lesson-select");
@@ -8712,6 +8739,7 @@
       if (button) button.disabled = true;
       automationSupabaseData = { chapters: [], lessons: [], questions: [], vocabItems: [], loadedAt: null };
       automationSelectedLessonId = "";
+      automationPreparedPreview = null;
       if (lessonSelect) {
         lessonSelect.disabled = true;
         lessonSelect.innerHTML = `<option value="">Načítavam lekcie...</option>`;
@@ -8720,6 +8748,7 @@
         `<p class="input-helper">Načítavam existujúce dáta zo Supabase.</p>`;
       document.getElementById("automation-preview").hidden = true;
       setAutomationMessage("automation-json-message", "", "");
+      setAutomationSqlInstructions("");
       setAutomationMessage("automation-data-status", "Načítavam existujúce dáta zo Supabase...");
 
       try {
@@ -8795,8 +8824,11 @@
     function selectAutomationLesson() {
       const select = document.getElementById("automation-lesson-select");
       automationSelectedLessonId = select ? select.value : "";
+      automationPreparedPreview = null;
       document.getElementById("automation-preview").hidden = true;
+      document.getElementById("automation-preview").innerHTML = "";
       setAutomationMessage("automation-json-message", "Lekcia sa zmenila. Spracuj JSON znova, aby sa kontroloval voči jej obsahu.", "");
+      setAutomationSqlInstructions("");
       renderAutomationExistingData();
     }
 
@@ -8882,37 +8914,27 @@
         .replace(/\s+/g, " ");
     }
 
-    function normalizeAutomationVocabularyWord(value) {
-      return normalizeAutomationText(value).replace(/^(der|die|das)\s+/, "");
-    }
-
-    function areAutomationTextsSimilar(first, second) {
-      const left = normalizeAutomationText(first);
-      const right = normalizeAutomationText(second);
-      if (!left || !right) return false;
-      if (left === right) return true;
-      const leftWords = new Set(left.split(" ").filter((word) => word.length > 1));
-      const rightWords = new Set(right.split(" ").filter((word) => word.length > 1));
-      if (!leftWords.size || !rightWords.size) return false;
-      const overlap = [...leftWords].filter((word) => rightWords.has(word)).length;
-      return overlap / new Set([...leftWords, ...rightWords]).size >= 0.8;
-    }
-
     function parseAutomationVocabularyItem(item, index, label, issues) {
+      if (typeof item === "string") item = { word: item };
       if (!item || typeof item !== "object" || Array.isArray(item)) {
-        issues.push(`${label} ${index + 1}: očakáva sa objekt.`);
+        issues.push(`${label} ${index + 1}: očakáva sa text slovíčka alebo objekt.`);
         return null;
       }
-      const word = String(item.word || item.de || item.german || "").trim();
-      const translation = String(item.sk || item.translation || item.sk_translation || "").trim();
-      if (!word || !translation) {
-        issues.push(`${label} ${index + 1}: vyplň nemecké slovo (word/de) aj slovenský preklad (sk).`);
+      let word = String(item.word || item.de || item.german || item.context_de || "").trim();
+      let article = String(item.article || item.art || item.gender || "").trim();
+      const articleMatch = word.match(/^(der|die|das)\s+(.+)$/i);
+      if (!article && articleMatch) {
+        article = articleMatch[1].toLowerCase();
+        word = articleMatch[2].trim();
+      }
+      if (!word) {
+        issues.push(`${label} ${index + 1}: nemecké slovo (word/de) nesmie byť prázdne.`);
         return null;
       }
       return {
-        article: String(item.article || "").trim(),
+        article,
         word,
-        translation,
+        translation: String(item.sk || item.translation || item.sk_translation || item.context_sk || "").trim(),
         example: String(item.ex || item.example || item.example_sentence || "").trim()
       };
     }
@@ -8932,12 +8954,28 @@
         issues.push(`Otázka ${index + 1}: typ musí byť "choice" alebo "sentence".`);
         return null;
       }
-      const source = String(item.source || item.source_text || item.prompt || "").trim();
+      const source = String(item.source || item.source_text || item.context_de || item.prompt || "").trim();
       const answer = String(item.answer || item.correct_answer || item.correctAnswer || "").trim();
       const options = Array.isArray(item.options)
-        ? item.options.map((option) => String(
-            option && typeof option === "object" ? option.text || option.value || "" : option
-          ).trim()).filter(Boolean)
+        ? item.options.map((option) => {
+            if (!option || typeof option !== "object" || Array.isArray(option)) {
+              return String(option || "").trim();
+            }
+            const candidates = [
+              option.text,
+              option.label,
+              option.value,
+              option.sk,
+              option.translation,
+              option.sk_translation,
+              option.de,
+              option.word,
+              option.german
+            ].map((value) => String(value || "").trim()).filter(Boolean);
+            return candidates.find((candidate) =>
+              normalizeAutomationText(candidate) === normalizeAutomationText(answer)
+            ) || candidates[0] || "";
+          }).filter(Boolean)
         : [];
       if (!source) issues.push(`Otázka ${index + 1}: vyplň zadanie (source).`);
       if (!answer) issues.push(`Otázka ${index + 1}: vyplň správnu odpoveď (answer).`);
@@ -8974,71 +9012,51 @@
           <span>${escapeHtml(example.sk)}</span>
         </div>
       `).join("") : "";
-      const newVocabulary = preview.newVocabulary.length
-        ? preview.newVocabulary.map((item) => `
-            <div class="automation-existing-item">
-              <strong>${escapeHtml([item.article, item.word].filter(Boolean).join(" "))} — ${escapeHtml(item.translation)}</strong>
-              <span>${escapeHtml(item.example || "Bez príkladovej vety")}</span>
-            </div>
-          `).join("")
-        : `<p>Nové slovíčka neboli navrhnuté.</p>`;
-      const duplicateVocabulary = preview.duplicateVocabulary.length
-        ? preview.duplicateVocabulary.map((item) => `
-            <div class="automation-existing-item">
-              <strong>${escapeHtml(item.proposed.word)} — ${escapeHtml(item.proposed.translation)}</strong>
-              <span>${item.source === "supabase"
-                ? `Už existuje podobné slovíčko: ${escapeHtml([item.existing.article, item.existing.word].filter(Boolean).join(" "))} — ${escapeHtml(item.existing.sk_translation || "")}`
-                : "Rovnaké slovíčko sa opakuje vo vloženom JSON-e."}</span>
-            </div>
-          `).join("")
-        : `<p>Žiadne podobné slovíčka sa nenašli.</p>`;
-      const newQuestions = preview.newQuestions.length
-        ? preview.newQuestions.map((item) => `
-            <div class="automation-existing-item">
-              <strong>${escapeHtml(item.title)} · ${item.type === "choice" ? "Výber odpovede" : "Poskladanie vety"}</strong>
-              <span>${escapeHtml(item.source)} · Správne: ${escapeHtml(item.answer)}</span>
-              ${item.options.length ? `<span>Možnosti: ${item.options.map(escapeHtml).join(" · ")}</span>` : ""}
-              ${item.tip ? `<span>Vysvetlenie: ${escapeHtml(item.tip)}</span>` : ""}
-            </div>
-          `).join("")
-        : `<p>Nové otázky neboli navrhnuté.</p>`;
-      const duplicateQuestions = preview.duplicateQuestions.length
-        ? preview.duplicateQuestions.map((item) => `
-            <div class="automation-existing-item">
-              <strong>${escapeHtml(item.proposed.title)} · ${escapeHtml(item.proposed.source)}</strong>
-              <span>${item.source === "supabase"
-                ? `Podobná otázka už existuje: ${escapeHtml(item.existing.title || item.existing.source_text || "Bez nadpisu")} · ${escapeHtml(item.existing.source_text || "")}`
-                : "Podobná otázka sa opakuje vo vloženom JSON-e."}</span>
-            </div>
-          `).join("")
-        : `<p>Žiadne podobné otázky sa nenašli.</p>`;
+      const vocabularyItems = preview.vocabulary.map((item) => `
+        <div class="automation-existing-item">
+          <strong>${escapeHtml([item.article, item.word].filter(Boolean).join(" "))} — ${escapeHtml(item.translation || "Preklad neuvedený")}</strong>
+          <span>${escapeHtml(item.example || "Bez príkladovej vety")}${item.translation ? "" : " · Preklad môžeš doplniť manuálne."}</span>
+        </div>
+      `).join("");
+      const questionItems = preview.questions.map((item) => `
+        <div class="automation-existing-item">
+          <strong>${escapeHtml(item.title)} · ${item.type === "choice" ? "Výber odpovede" : "Poskladanie vety"}</strong>
+          <span>${escapeHtml(item.source)} · Správne: ${escapeHtml(item.answer)}</span>
+          ${item.options.length ? `<span>Možnosti: ${item.options.map(escapeHtml).join(" · ")}</span>` : ""}
+          ${item.tip ? `<span>Vysvetlenie: ${escapeHtml(item.tip)}</span>` : ""}
+        </div>
+      `).join("");
 
       container.innerHTML = `
         <h2 style="margin:0; font-size:15px;">Náhľad pre ${escapeHtml(preview.lessonLabel)}</h2>
-        <div class="input-helper">Návrh sa iba zobrazuje v tomto prehliadači; databáza nebola zmenená.</div>
+        <div class="input-helper">${preview.vocabularyGenerated
+          ? "Slovíčka boli vytvorené z nemeckých výrazov v otázkach, pretože JSON neobsahoval slovíčka."
+          : "V náhľade sú všetky slovíčka z JSON-u bez odstraňovania podobných alebo opakovaných položiek."}</div>
         <section class="automation-preview-section">
           <h3>Vysvetlenie lekcie</h3>
           ${explanation
             ? `<p>${escapeHtml(explanation.rule || "Bez textu pravidla.")}</p>${examples ? `<div class="automation-existing-list">${examples}</div>` : `<p>Bez príkladov.</p>`}`
-            : `<p>V JSON-e nie je uvedené vysvetlenie.</p>`}
+            : `<p>V JSON-e nie je uvedené vysvetlenie; uložené vysvetlenie ostane nezmenené.</p>`}
         </section>
         <section class="automation-preview-section">
-          <h3>Nové slovíčka (${preview.newVocabulary.length})</h3>
-          <div class="automation-existing-list">${newVocabulary}</div>
+          <h3>Všetky slovíčka na pridanie (${preview.vocabulary.length})</h3>
+          <div class="automation-existing-list">${vocabularyItems || "<p>V JSON-e neboli slovíčka.</p>"}</div>
         </section>
         <section class="automation-preview-section">
-          <h3>Podobné / už existujúce slovíčka (${preview.duplicateVocabulary.length})</h3>
-          <div class="automation-existing-list">${duplicateVocabulary}</div>
+          <h3>Všetky otázky na pridanie (${preview.questions.length})</h3>
+          <div class="automation-existing-list">${questionItems || "<p>V JSON-e nie sú otázky.</p>"}</div>
         </section>
-        <section class="automation-preview-section">
-          <h3>Nové otázky (${preview.newQuestions.length})</h3>
-          <div class="automation-existing-list">${newQuestions}</div>
-        </section>
-        <section class="automation-preview-section">
-          <h3>Podobné / už existujúce otázky (${preview.duplicateQuestions.length})</h3>
-          <div class="automation-existing-list">${duplicateQuestions}</div>
-        </section>
+        <button id="automation-save-button" type="button" class="btn-green" ${preview.saveState.complete ? "disabled" : ""}>
+          ${preview.saveState.complete
+            ? "Uložené"
+            : "Uložiť do databázy (vysvetlenie + všetky slovíčka + otázky)"}
+        </button>
+        <button id="automation-open-lesson-editor" type="button" class="btn-soft">Otvoriť lekciu v manuálnom editore</button>
       `;
+      container.querySelector("#automation-save-button").addEventListener("click", saveAutomationPreview);
+      container.querySelector("#automation-open-lesson-editor").addEventListener("click", () => {
+        openLessonEditor(preview.lessonId);
+      });
       container.hidden = false;
     }
 
@@ -9046,7 +9064,9 @@
       const previewContainer = document.getElementById("automation-preview");
       previewContainer.hidden = true;
       previewContainer.innerHTML = "";
+      automationPreparedPreview = null;
       setAutomationMessage("automation-json-message", "", "");
+      setAutomationSqlInstructions("");
       if (!automationSupabaseData.loadedAt) {
         setAutomationMessage("automation-json-message", "Najprv načítaj aktuálne dáta zo Supabase.", "error");
         return;
@@ -9074,15 +9094,15 @@
       const issues = [];
       const explanationValue = parsed.explanation;
       let explanation = null;
-      const rawVocabulary = [];
+      const vocabulary = [];
       if (explanationValue !== undefined && explanationValue !== null) {
         if (typeof explanationValue !== "object" || Array.isArray(explanationValue)) {
           issues.push("Pole explanation musí byť objekt.");
         } else {
           const rawExamples = explanationValue.examples === undefined ? [] : explanationValue.examples;
-          const explanationVocabulary = explanationValue.vocabulary === undefined ? [] : explanationValue.vocabulary;
+          const rawExplanationVocabulary = explanationValue.vocabulary === undefined ? [] : explanationValue.vocabulary;
           if (!Array.isArray(rawExamples)) issues.push("explanation.examples musí byť pole objektov de/sk.");
-          if (!Array.isArray(explanationVocabulary)) issues.push("explanation.vocabulary musí byť pole slovíčok de/sk.");
+          if (!Array.isArray(rawExplanationVocabulary)) issues.push("explanation.vocabulary musí byť pole slovíčok de/sk.");
           const examples = Array.isArray(rawExamples) ? rawExamples.map((example, index) => {
             if (!example || typeof example !== "object" || Array.isArray(example) ||
               !String(example.de || "").trim() || !String(example.sk || "").trim()) {
@@ -9091,115 +9111,371 @@
             }
             return { de: String(example.de).trim(), sk: String(example.sk).trim() };
           }).filter(Boolean) : [];
-          if (Array.isArray(explanationVocabulary)) {
-            explanationVocabulary.forEach((item, index) => {
-              rawVocabulary.push(parseAutomationVocabularyItem(item, index, "Slovíčko vo vysvetlení", issues));
+          const explanationVocabulary = [];
+          if (Array.isArray(rawExplanationVocabulary)) {
+            rawExplanationVocabulary.forEach((item, index) => {
+              const vocabularyItem = parseAutomationVocabularyItem(item, index, "Slovíčko vo vysvetlení", issues);
+              if (!vocabularyItem) return;
+              vocabulary.push(vocabularyItem);
+              explanationVocabulary.push({
+                de: vocabularyItem.word,
+                sk: vocabularyItem.translation
+              });
             });
           }
           explanation = {
             rule: String(explanationValue.rule || "").trim(),
-            examples
+            examples,
+            vocabulary: explanationVocabulary
           };
         }
       }
 
-      if (parsed.vocabulary !== undefined && !Array.isArray(parsed.vocabulary)) {
-        issues.push("Pole vocabulary musí byť pole slovíčok.");
-      } else if (Array.isArray(parsed.vocabulary)) {
-        parsed.vocabulary.forEach((item, index) => {
-          rawVocabulary.push(parseAutomationVocabularyItem(item, index, "Slovíčko", issues));
+      ["vocab", "vocabulary", "slovicka"].forEach((field) => {
+        if (!Object.prototype.hasOwnProperty.call(parsed, field)) return;
+        if (!Array.isArray(parsed[field])) {
+          issues.push(`Pole ${field} musí byť pole slovíčok.`);
+          return;
+        }
+        parsed[field].forEach((item, index) => {
+          const vocabularyItem = parseAutomationVocabularyItem(item, index, `Slovíčko (${field})`, issues);
+          if (vocabularyItem) vocabulary.push(vocabularyItem);
         });
-      }
+      });
 
       const rawQuestions = parsed.questions === undefined ? [] : parsed.questions;
       if (!Array.isArray(rawQuestions)) {
         issues.push("Pole questions musí byť pole otázok.");
       }
-      const proposedQuestions = Array.isArray(rawQuestions)
+      const questions = Array.isArray(rawQuestions)
         ? rawQuestions.map((item, index) => parseAutomationQuestion(item, index, issues)).filter(Boolean)
         : [];
-      const proposedVocabulary = rawVocabulary.filter(Boolean);
-      if (!explanation && !proposedVocabulary.length && !proposedQuestions.length) {
-        issues.push("JSON neobsahuje žiadne vysvetlenie, slovíčka ani otázky na náhľad.");
+
+      let vocabularyGenerated = false;
+      if (!vocabulary.length && Array.isArray(rawQuestions)) {
+        const generatedVocabulary = [];
+        const addGeneratedVocabulary = (item) => {
+          const vocabularyItem = parseAutomationVocabularyItem(
+            item,
+            generatedVocabulary.length,
+            "Automaticky vytvorené slovíčko",
+            issues
+          );
+          if (vocabularyItem) generatedVocabulary.push(vocabularyItem);
+        };
+        rawQuestions.forEach((question) => {
+          if (!question || typeof question !== "object" || Array.isArray(question)) return;
+          const contextGerman = String(question.context_de || "").trim();
+          if (contextGerman) {
+            addGeneratedVocabulary({
+              word: contextGerman,
+              article: question.article || "",
+              sk: question.context_sk || question.context_translation || question.translation || ""
+            });
+          }
+          (Array.isArray(question.options) ? question.options : []).forEach((option) => {
+            if (option && typeof option === "object" && !Array.isArray(option)) {
+              const word = option.de || option.word || option.german || option.context_de ||
+                option.text || option.label || option.value || "";
+              if (!String(word).trim()) return;
+              addGeneratedVocabulary({
+                word,
+                article: option.article || option.art || "",
+                sk: option.sk || option.translation || option.sk_translation || ""
+              });
+              return;
+            }
+            const optionText = String(option || "").trim();
+            if (!optionText) return;
+            const translationPair = optionText.match(/^(.+?)\s+(?:—|\|)\s+(.+)$/);
+            addGeneratedVocabulary(translationPair
+              ? { word: translationPair[1], sk: translationPair[2] }
+              : { word: optionText });
+          });
+        });
+        vocabulary.push(...generatedVocabulary);
+        vocabularyGenerated = generatedVocabulary.length > 0;
+      }
+
+      if (!vocabulary.length) {
+        issues.push("Nenašli sa žiadne slovíčka. Pridaj pole vocab/vocabulary/slovicka alebo nemecké výrazy do context_de/options otázok.");
       }
       if (issues.length) {
         setAutomationMessage("automation-json-message", issues.join(" "), "error");
         return;
       }
 
-      const existingVocabulary = automationSupabaseData.vocabItems.filter(
-        (item) => String(item.chapter_id) === String(lesson.chapter_id)
-      );
-      const seenVocabulary = new Set();
-      const newVocabulary = [];
-      const duplicateVocabulary = [];
-      proposedVocabulary.forEach((item) => {
-        const key = normalizeAutomationVocabularyWord(item.word);
-        const existing = existingVocabulary.find(
-          (word) => normalizeAutomationVocabularyWord(word.word) === key
-        );
-        if (existing) {
-          duplicateVocabulary.push({ proposed: item, existing, source: "supabase" });
-        } else if (seenVocabulary.has(key)) {
-          duplicateVocabulary.push({
-            proposed: item,
-            existing: { article: "", word: item.word, sk_translation: item.translation },
-            source: "json"
-          });
-        } else {
-          seenVocabulary.add(key);
-          newVocabulary.push(item);
+      const preview = {
+        lessonId: String(lesson.id),
+        lessonLabel: `${lesson.level || "A1"} · ${lesson.label || lesson.id}`,
+        explanation,
+        vocabulary,
+        vocabularyGenerated,
+        questions,
+        saveState: {
+          explanation: !explanation,
+          vocabulary: false,
+          questions: false,
+          complete: false
         }
-      });
+      };
+      automationPreparedPreview = preview;
+      renderAutomationPreview(preview);
+      setAutomationMessage(
+        "automation-json-message",
+        `Náhľad pripravený: všetkých ${vocabulary.length} slovíčok a ${questions.length} otázok sa uloží bez filtrovania duplicít. Zatiaľ sa nič nezapísalo do Supabase.`,
+        "success"
+      );
+    }
+
+    function automationSupabaseErrorMessage(error) {
+      return [
+        error && error.code ? `Kód ${error.code}` : "",
+        error && error.message ? error.message : String(error || "Neznáma chyba Supabase."),
+        error && error.details ? `Detaily: ${error.details}` : "",
+        error && error.hint ? `Tip Supabase: ${error.hint}` : ""
+      ].filter(Boolean).join(" · ");
+    }
+
+    function automationSqlForSaveError(error) {
+      const code = String(error && error.code || "");
+      const message = String(error && error.message || error || "").toLowerCase();
+      if (/lesson_id/.test(message) && (
+        code === "42703" || code === "PGRST204" ||
+        /column|schema cache|does not exist|not found/.test(message)
+      )) {
+        return `-- Pridá väzbu slovíčka na lekciu; lessons.id je textový identifikátor.
+alter table public.vocab_items
+  add column if not exists lesson_id text;
+
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_constraint
+    where conname = 'vocab_items_lesson_id_fkey'
+      and conrelid = 'public.vocab_items'::regclass
+  ) then
+    alter table public.vocab_items
+      add constraint vocab_items_lesson_id_fkey
+      foreign key (lesson_id) references public.lessons(id) on delete set null;
+  end if;
+end
+$$;
+
+create index if not exists vocab_items_lesson_id_idx
+  on public.vocab_items (lesson_id);
+
+notify pgrst, 'reload schema';`;
+      }
+
+      if (code === "42501" || /row-level security|permission denied|hidden by rls|active-admin update policy/.test(message)) {
+        return `-- Spusti, ak chyba Supabase hlási RLS alebo nedostatočné oprávnenie.
+grant update on table public.lessons to authenticated;
+grant insert on table public.vocab_items, public.questions to authenticated;
+
+drop policy if exists redmitgo_automation_admin_update_lessons on public.lessons;
+create policy redmitgo_automation_admin_update_lessons
+  on public.lessons for update to authenticated
+  using (exists (
+    select 1 from public.admin_users au
+    where au.auth_user_id = (select auth.uid()) and au.is_active = true
+  ))
+  with check (exists (
+    select 1 from public.admin_users au
+    where au.auth_user_id = (select auth.uid()) and au.is_active = true
+  ));
+
+drop policy if exists redmitgo_automation_admin_insert_vocab on public.vocab_items;
+create policy redmitgo_automation_admin_insert_vocab
+  on public.vocab_items for insert to authenticated
+  with check (exists (
+    select 1 from public.admin_users au
+    where au.auth_user_id = (select auth.uid()) and au.is_active = true
+  ));
+
+drop policy if exists redmitgo_automation_admin_insert_questions on public.questions;
+create policy redmitgo_automation_admin_insert_questions
+  on public.questions for insert to authenticated
+  with check (exists (
+    select 1 from public.admin_users au
+    where au.auth_user_id = (select auth.uid()) and au.is_active = true
+  ));`;
+      }
+      return "";
+    }
+
+    function addAutomationRowsToAppState(lesson, vocabularyRows, questionRows) {
+      let appLesson = appState.lessons.find((item) => String(item.id) === String(lesson.id));
+      if (!appLesson) {
+        appLesson = {
+          id: lesson.id,
+          level: lesson.level || "A1",
+          chapterId: lesson.chapter_id,
+          label: lesson.label || String(lesson.id),
+          meta: lesson.meta || "Lekcia 3–4 min",
+          status: lesson.status || "published",
+          sublessons: Array.isArray(lesson.sublessons) ? lesson.sublessons : ["Základy"],
+          explanation: normalizeLessonExplanation(lesson.explanation, lesson.id),
+          isReview: false
+        };
+        appState.lessons.push(appLesson);
+      }
+
+      appState.vocabItems.push(...vocabularyRows.map((item) => ({
+        level: item.level || lesson.level || "A1",
+        chapterId: item.chapter_id || lesson.chapter_id,
+        lessonId: item.lesson_id || lesson.id,
+        article: item.article || "",
+        word: item.word || "",
+        sk: item.sk_translation || "",
+        ex: item.example_sentence || "",
+        audioUrl: item.audio_url || ""
+      })));
+
+      const newQuestions = questionRows.map((item) => ({
+        id: item.id,
+        type: item.q_type || "choice",
+        sublesson: item.sublesson || "Základy",
+        header: item.header || "",
+        title: item.title || "Vyber správny preklad",
+        sub: item.subtitle || "",
+        lang: item.lang || "NEMČINA",
+        source: item.source_text || "",
+        topic: item.topic || "",
+        options: Array.isArray(item.options) ? item.options : [],
+        words: Array.isArray(item.words) ? item.words : [],
+        correct_answer: item.correct_answer || "",
+        answer: item.correct_answer || "",
+        tip: item.tip || ""
+      }));
+      appState.exerciseSets[lesson.id] = [...(appState.exerciseSets[lesson.id] || []), ...newQuestions];
+    }
+
+    async function saveAutomationPreview() {
+      const preview = automationPreparedPreview;
+      const button = document.getElementById("automation-save-button");
+      if (!preview || preview.saveState.complete || !button) return;
+      const lesson = automationSupabaseData.lessons.find(
+        (item) => String(item.id) === preview.lessonId
+      );
+      if (!lesson) {
+        setAutomationMessage("automation-json-message", "Vybraná lekcia sa už nenašla. Obnov dáta a spracuj JSON znova.", "error");
+        return;
+      }
+      if (!appState.isAdmin || !sb) {
+        setAutomationMessage("automation-json-message", "Na uloženie je potrebné aktívne admin prihlásenie a Supabase.", "error");
+        return;
+      }
 
       const existingQuestions = automationSupabaseData.questions.filter(
         (item) => String(item.lesson_id) === String(lesson.id)
       );
-      const seenQuestions = [];
-      const newQuestions = [];
-      const duplicateQuestions = [];
-      proposedQuestions.forEach((question) => {
-        const existing = existingQuestions.find((candidate) => {
-          const sameType = String(candidate.q_type || "choice").toLowerCase() === question.type;
-          const sourceSimilar = areAutomationTextsSimilar(candidate.source_text, question.source);
-          const sameTitleAndAnswer = areAutomationTextsSimilar(candidate.title, question.title) &&
-            normalizeAutomationText(candidate.correct_answer) === normalizeAutomationText(question.answer);
-          return sameType && (sourceSimilar || sameTitleAndAnswer);
-        });
-        const repeatedProposal = seenQuestions.find((candidate) =>
-          candidate.type === question.type &&
-          (areAutomationTextsSimilar(candidate.source, question.source) ||
-            (areAutomationTextsSimilar(candidate.title, question.title) &&
-              normalizeAutomationText(candidate.answer) === normalizeAutomationText(question.answer)))
-        );
-        if (existing) {
-          duplicateQuestions.push({ proposed: question, existing, source: "supabase" });
-        } else if (repeatedProposal) {
-          duplicateQuestions.push({
-            proposed: question,
-            existing: { title: repeatedProposal.title, source_text: repeatedProposal.source },
-            source: "json"
-          });
-        } else {
-          seenQuestions.push(question);
-          newQuestions.push(question);
-        }
-      });
-
-      const preview = {
-        lessonLabel: `${lesson.level || "A1"} · ${lesson.label || lesson.id}`,
-        explanation,
-        newVocabulary,
-        duplicateVocabulary,
-        newQuestions,
-        duplicateQuestions
-      };
-      renderAutomationPreview(preview);
-      setAutomationMessage(
-        "automation-json-message",
-        `Náhľad pripravený: ${newVocabulary.length} nových slovíčok, ${newQuestions.length} nových otázok a ${duplicateVocabulary.length + duplicateQuestions.length} podobných položiek. Nič sa nezapísalo do Supabase.`,
-        "success"
+      const nextSortOrder = existingQuestions.reduce(
+        (next, item) => Math.max(next, Number(item.sort_order) + 1 || 0),
+        existingQuestions.length
       );
+      if (!preview.questionRows) {
+        preview.questionRows = preview.questions.map((question, index) => toSupabaseQuestionRow(
+          lesson.id,
+          {
+            ...question,
+            id: typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+              ? crypto.randomUUID()
+              : `${lesson.id}_automation_${Date.now()}_${index}_${Math.random().toString(36).slice(2, 8)}`
+          },
+          nextSortOrder + index
+        ));
+      }
+      const questionRows = preview.questionRows;
+      const vocabularyRows = preview.vocabulary.map((item) => ({
+        lesson_id: lesson.id,
+        chapter_id: lesson.chapter_id || null,
+        level: lesson.level || "A1",
+        article: item.article || "",
+        word: item.word,
+        sk_translation: item.translation || "",
+        example_sentence: item.example || "",
+        audio_url: null
+      }));
+
+      button.disabled = true;
+      setAutomationSqlInstructions("");
+      setAutomationMessage("automation-json-message", "Ukladám potvrdený náhľad do Supabase...", "");
+      let stage = "aktualizácii vysvetlenia lekcie";
+      try {
+        if (!preview.saveState.explanation) {
+          const { data, error } = await sb.from("lessons")
+            .update({ explanation: preview.explanation })
+            .eq("id", lesson.id)
+            .select("id");
+          if (error) throw error;
+          if (!Array.isArray(data) || data.length === 0) {
+            throw new Error("Supabase nevrátil aktualizovanú lekciu. Lekcia mohla byť odstránená alebo skrytá cez RLS; skontroluj aktívnu admin UPDATE policy.");
+          }
+          preview.saveState.explanation = true;
+          lesson.explanation = preview.explanation;
+          const appLesson = appState.lessons.find((item) => String(item.id) === String(lesson.id));
+          if (appLesson) appLesson.explanation = preview.explanation;
+        }
+
+        stage = "vkladaní slovíčok";
+        if (!preview.saveState.vocabulary) {
+          const { error } = await sb.from("vocab_items").insert(vocabularyRows);
+          if (error) throw error;
+          preview.savedVocabularyRows = vocabularyRows;
+          preview.saveState.vocabulary = true;
+          automationSupabaseData.vocabItems.push(...preview.savedVocabularyRows);
+          addAutomationRowsToAppState(lesson, preview.savedVocabularyRows, []);
+        }
+
+        stage = "vkladaní otázok";
+        if (!preview.saveState.questions && questionRows.length) {
+          const { error } = await sb.from("questions").insert(questionRows);
+          if (error) throw error;
+          preview.savedQuestionRows = questionRows;
+          preview.saveState.questions = true;
+          automationSupabaseData.questions.push(...preview.savedQuestionRows);
+          addAutomationRowsToAppState(lesson, [], preview.savedQuestionRows);
+        } else {
+          preview.saveState.questions = true;
+        }
+
+        preview.saveState.complete = true;
+        renderAutomationLessonOptions();
+        renderAutomationExistingData();
+        renderAutomationPreview(preview);
+        renderAdminCurriculum();
+        renderAdminVocabList();
+        const explanationStatus = preview.explanation ? "vysvetlenie" : "vysvetlenie ponechané bez zmeny";
+        setAutomationMessage(
+          "automation-json-message",
+          `Uložené: ${explanationStatus} + ${vocabularyRows.length} slovíčok + ${questionRows.length} otázok. Všetky slovíčka a otázky z náhľadu boli pridané.`,
+          "success"
+        );
+        setAutomationMessage(
+          "automation-data-status",
+          `Úspešne uložené pre ${lesson.level || "A1"} · ${lesson.label || lesson.id}. Obsah je pripravený aj v manuálnom editore.`
+        );
+      } catch (error) {
+        console.error(`Automatizácie: zlyhalo pri ${stage}.`, error);
+        const completedSteps = [
+          preview.saveState.explanation && preview.explanation ? "vysvetlenie" : "",
+          preview.saveState.vocabulary ? "slovíčka" : "",
+          preview.saveState.questions ? "otázky" : ""
+        ].filter(Boolean);
+        const partialMessage = completedSteps.length
+          ? ` Už uložené kroky: ${completedSteps.join(", ")}. Oprav chybu a klikni znova v tomto okne; hotové kroky sa nezopakujú.`
+          : "";
+        setAutomationMessage(
+          "automation-json-message",
+          `Zápis zlyhal pri ${stage}. Supabase: ${automationSupabaseErrorMessage(error)}.${partialMessage}`,
+          "error"
+        );
+        setAutomationSqlInstructions(automationSqlForSaveError(error));
+      } finally {
+        if (!preview.saveState.complete) button.disabled = false;
+      }
     }
 
     function openAdminSub(screenId) {
@@ -11029,13 +11305,14 @@
       document.getElementById("admin-vocab-list").innerHTML = appState.vocabItems
         .map((v, idx) => {
           const ch = appState.chapters.find((c) => c.id === v.chapterId);
+          const lesson = appState.lessons.find((item) => item.id === v.lessonId);
           const hasVoice = Boolean(v.audioUrl && v.audioUrl.trim());
           const safeUrl = hasVoice ? String(v.audioUrl).replace(/'/g, "\\'") : "";
           return `
             <div class="admin-card" style="padding:10px 14px;">
               <div class="admin-card-row">
                 <div>
-                  <div style="font-size:11px; font-weight:800; color:var(--green);">${v.level || "A1"}${ch ? ` · Kap. ${ch.number}: ${ch.title}` : ""}</div>
+                  <div style="font-size:11px; font-weight:800; color:var(--green);">${v.level || "A1"}${ch ? ` · Kap. ${ch.number}: ${ch.title}` : ""}${lesson ? ` · ${escapeHtml(lesson.label)}` : ""}</div>
                   <div style="font-size:14px; font-weight:800;">${v.article} ${v.word} – ${v.sk}</div>
                   <div style="font-size:11px; color:var(--muted);">${v.ex || ""}</div>
                   <div style="margin-top:4px;">
@@ -11113,6 +11390,7 @@
       if (!word || !sk) return;
 
       const isEditing = appState.editingVocabIdx !== null && Boolean(appState.vocabItems[appState.editingVocabIdx]);
+      const lessonId = isEditing ? appState.vocabItems[appState.editingVocabIdx].lessonId || null : null;
 
       if (saveBtn) saveBtn.disabled = true;
       try {
@@ -11129,9 +11407,9 @@
         }
 
         if (isEditing) {
-          appState.vocabItems[appState.editingVocabIdx] = { level, chapterId, article, word, sk, ex, audioUrl };
+          appState.vocabItems[appState.editingVocabIdx] = { level, chapterId, lessonId, article, word, sk, ex, audioUrl };
         } else {
-          appState.vocabItems.unshift({ level, chapterId, article, word, sk, ex, audioUrl });
+          appState.vocabItems.unshift({ level, chapterId, lessonId: null, article, word, sk, ex, audioUrl });
         }
 
         cancelEditVocab();
