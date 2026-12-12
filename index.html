@@ -3105,6 +3105,231 @@
       margin: 0 0 12px;
     }
 
+    .login-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 50% 18%, rgba(212, 243, 122, 0.2), transparent 38%),
+        radial-gradient(ellipse at 8% 95%, rgba(54, 104, 58, 0.44), transparent 44%),
+        linear-gradient(145deg, #102417, #182019 58%, #29251D);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 420ms ease, visibility 0s linear 420ms;
+    }
+
+    .login-splash[hidden] {
+      display: none;
+    }
+
+    .login-splash.is-visible {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transition-delay: 0s;
+    }
+
+    .login-splash.is-leaving {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .login-splash-card {
+      position: relative;
+      isolation: isolate;
+      width: min(390px, 100%);
+      padding: 38px 28px 26px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      border-radius: 30px;
+      background: linear-gradient(150deg, rgba(255, 255, 255, 0.97), rgba(247, 247, 238, 0.94));
+      box-shadow: 0 28px 90px rgba(0, 0, 0, 0.42), 0 0 44px rgba(212, 243, 122, 0.12);
+      text-align: center;
+      transform: translateY(14px) scale(0.98);
+      opacity: 0;
+    }
+
+    .login-splash.is-visible .login-splash-card {
+      animation: splashCardIn 650ms cubic-bezier(0.2, 0.9, 0.25, 1) forwards;
+    }
+
+    .login-splash-logo-wrap {
+      position: relative;
+      width: 124px;
+      height: 124px;
+      margin: 0 auto 20px;
+      display: grid;
+      place-items: center;
+    }
+
+    .login-splash-logo {
+      position: relative;
+      width: 104px;
+      height: 104px;
+      overflow: hidden;
+      border: 1px solid rgba(54, 104, 58, 0.14);
+      border-radius: 30px;
+      background: linear-gradient(145deg, #FFFFFF, #EDF4E7);
+      box-shadow: 0 12px 30px rgba(38, 77, 41, 0.2), 0 0 0 8px rgba(212, 243, 122, 0.2);
+      opacity: 0;
+      transform: scale(0.72) rotate(-7deg);
+      will-change: transform, opacity;
+    }
+
+    .login-splash.is-visible .login-splash-logo {
+      animation: splashLogoSpring 820ms cubic-bezier(0.2, 0.9, 0.25, 1) 100ms forwards;
+    }
+
+    .login-splash-logo img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .login-splash-logo-fallback {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      color: var(--green-dark);
+      font-size: 36px;
+      font-weight: 900;
+      letter-spacing: -2px;
+    }
+
+    .login-splash-logo::after {
+      content: "";
+      position: absolute;
+      inset: -35% auto -35% -65%;
+      width: 42%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.86), transparent);
+      transform: translateX(-160%) skewX(-18deg);
+      pointer-events: none;
+    }
+
+    .login-splash.is-visible .login-splash-logo::after {
+      animation: splashLogoShimmer 1.35s ease-in-out 520ms both;
+    }
+
+    .login-splash-sparkle {
+      position: absolute;
+      z-index: 1;
+      color: #E1B85C;
+      text-shadow: 0 0 12px rgba(225, 184, 92, 0.4);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .login-splash-sparkle-one {
+      top: 2px;
+      right: 7px;
+      font-size: 19px;
+    }
+
+    .login-splash-sparkle-two {
+      bottom: 10px;
+      left: 3px;
+      color: #FFFFFF;
+      font-size: 17px;
+    }
+
+    .login-splash.is-visible .login-splash-sparkle-one {
+      animation: splashSparkle 1.6s ease-in-out 420ms infinite alternate;
+    }
+
+    .login-splash.is-visible .login-splash-sparkle-two {
+      animation: splashSparkle 1.9s ease-in-out 700ms infinite alternate-reverse;
+    }
+
+    .login-splash-wordmark {
+      margin: 0;
+      color: #264D29;
+      font-size: clamp(30px, 8vw, 38px);
+      font-weight: 900;
+      letter-spacing: -1.6px;
+    }
+
+    .login-splash-greeting {
+      margin: 8px 0 0;
+      color: #36683A;
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .login-splash-subtitle {
+      min-height: 22px;
+      margin: 7px 0 0;
+      color: #676D65;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .login-splash-progress-track {
+      height: 4px;
+      margin-top: 26px;
+      overflow: hidden;
+      border-radius: 99px;
+      background: #E6E9DF;
+      box-shadow: inset 0 1px 2px rgba(20, 23, 20, 0.08);
+    }
+
+    .login-splash-progress-fill {
+      width: 100%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #36683A, #91B95A, #D4F37A);
+      box-shadow: 0 0 12px rgba(145, 185, 90, 0.55);
+      transform: scaleX(0);
+      transform-origin: left center;
+    }
+
+    .login-splash.is-visible .login-splash-progress-fill {
+      animation: splashProgress 3s linear forwards;
+    }
+
+    @keyframes splashCardIn {
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    @keyframes splashLogoSpring {
+      0% { transform: scale(0.72) rotate(-7deg); opacity: 0; }
+      70% { transform: scale(1.08) rotate(2deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0); opacity: 1; }
+    }
+
+    @keyframes splashLogoShimmer {
+      0% { transform: translateX(-160%) skewX(-18deg); }
+      100% { transform: translateX(420%) skewX(-18deg); }
+    }
+
+    @keyframes splashSparkle {
+      0% { transform: translateY(3px) scale(0.8); opacity: 0.25; }
+      100% { transform: translateY(-3px) scale(1.08); opacity: 1; }
+    }
+
+    @keyframes splashProgress {
+      to { transform: scaleX(1); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .login-splash.is-visible .login-splash-card,
+      .login-splash.is-visible .login-splash-logo,
+      .login-splash.is-visible .login-splash-logo::after,
+      .login-splash.is-visible .login-splash-sparkle-one,
+      .login-splash.is-visible .login-splash-sparkle-two {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
+
     @keyframes loginBadgePop {
       0% { transform: scale(0.5); opacity: 0; }
       65% { transform: scale(1.1); opacity: 1; }
@@ -3742,6 +3967,24 @@
   </style>
 </head>
 <body>
+  <div id="login-splash" class="login-splash" role="status" aria-live="polite" aria-hidden="true" hidden>
+    <div class="login-splash-card">
+      <div class="login-splash-logo-wrap" aria-hidden="true">
+        <span class="login-splash-sparkle login-splash-sparkle-one">✦</span>
+        <span class="login-splash-sparkle login-splash-sparkle-two">❄</span>
+        <div class="login-splash-logo">
+          <img src="logo.png" alt="" fetchpriority="high" decoding="async" onerror="this.style.display='none'" />
+          <span class="login-splash-logo-fallback">RG</span>
+        </div>
+      </div>
+      <h1 class="login-splash-wordmark">RedmitGO</h1>
+      <p id="login-splash-greeting" class="login-splash-greeting">Vitaj späť!</p>
+      <p id="login-splash-subtitle" class="login-splash-subtitle">Pripravujeme tvoju aplikáciu…</p>
+      <div class="login-splash-progress-track" role="progressbar" aria-label="Načítanie aplikácie" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div id="login-splash-progress-fill" class="login-splash-progress-fill"></div>
+      </div>
+    </div>
+  </div>
   <div class="phone-frame">
 
     <!-- LOGIN SCREEN -->
@@ -7397,8 +7640,80 @@ create policy student_progress_update_own
       }
     }
 
-    async function completeStudentLogin(row, onlineMaterialsAccessError = "") {
+    let activeLoginSplashState = null;
+
+    function updateLoginSplashCopy(splashState, greeting, subtitle) {
+      if (!splashState) return;
+      const greetingElement = document.getElementById("login-splash-greeting");
+      const subtitleElement = document.getElementById("login-splash-subtitle");
+      if (greetingElement) greetingElement.textContent = greeting;
+      if (subtitleElement) subtitleElement.textContent = subtitle;
+    }
+
+    function startLoginSplash(greeting = "Vitaj späť!", subtitle = "Pripravujeme tvoju aplikáciu…") {
+      const splash = document.getElementById("login-splash");
+      const progressTrack = splash.querySelector('[role="progressbar"]');
+      const state = {
+        splash,
+        startedAt: performance.now(),
+        progressFrame: null,
+        finished: false,
+        cancelled: false
+      };
+      activeLoginSplashState = state;
+      updateLoginSplashCopy(state, greeting, subtitle);
+      splash.classList.remove("is-leaving", "is-visible");
+      splash.hidden = false;
+      splash.setAttribute("aria-hidden", "false");
+      progressTrack.setAttribute("aria-valuenow", "0");
+
+      requestAnimationFrame(() => splash.classList.add("is-visible"));
+      const updateAccessibleProgress = () => {
+        const progress = Math.min(100, Math.floor(((performance.now() - state.startedAt) / 3000) * 100));
+        progressTrack.setAttribute("aria-valuenow", String(progress));
+        if (progress < 100) state.progressFrame = requestAnimationFrame(updateAccessibleProgress);
+      };
+      state.progressFrame = requestAnimationFrame(updateAccessibleProgress);
+      return state;
+    }
+
+    async function finishLoginSplash(splashState) {
+      if (!splashState || splashState.finished || splashState.cancelled) return;
+      const remaining = Math.max(0, 3200 - (performance.now() - splashState.startedAt));
+      if (remaining > 0) await new Promise((resolve) => setTimeout(resolve, remaining));
+      if (splashState.cancelled) return;
+      splashState.finished = true;
+      if (splashState.progressFrame !== null) cancelAnimationFrame(splashState.progressFrame);
+      const progressTrack = splashState.splash.querySelector('[role="progressbar"]');
+      progressTrack.setAttribute("aria-valuenow", "100");
+      splashState.splash.classList.add("is-leaving");
+      await new Promise((resolve) => setTimeout(resolve, 420));
+      splashState.splash.hidden = true;
+      splashState.splash.classList.remove("is-visible", "is-leaving");
+      splashState.splash.setAttribute("aria-hidden", "true");
+      if (activeLoginSplashState === splashState) activeLoginSplashState = null;
+    }
+
+    function cancelLoginSplash(splashState) {
+      if (!splashState || splashState.finished || splashState.cancelled) return;
+      splashState.cancelled = true;
+      if (activeLoginSplashState === splashState) activeLoginSplashState = null;
+      if (splashState.progressFrame !== null) cancelAnimationFrame(splashState.progressFrame);
+      splashState.splash.classList.add("is-leaving");
+      setTimeout(() => {
+        splashState.splash.hidden = true;
+        splashState.splash.classList.remove("is-visible", "is-leaving");
+        splashState.splash.setAttribute("aria-hidden", "true");
+      }, 420);
+    }
+
+    async function completeStudentLogin(row, onlineMaterialsAccessError = "", splashState = null) {
       const student = normalizeStudentRow(row);
+      const loginSplash = splashState || startLoginSplash(
+        `Vitaj späť, ${student.name}!`,
+        "Pripravujeme tvoje lekcie…"
+      );
+      updateLoginSplashCopy(loginSplash, `Vitaj späť, ${student.name}!`, "Pripravujeme tvoje lekcie…");
       const existingIndex = appState.students.findIndex((item) => item.id === student.id);
       if (existingIndex >= 0) appState.students[existingIndex] = student;
       else appState.students.push(student);
@@ -7417,82 +7732,106 @@ create policy student_progress_update_own
         isOnlineStudent: student.isOnlineStudent
       };
       appState.onlineMaterialsAccessError = onlineMaterialsAccessError;
-      await loadStudentDocumentsFromSupabase();
+      try {
+        await Promise.all([
+          loadStudentDocumentsFromSupabase(),
+          loadStudentProgressFromSupabase(student.id)
+        ]);
+        appState.activeLessonIdForStudent = null;
+        appState.selectedLevel = canAccessLevel(student.level, appState.user) &&
+          appState.levels.includes(student.level) ? student.level : "A1";
 
-      await loadStudentProgressFromSupabase(student.id);
-      appState.activeLessonIdForStudent = null;
-      appState.selectedLevel = canAccessLevel(student.level, appState.user) &&
-        appState.levels.includes(student.level) ? student.level : "A1";
+        const assignedLesson = appState.lessons.find((lesson) => lesson.id === student.currentLessonId);
+        if (assignedLesson && canAccessLevel(assignedLesson.level || "A1", appState.user)) {
+          appState.activeLessonIdForStudent = assignedLesson.id;
+          if (assignedLesson.level) appState.selectedLevel = assignedLesson.level;
+          if (assignedLesson.chapterId) appState.selectedChapterId = assignedLesson.chapterId;
+        } else if (student.currentChapterId && appState.selectedLevel === student.level) {
+          appState.selectedChapterId = student.currentChapterId;
+        } else {
+          ensureSelectedChapterForLevel(appState.selectedLevel);
+        }
 
-      const assignedLesson = appState.lessons.find((lesson) => lesson.id === student.currentLessonId);
-      if (assignedLesson && canAccessLevel(assignedLesson.level || "A1", appState.user)) {
-        appState.activeLessonIdForStudent = assignedLesson.id;
-        if (assignedLesson.level) appState.selectedLevel = assignedLesson.level;
-        if (assignedLesson.chapterId) appState.selectedChapterId = assignedLesson.chapterId;
-      } else if (student.currentChapterId && appState.selectedLevel === student.level) {
-        appState.selectedChapterId = student.currentChapterId;
-      } else {
-        ensureSelectedChapterForLevel(appState.selectedLevel);
+        openTab("home");
+        await finishLoginSplash(loginSplash);
+        checkLevelRewardCelebration();
+      } catch (error) {
+        cancelLoginSplash(loginSplash);
+        throw error;
       }
-
-      document.getElementById("welcome-bold-text").textContent = `Vitaj, ${student.name}!`;
-      activateScreen("screen-welcome", null);
-      checkLevelRewardCelebration();
     }
 
-    async function completeAdminLogin(authUser) {
+    async function completeAdminLogin(authUser, splashState = null) {
+      const loginSplash = splashState || startLoginSplash("Vitaj späť!", "Pripravujeme admin panel…");
+      updateLoginSplashCopy(loginSplash, "Vitaj späť!", "Pripravujeme admin panel…");
       appState.user = null;
       appState.isAdmin = true;
       appState.adminAuthUserId = authUser.id;
       appState.onlineMaterialsAccessError = "";
       appState.selectedTheme = "green";
       appState.selectedCardStyle = "classic";
-      applyUserAppearance();
-      await loadStudentDocumentsFromSupabase();
-      openAdminTab("students");
+      try {
+        applyUserAppearance();
+        await loadStudentDocumentsFromSupabase();
+        openAdminTab("students");
+        await finishLoginSplash(loginSplash);
+      } catch (error) {
+        cancelLoginSplash(loginSplash);
+        throw error;
+      }
     }
 
     async function completeAuthenticatedLogin(authUser) {
-      let adminCheckError = null;
       try {
-        const { data: adminEntry, error: adminError } = await sb
-          .from("admin_users")
+        const loginSplash = startLoginSplash();
+        let adminCheckError = null;
+        let adminEntry = null;
+        try {
+          const { data, error: adminError } = await sb
+            .from("admin_users")
+            .select("auth_user_id")
+            .eq("auth_user_id", authUser.id)
+            .eq("is_active", true)
+            .maybeSingle();
+          if (adminError) throw new Error(adminError.message);
+          adminEntry = data;
+        } catch (error) {
+          adminCheckError = error;
+        }
+        if (adminEntry) {
+          await completeAdminLogin(authUser, loginSplash);
+          return;
+        }
+
+        const { data: profile, error: profileError } = await sb
+          .from("students")
+          .select("*")
+          .eq("auth_user_id", authUser.id)
+          .maybeSingle();
+        if (profileError) throw new Error(`Profil sa nepodarilo načítať: ${profileError.message}`);
+        if (!profile) {
+          if (adminCheckError) {
+            throw new Error(`Admin oprávnenie sa nepodarilo overiť: ${adminCheckError.message}. Skontroluj tabuľku public.admin_users.`);
+          }
+          throw new Error("K účtu sa nenašiel profil ani aktívne admin oprávnenie.");
+        }
+
+        const { data: onlineAccess, error: onlineAccessError } = await sb
+          .from("online_student_access")
           .select("auth_user_id")
           .eq("auth_user_id", authUser.id)
           .eq("is_active", true)
           .maybeSingle();
-        if (adminError) throw new Error(adminError.message);
-        if (adminEntry) {
-          await completeAdminLogin(authUser);
-          return;
-        }
+        updateLoginSplashCopy(loginSplash, `Vitaj späť, ${profile.name || "študent"}!`, "Pripravujeme tvoje lekcie…");
+        await completeStudentLogin(
+          { ...profile, is_online_student: !onlineAccessError && Boolean(onlineAccess) },
+          onlineAccessError ? onlineAccessError.message : "",
+          loginSplash
+        );
       } catch (error) {
-        adminCheckError = error;
+        cancelLoginSplash(activeLoginSplashState);
+        throw error;
       }
-
-      const { data: profile, error: profileError } = await sb
-        .from("students")
-        .select("*")
-        .eq("auth_user_id", authUser.id)
-        .maybeSingle();
-      if (profileError) throw new Error(`Profil sa nepodarilo načítať: ${profileError.message}`);
-      if (!profile) {
-        if (adminCheckError) {
-          throw new Error(`Admin oprávnenie sa nepodarilo overiť: ${adminCheckError.message}. Skontroluj tabuľku public.admin_users.`);
-        }
-        throw new Error("K účtu sa nenašiel profil ani aktívne admin oprávnenie.");
-      }
-
-      const { data: onlineAccess, error: onlineAccessError } = await sb
-        .from("online_student_access")
-        .select("auth_user_id")
-        .eq("auth_user_id", authUser.id)
-        .eq("is_active", true)
-        .maybeSingle();
-      await completeStudentLogin(
-        { ...profile, is_online_student: !onlineAccessError && Boolean(onlineAccess) },
-        onlineAccessError ? onlineAccessError.message : ""
-      );
     }
 
     document.getElementById("email-login-form").addEventListener("submit", async (e) => {
@@ -10143,17 +10482,17 @@ create policy redmitgo_automation_admin_insert_questions
         <div class="profile-lime-card" style="padding:16px;">
           <div class="admin-card-row">
             <div>
-              <div style="font-size:20px; font-weight:900;">${st.name}</div>
-              <div style="font-size:12px; color:#3E4A20; font-weight:600;">${st.email || "Bez e-mailu"} · Používateľ: ${st.username} · ${liveXp} XP</div>
+              <div style="font-size:20px; font-weight:900;">${escapeHtml(st.name)}</div>
+              <div style="font-size:12px; color:#3E4A20; font-weight:600;">${escapeHtml(st.email || "Bez e-mailu")} · Používateľ: ${escapeHtml(st.username)} · ${liveXp} XP</div>
             </div>
             <button type="button" class="admin-mini-btn" onclick="toggleStudentInfoEdit()">Upraviť údaje</button>
           </div>
           <div style="margin-top:8px;"><span class="level-pill" style="background:var(--bg-card);">${st.level}</span></div>
           <div id="detail-st-info-form" style="display:none; margin-top:10px; flex-direction:column; gap:8px;">
-            <input id="detail-st-name-input" class="input-box" type="text" value="${st.name}" placeholder="Meno a priezvisko" />
-            <input id="detail-st-user-input" class="input-box" type="text" value="${st.username}" placeholder="Používateľské meno" />
-            <input id="detail-st-email-input" class="input-box" type="email" value="${st.email || ""}" placeholder="E-mail žiaka" />
-            <input id="detail-st-note-input" class="input-box" type="text" value="${st.note || ""}" placeholder="Poznámka / plán" />
+            <input id="detail-st-name-input" class="input-box" type="text" value="${escapeHtml(st.name)}" placeholder="Meno a priezvisko" />
+            <input id="detail-st-user-input" class="input-box" type="text" value="${escapeHtml(st.username)}" placeholder="Používateľské meno" />
+            <input id="detail-st-email-input" class="input-box" type="email" value="${escapeHtml(st.email || "")}" placeholder="E-mail žiaka" />
+            <input id="detail-st-note-input" class="input-box" type="text" value="${escapeHtml(st.note || "")}" placeholder="Poznámka / plán" />
             <button type="button" class="btn-green" onclick="updateStudentProfileInfo('${st.id}')">Uložiť údaje žiaka</button>
           </div>
         </div>
