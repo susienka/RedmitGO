@@ -4576,6 +4576,7 @@
   "questions": [
     {
       "type": "choice",
+      "instruction": "Vyber správny slovenský preklad",
       "sublesson": "Základy",
       "title": "Vyber správny preklad",
       "sub": "Ako sa povie kniha?",
@@ -9001,6 +9002,66 @@
       };
     }
 
+    function isGenericAutomationInstruction(value) {
+      const instruction = normalizeAutomationInstructionText(value);
+      return new Set([
+        "vyber spravnu odpoved",
+        "vyber spravnu moznost",
+        "vyber spravny preklad",
+        "vyber odpoved",
+        "choose the correct answer",
+        "choose correct answer",
+        "choose the correct translation",
+        "choose correct translation",
+        "select the correct answer",
+        "select correct answer",
+        "select the correct translation",
+        "select correct translation",
+        "answer the question",
+        "translate",
+        "preloz",
+        "poskladaj vetu",
+        "zloz vetu"
+      ]).has(instruction);
+    }
+
+    function getAutomationQuestionInstruction(item, type, source, lang) {
+      const explicitInstructions = [item.instruction, item.task, item.prompt, item.title]
+        .map((value) => typeof value === "string" ? value.trim() : "")
+        .filter(Boolean);
+      const specificInstruction = explicitInstructions.find(
+        (value) => !isGenericAutomationInstruction(value)
+      );
+      if (specificInstruction) return specificInstruction;
+
+      const rawType = String(item.type || item.q_type || "").toLowerCase();
+      const sourceText = String(source || "");
+      if (/fill|gap|blank|cloze|l[uü]cken/.test(rawType) || /_{2,}|\.{3,}/.test(sourceText)) {
+        return "Doplň správny tvar.";
+      }
+
+      const language = normalizeAutomationInstructionText(lang || item.source_language || item.sourceLanguage || "");
+      const targetLanguage = normalizeAutomationInstructionText(
+        item.target_language || item.targetLanguage || item.target_lang || ""
+      );
+      const targetIsGerman = /^(de|deutsch|german|nemcina)$/.test(targetLanguage);
+      const sourceIsSlovak = /slovenc/.test(language);
+      if (type === "sentence") {
+        return sourceIsSlovak || targetIsGerman
+          ? "Prelož vetu do nemčiny."
+          : "Poskladaj slová do správnej nemeckej vety.";
+      }
+      if (sourceIsSlovak) return "Vyber správny nemecký preklad.";
+      if (targetIsGerman) return "Vyber správny nemecký preklad.";
+      return "Vyber správny slovenský preklad.";
+    }
+
+    function normalizeAutomationInstructionText(value) {
+      return normalizeAutomationText(value)
+        .normalize("NFD")
+        .replace(/\p{M}/gu, "");
+    }
+
     function parseAutomationQuestion(item, index, issues) {
       if (!item || typeof item !== "object" || Array.isArray(item)) {
         issues.push(`Otázka ${index + 1}: očakáva sa objekt.`);
@@ -9009,15 +9070,19 @@
       const rawType = String(item.type || item.q_type || "choice").trim().toLowerCase().replace(/[\s-]+/g, "_");
       const type = ["sentence", "word_order", "sentence_order"].includes(rawType)
         ? "sentence"
-        : ["choice", "multiple_choice"].includes(rawType)
+        : ["choice", "multiple_choice", "fill", "fill_blank", "fill_in_blank", "gap_fill", "cloze"].includes(rawType)
           ? "choice"
           : "";
       if (!type) {
         issues.push(`Otázka ${index + 1}: typ musí byť "choice" alebo "sentence".`);
         return null;
       }
-      const source = String(item.source || item.source_text || item.context_de || item.prompt || "").trim();
+      const source = String(
+        item.source || item.source_text || item.context_de || item.sentence ||
+        item.phrase || item.question_text || item.text || ""
+      ).trim();
       const answer = String(item.answer || item.correct_answer || item.correctAnswer || "").trim();
+      const lang = String(item.lang || item.source_language || item.sourceLanguage || "NEMČINA").trim();
       const options = Array.isArray(item.options)
         ? item.options.map((option) => {
             if (!option || typeof option !== "object" || Array.isArray(option)) {
@@ -9052,9 +9117,9 @@
       return {
         type,
         sublesson: String(item.sublesson || "Základy").trim(),
-        title: String(item.title || (type === "choice" ? "Vyber správnu odpoveď" : "Poskladaj vetu")).trim(),
+        title: getAutomationQuestionInstruction(item, type, source, lang),
         subtitle: String(item.sub || item.subtitle || "").trim(),
-        lang: String(item.lang || "NEMČINA").trim(),
+        lang,
         source,
         topic: String(item.topic || "").trim(),
         options,
@@ -9159,43 +9224,82 @@
       }
 
       const issues = [];
-      const explanationValue = parsed.explanation;
+      const rawExplanation = parsed.explanation ?? parsed.lesson_explanation ??
+        parsed.lessonExplanation ?? parsed.grammar_explanation ?? parsed.grammarExplanation;
+      const rootRule = [
+        parsed.grammar_rule,
+        parsed.grammarRule,
+        parsed.explanation_rule,
+        parsed.explanationRule,
+        parsed.grammar,
+        parsed.rule,
+        parsed.explanation_text,
+        parsed.explanationText
+      ].find((value) => typeof value === "string" && value.trim());
+      let explanationValue = null;
+      if (typeof rawExplanation === "string") {
+        explanationValue = {
+          rule: rawExplanation,
+          examples: parsed.examples,
+          vocabulary: parsed.explanation_vocabulary
+        };
+      } else if (rawExplanation && typeof rawExplanation === "object" && !Array.isArray(rawExplanation)) {
+        explanationValue = rawExplanation;
+      } else if (rawExplanation !== undefined && rawExplanation !== null) {
+        issues.push("Pole explanation musí byť text alebo objekt.");
+      } else if (rootRule || parsed.examples !== undefined || parsed.explanation_vocabulary !== undefined) {
+        explanationValue = {
+          rule: rootRule || "",
+          examples: parsed.examples,
+          vocabulary: parsed.explanation_vocabulary
+        };
+      }
       let explanation = null;
       const vocabulary = [];
-      if (explanationValue !== undefined && explanationValue !== null) {
-        if (typeof explanationValue !== "object" || Array.isArray(explanationValue)) {
-          issues.push("Pole explanation musí byť objekt.");
-        } else {
-          const rawExamples = explanationValue.examples === undefined ? [] : explanationValue.examples;
-          const rawExplanationVocabulary = explanationValue.vocabulary === undefined ? [] : explanationValue.vocabulary;
-          if (!Array.isArray(rawExamples)) issues.push("explanation.examples musí byť pole objektov de/sk.");
-          if (!Array.isArray(rawExplanationVocabulary)) issues.push("explanation.vocabulary musí byť pole slovíčok de/sk.");
-          const examples = Array.isArray(rawExamples) ? rawExamples.map((example, index) => {
-            if (!example || typeof example !== "object" || Array.isArray(example) ||
-              !String(example.de || "").trim() || !String(example.sk || "").trim()) {
-              issues.push(`Príklad ${index + 1}: vyplň de aj sk.`);
-              return null;
-            }
-            return { de: String(example.de).trim(), sk: String(example.sk).trim() };
-          }).filter(Boolean) : [];
-          const explanationVocabulary = [];
-          if (Array.isArray(rawExplanationVocabulary)) {
-            rawExplanationVocabulary.forEach((item, index) => {
-              const vocabularyItem = parseAutomationVocabularyItem(item, index, "Slovíčko vo vysvetlení", issues);
-              if (!vocabularyItem) return;
-              vocabulary.push(vocabularyItem);
-              explanationVocabulary.push({
-                de: vocabularyItem.word,
-                sk: vocabularyItem.translation
-              });
-            });
-          }
-          explanation = {
-            rule: String(explanationValue.rule || "").trim(),
-            examples,
-            vocabulary: explanationVocabulary
-          };
+      if (explanationValue) {
+        const rawExamples = explanationValue.examples ?? parsed.examples ?? [];
+        const rawExplanationVocabulary = explanationValue.vocabulary ??
+          explanationValue.keywords ?? parsed.explanation_vocabulary ?? [];
+        if (!Array.isArray(rawExamples)) issues.push("explanation.examples musí byť pole objektov de/sk.");
+        if (!Array.isArray(rawExplanationVocabulary)) issues.push("explanation.vocabulary musí byť pole slovíčok de/sk.");
+        const rule = [
+          explanationValue.rule,
+          explanationValue.grammar_rule,
+          explanationValue.grammarRule,
+          explanationValue.grammar,
+          explanationValue.description,
+          explanationValue.text,
+          explanationValue.explanation,
+          rootRule
+        ].find((value) => typeof value === "string" && value.trim());
+        if (!rule) {
+          issues.push("Vysvetlenie lekcie musí obsahovať konkrétny text pravidla v poli rule, grammar_rule, grammar, text alebo explanation.");
         }
+        const examples = Array.isArray(rawExamples) ? rawExamples.map((example, index) => {
+          if (!example || typeof example !== "object" || Array.isArray(example) ||
+            !String(example.de || "").trim() || !String(example.sk || "").trim()) {
+            issues.push(`Príklad ${index + 1}: vyplň de aj sk.`);
+            return null;
+          }
+          return { de: String(example.de).trim(), sk: String(example.sk).trim() };
+        }).filter(Boolean) : [];
+        const explanationVocabulary = [];
+        if (Array.isArray(rawExplanationVocabulary)) {
+          rawExplanationVocabulary.forEach((item, index) => {
+            const vocabularyItem = parseAutomationVocabularyItem(item, index, "Slovíčko vo vysvetlení", issues);
+            if (!vocabularyItem) return;
+            vocabulary.push(vocabularyItem);
+            explanationVocabulary.push({
+              de: vocabularyItem.word,
+              sk: vocabularyItem.translation
+            });
+          });
+        }
+        explanation = {
+          rule: String(rule || "").trim(),
+          examples,
+          vocabulary: explanationVocabulary
+        };
       }
 
       ["vocab", "vocabulary", "slovicka"].forEach((field) => {
