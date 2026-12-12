@@ -4544,6 +4544,10 @@
         <select id="automation-lesson-select" class="input-box" onchange="selectAutomationLesson()" disabled>
           <option value="">Najprv načítaj obsah zo Supabase</option>
         </select>
+        <label class="input-label" for="automation-sublesson-select">Cieľová podlekcia</label>
+        <select id="automation-sublesson-select" class="input-box" onchange="selectAutomationSublesson()" disabled>
+          <option value="">Najprv vyber lekciu</option>
+        </select>
         <div id="automation-existing-data" style="display:flex; flex-direction:column; gap:10px;">
           <p class="input-helper">Načítaj dáta zo Supabase, aby sa zobrazil existujúci obsah.</p>
         </div>
@@ -5306,7 +5310,9 @@
     };
 
     let automationSelectedLessonId = "";
+    let automationSelectedSublesson = "";
     let automationPreparedPreview = null;
+    let automationEditorFocus = null;
 
     function hasFullAccess(user = appState.user) {
       return Boolean(user && user.plan === "full");
@@ -5349,10 +5355,18 @@
           : [];
         return validItems.length ? validItems : fallbackItems.map((item) => ({ ...item }));
       };
+      const vocabulary = Array.isArray(source.vocabulary)
+        ? source.vocabulary
+            .filter((item) => item && typeof item === "object")
+            .map((item) => ({ de: String(item.de || "").trim(), sk: String(item.sk || "").trim() }))
+            .filter((item) => item.de)
+        : [];
       return {
         rule: String(source.rule || "").trim() || fallback.rule,
         examples: normalizePairs(source.examples, fallback.examples),
-        vocabulary: normalizePairs(source.vocabulary, fallback.vocabulary)
+        vocabulary: vocabulary.length
+          ? vocabulary
+          : fallback.vocabulary.map((item) => ({ ...item }))
       };
     }
 
@@ -6003,7 +6017,7 @@
               ? `Stav: Supabase inicializovaná; upozornenie: ${supabaseWarning}`
               : "Stav: Supabase inicializovaná";
           }
-          return;
+          return !supabaseWarning;
         }
 
         if (Array.isArray(chapRes.data)) {
@@ -6100,10 +6114,12 @@
             ? `Stav: prepojené; upozornenie: ${supabaseWarning}`
             : "Stav: prepojené a aktuálne";
         }
+        return true;
       } catch (err) {
         if (statusEl) {
           statusEl.textContent = `Chyba Supabase: ${err.message}`;
         }
+        return false;
       }
     }
 
@@ -8739,10 +8755,16 @@
       if (button) button.disabled = true;
       automationSupabaseData = { chapters: [], lessons: [], questions: [], vocabItems: [], loadedAt: null };
       automationSelectedLessonId = "";
+      automationSelectedSublesson = "";
       automationPreparedPreview = null;
       if (lessonSelect) {
         lessonSelect.disabled = true;
         lessonSelect.innerHTML = `<option value="">Načítavam lekcie...</option>`;
+      }
+      const sublessonSelect = document.getElementById("automation-sublesson-select");
+      if (sublessonSelect) {
+        sublessonSelect.disabled = true;
+        sublessonSelect.innerHTML = `<option value="">Načítavam podlekcie...</option>`;
       }
       document.getElementById("automation-existing-data").innerHTML =
         `<p class="input-helper">Načítavam existujúce dáta zo Supabase.</p>`;
@@ -8794,6 +8816,8 @@
       const select = document.getElementById("automation-lesson-select");
       if (!select) return;
       const previousId = automationSelectedLessonId;
+      const previousSublesson = automationSelectedSublesson;
+      const sublessonSelect = document.getElementById("automation-sublesson-select");
       const chaptersById = new Map(automationSupabaseData.chapters.map((chapter) => [String(chapter.id), chapter]));
       select.innerHTML = automationSupabaseData.lessons
         .map((lesson) => {
@@ -8811,6 +8835,11 @@
         select.innerHTML = `<option value="">V Supabase sa nenašli žiadne lekcie</option>`;
         select.disabled = true;
         automationSelectedLessonId = "";
+        automationSelectedSublesson = "";
+        if (sublessonSelect) {
+          sublessonSelect.innerHTML = `<option value="">Najprv vyber lekciu</option>`;
+          sublessonSelect.disabled = true;
+        }
         return;
       }
 
@@ -8819,17 +8848,50 @@
       ) ? previousId : String(automationSupabaseData.lessons[0].id);
       select.value = automationSelectedLessonId;
       select.disabled = false;
+      const lesson = automationSupabaseData.lessons.find(
+        (item) => String(item.id) === automationSelectedLessonId
+      );
+      const sublessons = getAutomationLessonSublessons(lesson);
+      automationSelectedSublesson = sublessons.includes(previousSublesson)
+        ? previousSublesson
+        : sublessons[0];
+      if (sublessonSelect) {
+        sublessonSelect.innerHTML = sublessons
+          .map((sublesson) => `<option value="${escapeHtml(sublesson)}">${escapeHtml(sublesson)}</option>`)
+          .join("");
+        sublessonSelect.value = automationSelectedSublesson;
+        sublessonSelect.disabled = false;
+      }
+    }
+
+    function getAutomationLessonSublessons(lesson) {
+      const sublessons = Array.isArray(lesson && lesson.sublessons)
+        ? lesson.sublessons.map((item) => String(item || "").trim()).filter(Boolean)
+        : [];
+      return sublessons.length ? sublessons : ["Základy"];
     }
 
     function selectAutomationLesson() {
       const select = document.getElementById("automation-lesson-select");
       automationSelectedLessonId = select ? select.value : "";
+      automationSelectedSublesson = "";
+      renderAutomationLessonOptions();
       automationPreparedPreview = null;
       document.getElementById("automation-preview").hidden = true;
       document.getElementById("automation-preview").innerHTML = "";
       setAutomationMessage("automation-json-message", "Lekcia sa zmenila. Spracuj JSON znova, aby sa kontroloval voči jej obsahu.", "");
       setAutomationSqlInstructions("");
       renderAutomationExistingData();
+    }
+
+    function selectAutomationSublesson() {
+      const select = document.getElementById("automation-sublesson-select");
+      automationSelectedSublesson = select ? select.value : "";
+      automationPreparedPreview = null;
+      document.getElementById("automation-preview").hidden = true;
+      document.getElementById("automation-preview").innerHTML = "";
+      setAutomationMessage("automation-json-message", "Podlekcia sa zmenila. Spracuj JSON znova, aby sa otázky priradili k tejto podlekcii.", "");
+      setAutomationSqlInstructions("");
     }
 
     function renderAutomationExistingData() {
@@ -9028,7 +9090,7 @@
       `).join("");
 
       container.innerHTML = `
-        <h2 style="margin:0; font-size:15px;">Náhľad pre ${escapeHtml(preview.lessonLabel)}</h2>
+        <h2 style="margin:0; font-size:15px;">Náhľad pre ${escapeHtml(preview.lessonLabel)} · ${escapeHtml(preview.sublesson)}</h2>
         <div class="input-helper">${preview.vocabularyGenerated
           ? "Slovíčka boli vytvorené z nemeckých výrazov v otázkach, pretože JSON neobsahoval slovíčka."
           : "V náhľade sú všetky slovíčka z JSON-u bez odstraňovania podobných alebo opakovaných položiek."}</div>
@@ -9036,7 +9098,7 @@
           <h3>Vysvetlenie lekcie</h3>
           ${explanation
             ? `<p>${escapeHtml(explanation.rule || "Bez textu pravidla.")}</p>${examples ? `<div class="automation-existing-list">${examples}</div>` : `<p>Bez príkladov.</p>`}`
-            : `<p>V JSON-e nie je uvedené vysvetlenie; uložené vysvetlenie ostane nezmenené.</p>`}
+            : `<p>Nové pravidlo ani príklady nie sú uvedené; existujúce ostanú zachované a kľúčové slovíčka sa doplnia.</p>`}
         </section>
         <section class="automation-preview-section">
           <h3>Všetky slovíčka na pridanie (${preview.vocabulary.length})</h3>
@@ -9055,7 +9117,7 @@
       `;
       container.querySelector("#automation-save-button").addEventListener("click", saveAutomationPreview);
       container.querySelector("#automation-open-lesson-editor").addEventListener("click", () => {
-        openLessonEditor(preview.lessonId);
+        openLessonEditor(preview.lessonId, preview.sublesson);
       });
       container.hidden = false;
     }
@@ -9078,6 +9140,11 @@
         setAutomationMessage("automation-json-message", "Vyber lekciu, voči ktorej sa má JSON skontrolovať.", "error");
         return;
       }
+      const availableSublessons = getAutomationLessonSublessons(lesson);
+      if (!availableSublessons.includes(automationSelectedSublesson)) {
+        automationSelectedSublesson = availableSublessons[0];
+      }
+      const targetSublesson = automationSelectedSublesson;
 
       let parsed;
       try {
@@ -9150,6 +9217,9 @@
       const questions = Array.isArray(rawQuestions)
         ? rawQuestions.map((item, index) => parseAutomationQuestion(item, index, issues)).filter(Boolean)
         : [];
+      questions.forEach((question) => {
+        question.sublesson = targetSublesson;
+      });
 
       let vocabularyGenerated = false;
       if (!vocabulary.length && Array.isArray(rawQuestions)) {
@@ -9208,12 +9278,13 @@
       const preview = {
         lessonId: String(lesson.id),
         lessonLabel: `${lesson.level || "A1"} · ${lesson.label || lesson.id}`,
+        sublesson: targetSublesson,
         explanation,
         vocabulary,
         vocabularyGenerated,
         questions,
         saveState: {
-          explanation: !explanation,
+          explanation: false,
           vocabulary: false,
           questions: false,
           complete: false
@@ -9380,6 +9451,7 @@ create policy redmitgo_automation_admin_insert_questions
           lesson.id,
           {
             ...question,
+            sublesson: preview.sublesson,
             id: typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
               ? crypto.randomUUID()
               : `${lesson.id}_automation_${Date.now()}_${index}_${Math.random().toString(36).slice(2, 8)}`
@@ -9398,6 +9470,20 @@ create policy redmitgo_automation_admin_insert_questions
         example_sentence: item.example || "",
         audio_url: null
       }));
+      if (!preview.explanationToSave) {
+        const currentExplanation = normalizeLessonExplanation(lesson.explanation, lesson.id);
+        const explanationBase = preview.explanation || currentExplanation;
+        preview.explanationToSave = {
+          ...explanationBase,
+          vocabulary: [
+            ...currentExplanation.vocabulary,
+            ...preview.vocabulary.map((item) => ({
+              de: [item.article, item.word].filter(Boolean).join(" "),
+              sk: item.translation || ""
+            }))
+          ]
+        };
+      }
 
       button.disabled = true;
       setAutomationSqlInstructions("");
@@ -9406,7 +9492,7 @@ create policy redmitgo_automation_admin_insert_questions
       try {
         if (!preview.saveState.explanation) {
           const { data, error } = await sb.from("lessons")
-            .update({ explanation: preview.explanation })
+            .update({ explanation: preview.explanationToSave })
             .eq("id", lesson.id)
             .select("id");
           if (error) throw error;
@@ -9414,9 +9500,9 @@ create policy redmitgo_automation_admin_insert_questions
             throw new Error("Supabase nevrátil aktualizovanú lekciu. Lekcia mohla byť odstránená alebo skrytá cez RLS; skontroluj aktívnu admin UPDATE policy.");
           }
           preview.saveState.explanation = true;
-          lesson.explanation = preview.explanation;
+          lesson.explanation = preview.explanationToSave;
           const appLesson = appState.lessons.find((item) => String(item.id) === String(lesson.id));
-          if (appLesson) appLesson.explanation = preview.explanation;
+          if (appLesson) appLesson.explanation = preview.explanationToSave;
         }
 
         stage = "vkladaní slovíčok";
@@ -9442,25 +9528,35 @@ create policy redmitgo_automation_admin_insert_questions
         }
 
         preview.saveState.complete = true;
+        const contentRefreshed = await pullFromSupabase(true);
+        if (contentRefreshed) {
+          automationEditorFocus = {
+            lessonId: String(lesson.id),
+            sublesson: preview.sublesson
+          };
+        }
         renderAutomationLessonOptions();
         renderAutomationExistingData();
         renderAutomationPreview(preview);
         renderAdminCurriculum();
         renderAdminVocabList();
-        const explanationStatus = preview.explanation ? "vysvetlenie" : "vysvetlenie ponechané bez zmeny";
         setAutomationMessage(
           "automation-json-message",
-          `Uložené: ${explanationStatus} + ${vocabularyRows.length} slovíčok + ${questionRows.length} otázok. Všetky slovíčka a otázky z náhľadu boli pridané.`,
-          "success"
+          contentRefreshed
+            ? `Uložené a znova načítané: vysvetlenie + ${vocabularyRows.length} slovíčok + ${questionRows.length} otázok pre podlekciu „${preview.sublesson}“.`
+            : `Uložené: vysvetlenie + ${vocabularyRows.length} slovíčok + ${questionRows.length} otázok pre podlekciu „${preview.sublesson}“. Obnovenie Obsahu zo Supabase zlyhalo; skontroluj stav databázy a obnov obsah ručne.`,
+          contentRefreshed ? "success" : "error"
         );
         setAutomationMessage(
           "automation-data-status",
-          `Úspešne uložené pre ${lesson.level || "A1"} · ${lesson.label || lesson.id}. Obsah je pripravený aj v manuálnom editore.`
+          contentRefreshed
+            ? `Úspešne uložené a obsah znova načítaný pre ${lesson.level || "A1"} · ${lesson.label || lesson.id}.`
+            : `Zápis pre ${lesson.level || "A1"} · ${lesson.label || lesson.id} prebehol, ale obnovenie obsahu zlyhalo.`
         );
       } catch (error) {
         console.error(`Automatizácie: zlyhalo pri ${stage}.`, error);
         const completedSteps = [
-          preview.saveState.explanation && preview.explanation ? "vysvetlenie" : "",
+          preview.saveState.explanation ? "vysvetlenie a kľúčové slovíčka" : "",
           preview.saveState.vocabulary ? "slovíčka" : "",
           preview.saveState.questions ? "otázky" : ""
         ].filter(Boolean);
@@ -10461,11 +10557,17 @@ create policy redmitgo_automation_admin_insert_questions
       renderAdminCurriculum();
     }
 
-    function openLessonEditor(lessonId) {
+    function openLessonEditor(lessonId, preferredSublesson = "") {
       appState.editingLessonId = lessonId;
       const l = appState.lessons.find((x) => x.id === lessonId);
       const subs = l && l.sublessons && l.sublessons.length ? l.sublessons : ["Základy"];
-      appState.editingSublesson = subs[0];
+      const automationSublesson = automationEditorFocus &&
+        String(automationEditorFocus.lessonId) === String(lessonId)
+        ? automationEditorFocus.sublesson
+        : "";
+      const targetSublesson = preferredSublesson || automationSublesson;
+      appState.editingSublesson = subs.includes(targetSublesson) ? targetSublesson : subs[0];
+      if (automationSublesson) automationEditorFocus = null;
       openAdminSub("screen-admin-lesson-editor");
     }
 
