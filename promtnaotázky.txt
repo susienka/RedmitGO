@@ -7,6 +7,7 @@ Použi presne túto štruktúru:
 {
   "explanation": {
     "rule_title": "Krátky názov gramatického pravidla alebo témy lekcie",
+    "rule": "Konkrétny text gramatického pravidla alebo vysvetlenia lekcie v slovenčine.",
     "summary": "Jasné a zrozumiteľné vysvetlenie gramatického pravidla v slovenčine (kedy a ako sa používa, vrátane prehľadných bodov alebo tvarov).",
     "examples": [
       { "de": "Nemecká príkladová veta", "sk": "Slovenský preklad" }
@@ -27,6 +28,7 @@ Použi presne túto štruktúru:
 }
 
 Pravidlá:
+- Vysvetlenie lekcie musí obsahovať konkrétny text pravidla v poli rule, grammar_rule, grammar, text alebo explanation.
 - Pole "explanation.summary" nesmie byť prázdne – vždy napíš konkrétne gramatické pravidlo / vysvetlenie lekcie.
 - Pole "vocab" nesmie byť nikdy prázdne a musí obsahovať VŠETKY kľúčové slovíčka a frázy k danej lekcii (8 až 15 položiek).
 - Vytvor presne 8 otázok do poľa "questions" a pri KAŽDEJ otázke napíš do "prompt" konkrétny pokyn, čo má žiak spraviť (nikdy nepouži len všeobecné "Vyber správnu odpoveď").
