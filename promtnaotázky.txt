@@ -33,6 +33,7 @@ Pravidlá:
 - Pole "vocab" nesmie byť nikdy prázdne a musí obsahovať VŠETKY kľúčové slovíčka a frázy k danej lekcii (8 až 15 položiek).
 - Vytvor presne 8 otázok do poľa "questions" a pri KAŽDEJ otázke napíš do "prompt" konkrétny pokyn, čo má žiak spraviť (nikdy nepouži len všeobecné "Vyber správnu odpoveď").
 - Pri každej otázke musia byť aspoň 3 možnosti v "options" a "correct_answer" musí byť úplne identická s jednou z možností.
+- DÔLEŽITÉ – ROZHÁDZANIE SPRÁVNYCH ODPOVEDÍ: Nikdy nedávaj správnu odpoveď systematicky na prvú pozíciu (index 0). Náhodne a rovnomerne striedaj pozíciu správnej odpovede naprieč celým poľom "options" (raz na 1. mieste, inokedy na 2. alebo 3. či ďalšom mieste), aby sa v rámci 8 otázok neopakovala na rovnakej pozícii viac než dvakrát po sebe a nebol v tom žiadny predvídateľný vzor.
 
 ZADANIE LEKCIE:
 - Úroveň: [DOPLŇ ÚROVEŇ, napr. A1]
