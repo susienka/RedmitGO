@@ -160,6 +160,49 @@
       padding-bottom: 28px;
     }
 
+    .admin-fullscreen-toggle {
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      padding: 8px 11px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--bg-card);
+      color: var(--green-dark);
+      font: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .admin-fullscreen-toggle:not([hidden]) {
+      display: inline-flex;
+    }
+
+    @media (min-width: 768px) and (hover: hover) and (pointer: fine) {
+      body.admin-desktop-mode {
+        min-height: 100vh;
+        align-items: stretch;
+        justify-content: stretch;
+      }
+
+      body.admin-desktop-mode .phone-frame {
+        width: 100vw;
+        max-width: none;
+        height: 100vh;
+        height: 100dvh;
+        max-height: none;
+        min-height: 100vh;
+        border: 0;
+        border-radius: 0;
+      }
+
+      body.admin-desktop-mode .screen.active {
+        min-height: 100vh;
+        padding: 24px 32px 96px;
+      }
+    }
+
     .preparing-state {
       display: flex;
       flex-direction: column;
@@ -7233,6 +7276,100 @@ create policy student_progress_update_own
       void target.offsetWidth;
       target.classList.add("active");
       buildBottomNav(navMode || null);
+      syncAdminPresentation(target);
+    }
+
+    const adminDesktopMediaQuery = window.matchMedia
+      ? window.matchMedia("(min-width: 768px) and (hover: hover) and (pointer: fine)")
+      : null;
+
+    function isAdminFullscreenActive() {
+      return Boolean(
+        document.fullscreenElement ||
+        document.webkitFullscreenElement ||
+        document.mozFullScreenElement ||
+        document.msFullscreenElement
+      );
+    }
+
+    function updateAdminFullscreenButtons() {
+      const isFullscreen = isAdminFullscreenActive();
+      document.querySelectorAll(".admin-fullscreen-toggle").forEach((button) => {
+        button.textContent = isFullscreen ? "Ukončiť celú obrazovku" : "Celá obrazovka";
+        button.setAttribute("aria-pressed", String(isFullscreen));
+      });
+    }
+
+    function syncAdminPresentation(activeScreen) {
+      const isDesktopAdmin = Boolean(
+        appState.isAdmin &&
+        activeScreen &&
+        activeScreen.id.startsWith("screen-admin-") &&
+        adminDesktopMediaQuery &&
+        adminDesktopMediaQuery.matches
+      );
+      document.body.classList.toggle("admin-desktop-mode", isDesktopAdmin);
+
+      document.querySelectorAll(".screen[id^='screen-admin-'] .top-status-bar").forEach((header) => {
+        let button = header.querySelector(".admin-fullscreen-toggle");
+        if (!button) {
+          button = document.createElement("button");
+          button.type = "button";
+          button.className = "admin-fullscreen-toggle";
+          button.textContent = "Celá obrazovka";
+          button.setAttribute("aria-label", "Prepnúť admin panel na celú obrazovku");
+          button.setAttribute("aria-pressed", "false");
+          button.addEventListener("click", toggleAdminFullscreen);
+          const badge = header.querySelector(".admin-pill-badge");
+          header.insertBefore(button, badge || null);
+        }
+        button.hidden = !isDesktopAdmin || header.closest(".screen") !== activeScreen;
+      });
+
+      updateAdminFullscreenButtons();
+    }
+
+    function requestAdminFullscreen() {
+      if (!adminDesktopMediaQuery || !adminDesktopMediaQuery.matches) return;
+      const root = document.documentElement;
+      const request = root.requestFullscreen ||
+        root.webkitRequestFullscreen ||
+        root.mozRequestFullScreen ||
+        root.msRequestFullscreen;
+      if (typeof request !== "function") return;
+      try {
+        const result = request.call(root);
+        if (result && typeof result.catch === "function") result.catch(() => {});
+      } catch (_) {}
+    }
+
+    function toggleAdminFullscreen() {
+      if (!appState.isAdmin || !adminDesktopMediaQuery || !adminDesktopMediaQuery.matches) return;
+      if (!isAdminFullscreenActive()) {
+        requestAdminFullscreen();
+        return;
+      }
+
+      const exit = document.exitFullscreen ||
+        document.webkitExitFullscreen ||
+        document.mozCancelFullScreen ||
+        document.msExitFullscreen;
+      if (typeof exit !== "function") return;
+      try {
+        const result = exit.call(document);
+        if (result && typeof result.catch === "function") result.catch(() => {});
+      } catch (_) {}
+    }
+
+    ["fullscreenchange", "webkitfullscreenchange", "mozfullscreenchange", "MSFullscreenChange"]
+      .forEach((eventName) => document.addEventListener(eventName, updateAdminFullscreenButtons));
+    if (adminDesktopMediaQuery) {
+      const onAdminDesktopChange = () => syncAdminPresentation(document.querySelector(".screen.active"));
+      if (typeof adminDesktopMediaQuery.addEventListener === "function") {
+        adminDesktopMediaQuery.addEventListener("change", onAdminDesktopChange);
+      } else if (typeof adminDesktopMediaQuery.addListener === "function") {
+        adminDesktopMediaQuery.addListener(onAdminDesktopChange);
+      }
     }
 
     const INSTALL_GUIDES = {
@@ -7825,6 +7962,7 @@ create policy student_progress_update_own
         applyUserAppearance();
         await loadStudentDocumentsFromSupabase();
         openAdminTab("students");
+        requestAdminFullscreen();
         await finishLoginSplash(loginSplash);
       } catch (error) {
         cancelLoginSplash(loginSplash);
